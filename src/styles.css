@@ -2289,7 +2289,7 @@ header.site-header .nav-language {
   gap: 7px;
   color: #0b1930;
   border: 1.5px solid transparent;
-  background: linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(135deg, #1a73e8, #d21319) border-box;
+  background: linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(135deg, #1a73e8, #f09030) border-box;
   box-shadow: 0 8px 20px -12px rgba(26, 115, 232, 0.55);
   font-weight: 800;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
@@ -2299,13 +2299,13 @@ header.site-header .nav-language::before {
   flex: none;
   width: 14px;
   height: 14px;
-  background: linear-gradient(135deg, #1a73e8, #d21319);
+  background: linear-gradient(135deg, #1a73e8, #f09030);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 header.site-header .nav-language:hover {
   transform: translateY(-1px);
-  background: linear-gradient(#f2f7ff, #f2f7ff) padding-box, linear-gradient(135deg, #1a73e8, #d21319) border-box;
+  background: linear-gradient(#f2f7ff, #f2f7ff) padding-box, linear-gradient(135deg, #1a73e8, #f09030) border-box;
   box-shadow: 0 12px 26px -12px rgba(26, 115, 232, 0.75);
 }
 header.site-header .nav-language:focus-visible { outline: 2px solid #1a73e8; outline-offset: 3px; }
@@ -2313,7 +2313,7 @@ header.site-header.site-header--over-hero .nav-language,
 header.site-header.site-header--clear .nav-language,
 header.site-header.open .nav-language {
   color: #ffffff;
-  background: linear-gradient(rgba(11, 25, 48, 0.55), rgba(11, 25, 48, 0.55)) padding-box, linear-gradient(135deg, rgba(26, 115, 232, 0.95), rgba(210, 19, 25, 0.95)) border-box;
+  background: linear-gradient(rgba(11, 25, 48, 0.55), rgba(11, 25, 48, 0.55)) padding-box, linear-gradient(135deg, rgba(26, 115, 232, 0.95), rgba(240, 144, 48, 0.95)) border-box;
 }
 header.site-header.site-header--over-hero .nav-language::before,
 header.site-header.site-header--clear .nav-language::before,
@@ -2336,11 +2336,11 @@ header.site-header::before {
   inset: 0 0 auto;
   height: 3px;
   z-index: 3;
-  background: linear-gradient(90deg, #1a73e8, #6a5ae0 50%, #d21319);
+  background: linear-gradient(90deg, #1a73e8 0%, #2b9be0 62%, #f09030 62%, #f09030 100%);
   pointer-events: none;
 }
 /* Scroll-progress line under the header: red to blue (it was crimson, gold, blue). */
-header.site-header::after { background: linear-gradient(90deg, #d21319, #1a73e8); }
+header.site-header::after { background: linear-gradient(90deg, #1a73e8 0%, #2b9be0 70%, #f09030 100%); }
 
 @media (min-width: 901px) {
   header.site-header .main-nav {
@@ -2452,7 +2452,7 @@ header.site-header.open .nav-mobile-cta {
     right: 24px;
     height: 2px;
     border-radius: 2px;
-    background: linear-gradient(90deg, #1a73e8, #6a5ae0 50%, #d21319);
+    background: linear-gradient(90deg, #1a73e8 0%, #2b9be0 62%, #f09030 62%, #f09030 100%);
   }
   header.site-header .nav-mega-col,
   header.site-header .nav-mega-stack { gap: 6px; }
@@ -2563,4 +2563,105 @@ footer .footer-col a {
 footer .footer-col a:hover {
   color: #ffffff;
   background: linear-gradient(135deg, #1a73e8, #0b4fb3);
+}
+
+/* ===== Footer: premium navy in the brand's own colours (the logo's sky blue and orange). A brand stripe on
+   top, the original logo, white headings with a small brand underline, clearer text, coloured icon tiles on
+   the contact lines (green pin, blue phone, red mail, like the contact page) and the blue pill on hover. ===== */
+footer.site-footer {
+  background:
+    radial-gradient(900px 420px at 88% -10%, rgba(26, 115, 232, 0.26), transparent 62%),
+    radial-gradient(700px 380px at 0% 110%, rgba(240, 144, 48, 0.1), transparent 62%),
+    linear-gradient(180deg, #071427 0%, #0b1e3c 100%);
+}
+footer.site-footer::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #1a73e8 0%, #2b9be0 62%, #f09030 62%, #f09030 100%);
+}
+footer.site-footer .footer-logo { width: 214px; filter: none; }
+footer.site-footer .footer-brand p { color: #c3cfe0; }
+footer.site-footer .footer-moi { border-color: rgba(255, 255, 255, 0.22); }
+footer .footer-col h3 { position: relative; padding-bottom: 12px; color: #ffffff; }
+footer .footer-col h3::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #1a73e8 0 60%, #f09030 60% 100%);
+}
+html[dir="rtl"] footer .footer-col h3::after { left: auto; right: 0; }
+footer .footer-col a,
+footer .footer-col p { color: #c3cfe0; }
+footer .footer-contact p,
+footer .footer-contact a { display: flex; align-items: flex-start; gap: 10px; }
+footer .footer-contact p::before,
+footer .footer-contact a::before {
+  content: "";
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  border-radius: 8px;
+  background: var(--fc-icon) center / 14px 14px no-repeat, var(--fc-tile);
+  box-shadow: 0 8px 16px -10px rgba(0, 0, 0, 0.6);
+}
+footer .footer-contact p {
+  --fc-tile: linear-gradient(135deg, #0f9d58, #0b7a44);
+  --fc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E");
+}
+footer .footer-contact a[href^="tel:"] {
+  --fc-tile: linear-gradient(135deg, #1a73e8, #0b4fb3);
+  --fc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2z'/%3E%3C/svg%3E");
+}
+footer .footer-contact a[href^="mailto:"] {
+  --fc-tile: linear-gradient(135deg, #ea4335, #c5221f);
+  --fc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 7l9 6 9-6'/%3E%3C/svg%3E");
+}
+footer.site-footer .footer-bottom { color: #8fa3c0; border-top-color: rgba(255, 255, 255, 0.1); }
+
+/* ===== Big screens: public pages scale up in step (text, cards, header, footer) and the content area gets
+   wider, so a 1920-2560px monitor is not mostly empty space. The admin panel is left alone: its popup menus
+   position themselves from screen coordinates. ===== */
+@media (min-width: 1700px) {
+  .site-header,
+  .app-shell:not(.app-shell--admin),
+  .site-footer,
+  .lux-quick-contact { zoom: 1.1; }
+  .app-shell:not(.app-shell--admin),
+  .site-footer { --container: 1280px; }
+}
+@media (min-width: 2100px) {
+  .site-header,
+  .app-shell:not(.app-shell--admin),
+  .site-footer,
+  .lux-quick-contact { zoom: 1.2; }
+}
+@media (min-width: 2400px) {
+  .site-header,
+  .app-shell:not(.app-shell--admin),
+  .site-footer,
+  .lux-quick-contact { zoom: 1.32; }
+}
+@media (min-width: 3000px) {
+  .site-header,
+  .app-shell:not(.app-shell--admin),
+  .site-footer,
+  .lux-quick-contact { zoom: 1.6; }
+}
+
+/* Only one solid blue pill at a time: while the cursor is on another menu item, the current page's pill
+   steps back to a light highlight. When the cursor leaves the menu it is solid blue again. */
+@media (min-width: 901px) {
+  header.site-header .main-nav:has(.nav-link:hover, .nav-dropdown:hover) .nav-link.active:not(:hover),
+  header.site-header .main-nav:has(.nav-link:hover, .nav-dropdown:hover) .nav-dropdown.active:not(:hover) > .nav-link {
+    color: #0b4fb3;
+    background: linear-gradient(135deg, #d4e5fd, #e9f2fe);
+    box-shadow: inset 0 0 0 1.5px rgba(26, 115, 232, 0.45);
+  }
 }

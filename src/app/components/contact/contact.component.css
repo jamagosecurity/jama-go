@@ -1772,7 +1772,7 @@
 /* Final polish: no gold left. Section labels and heading lines in brand blue, FAQ number in blue,
    hero WhatsApp button in WhatsApp green. */
 .contact-section .contact-kicker { color: #1a73e8 !important; }
-.contact-section-head h2::after { width: 52px !important; height: 3px !important; border-radius: 999px; background: linear-gradient(90deg, #1a73e8, #d21319) !important; }
+.contact-section-head h2::after { width: 52px !important; height: 3px !important; border-radius: 999px; background: linear-gradient(90deg, #1a73e8 0 60%, #f09030 60% 100%) !important; }
 .contact-faq.open .contact-faq-num { color: #ffffff !important; background: linear-gradient(135deg, #1a73e8, #0b4fb3) !important; }
 .contact-hero-btn--whatsapp { color: #ffffff !important; background: linear-gradient(135deg, #25d366, #128c7e) !important; border-color: transparent !important; box-shadow: 0 16px 30px -14px rgba(37, 211, 102, 0.7) !important; }
 

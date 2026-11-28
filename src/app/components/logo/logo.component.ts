@@ -7,10 +7,10 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
   template: `
     <img
       [src]="src"
-      alt="JAMA Security Equipment"
+      alt="Jama Go Security Equipment"
       [class]="'brand-logo brand-logo--' + variant"
-      width="130"
-      height="130"
+      width="720"
+      height="215"
       decoding="async"
       [attr.fetchpriority]="variant === 'header' ? 'high' : null"
       [attr.loading]="variant === 'footer' ? 'lazy' : null"
@@ -23,6 +23,8 @@ export class LogoComponent {
 
   get src(): string {
     if (this.variant === 'footer') return '/JamaGoLogo-sm.png';
-    return this.tone === 'light' ? '/JamaGoLogo-gold.png' : '/JamaGoLogo-navy.png';
+    // The original brand logo (sky blue + orange), the same as on quotations and proformas. It reads well
+    // on both the white bar and the dark hero, so both tones use it.
+    return '/JamaGoLogo-trim.png';
   }
 }

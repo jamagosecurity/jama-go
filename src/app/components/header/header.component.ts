@@ -159,10 +159,21 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   childIsActive(item: NavDropdownItem): boolean {
-    const siblings = this.flattenChildren(item.children);
-    // A page that has its own top-level link (e.g. Contact) lights up that link only, not a
-    // dropdown that also happens to point at it (Solutions → Free Consultation → /contact).
-    return siblings.some((c) => !this.hasTopLevelLink(c.href) && this.isMegaLinkActive(c, siblings));
+    // Several menus link to the same page (CCTV, Access Control, Gate Barriers, MOI-SSD and AMC sit under
+    // both Services and Solutions). Only the first menu, in menu order, that holds the current page lights
+    // up, so two items are never highlighted at once.
+    return this.activeDropdownLabel() === item.label;
+  }
+
+  private activeDropdownLabel(): string | null {
+    for (const n of this.navItems) {
+      if (!this.isDropdown(n)) continue;
+      const siblings = this.flattenChildren(n.children);
+      // A page that has its own top-level link (e.g. Contact) lights up that link only, not a
+      // dropdown that also happens to point at it (Solutions → Free Consultation → /contact).
+      if (siblings.some((c) => !this.hasTopLevelLink(c.href) && this.isMegaLinkActive(c, siblings))) return n.label;
+    }
+    return null;
   }
 
   private hasTopLevelLink(href: string): boolean {
