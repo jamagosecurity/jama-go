@@ -33,6 +33,11 @@ export class ContractService {
     return this.http.post<ApiResult<string>>(`${this.boqsUrl}/${boqId}/contract`, {}).pipe(map(unwrapApiResult));
   }
 
+  /** The contract as a PDF with the wording on screen, for Preview — nothing is saved. */
+  preview(boqId: string, contractText: string): Observable<Blob> {
+    return this.http.post(`${this.boqsUrl}/${boqId}/contract/preview`, { contractText }, { responseType: 'blob' });
+  }
+
   /** The contract PDF. Once created, every office account may download it. */
   download(boqId: string): Observable<Blob> {
     return this.http.get(`${this.boqsUrl}/${boqId}/contract`, { responseType: 'blob' });

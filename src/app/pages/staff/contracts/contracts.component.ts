@@ -4,18 +4,19 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { PdfPreviewComponent } from '../../../components/pdf-preview/pdf-preview.component';
 import { ContractChange, ContractListItem } from '../../../models/contract.model';
 import { ContractService } from '../../../services/contract.service';
 import { getApiErrorMessage } from '../../../utils/api-error.util';
 import { downloadBlob } from '../../../utils/download.util';
 import { personName } from '../../../utils/person-name.util';
 
-type ContractFilter = 'all' | 'pending' | 'done';
+type ContractFilter = 'all' | 'month' | 'changed';
 
 /**
- * The contract register, open to every office account: every approved quotation, whether its contract is done,
- * who created it and who changed it last, and its full history. People who make contracts (quotation builders and
- * approvers) also get "Create contract" and "Edit"; everyone else reads and downloads.
+ * The contract register, open to every office account: every contract that has been created (from the quotation's
+ * "+" → Create a Contract), who created it and who changed it last, and its full history. Everyone can preview and
+ * download; people who make contracts also get "Edit". Approved quotations without a contract are not listed.
  *
  * Mounted in both portals; `boqBase` (route data) is where that portal's quotation screens live, for the editor
  * link.
@@ -23,7 +24,7 @@ type ContractFilter = 'all' | 'pending' | 'done';
 @Component({
   selector: 'app-contracts',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink],
+  imports: [DatePipe, DecimalPipe, FormsModule, PdfPreviewComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './contracts.component.html',
   styleUrl: './contracts.component.css',
@@ -47,20 +48,25 @@ export class ContractsComponent {
   /** The row just created (from the contract screen or this list) — highlighted once. */
   protected readonly highlight = signal<string | null>(this.route.snapshot.queryParamMap.get('created'));
   protected readonly busyId = signal<string | null>(null);
+  /** The contract open in the preview window. */
+  protected readonly preview = signal<{ blob: Blob; item: ContractListItem } | null>(null);
   protected readonly openHistory = signal<string | null>(null);
   protected readonly history = signal<Record<string, ContractChange[]>>({});
 
   protected readonly counts = computed(() => {
     const all = this.items();
-    const done = all.filter((c) => c.isCreated).length;
-    return { all: all.length, done, pending: all.length - done };
+    return {
+      all: all.length,
+      month: all.filter((c) => this.createdThisMonth(c)).length,
+      changed: all.filter((c) => !!c.updatedByName).length,
+    };
   });
 
   protected readonly visible = computed(() => {
     const term = this.search().trim().toLowerCase();
     return this.items().filter((c) => {
-      if (this.filter() === 'done' && !c.isCreated) return false;
-      if (this.filter() === 'pending' && c.isCreated) return false;
+      if (this.filter() === 'month' && !this.createdThisMonth(c)) return false;
+      if (this.filter() === 'changed' && !c.updatedByName) return false;
       if (!term) return true;
       return [c.boqNumber, c.projectName, c.clientName, c.siteLocation, c.createdByName, c.updatedByName]
         .some((v) => (v ?? '').toLowerCase().includes(term));
@@ -92,26 +98,28 @@ export class ContractsComponent {
       });
   }
 
-  protected create(c: ContractListItem): void {
+  protected openPreview(c: ContractListItem): void {
     if (this.busyId()) return;
     this.busyId.set(c.boqId);
     this.error.set('');
-    this.notice.set('');
     this.api
-      .create(c.boqId)
+      .download(c.boqId)
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.busyId.set(null)))
       .subscribe({
-        next: () => {
-          this.notice.set(`Contract created for ${c.boqNumber}.`);
-          this.highlight.set(c.boqId);
-          this.history.update((h) => {
-            const { [c.boqId]: _gone, ...rest } = h;
-            return rest;
-          });
-          this.load();
-        },
-        error: (err: unknown) => this.error.set(getApiErrorMessage(err, 'Could not create the contract.')),
+        next: (blob) => this.preview.set({ blob, item: c }),
+        error: (err: unknown) => this.error.set(getApiErrorMessage(err, 'Could not open the contract.')),
       });
+  }
+
+  protected downloadPreview(): void {
+    const p = this.preview();
+    if (p) downloadBlob(p.blob, `${p.item.boqNumber} Contract.pdf`);
+  }
+
+  private createdThisMonth(c: ContractListItem): boolean {
+    if (!c.createdAt) return false;
+    const d = new Date(c.createdAt), now = new Date();
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
   }
 
   protected toggleHistory(c: ContractListItem): void {

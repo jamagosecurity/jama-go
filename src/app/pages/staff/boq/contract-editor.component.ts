@@ -4,6 +4,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, finalize, of, switchMap, tap } from 'rxjs';
+import { PdfPreviewComponent } from '../../../components/pdf-preview/pdf-preview.component';
 import { Boq } from '../../../models/boq.model';
 import { ContractDetail } from '../../../models/contract.model';
 import { BoqService } from '../../../services/boq.service';
@@ -32,7 +33,7 @@ import { BOQ_BASE_PATH } from './boq-base-path';
 @Component({
   selector: 'app-contract-editor',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, RouterLink],
+  imports: [DatePipe, PdfPreviewComponent, ReactiveFormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './contract-editor.component.html',
   styleUrl: './contract-editor.component.css',
@@ -58,6 +59,9 @@ export class ContractEditorComponent {
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly downloading = signal(false);
+  /** The contract on screen as a PDF, while the preview window is open. */
+  protected readonly previewBlob = signal<Blob | null>(null);
+  protected readonly previewing = signal(false);
   protected readonly error = signal('');
   protected readonly notice = signal('');
   /** Who created and changed this contract, and its history — null until loaded (approved quotations only). */
@@ -192,6 +196,30 @@ export class ContractEditorComponent {
   }
 
   /** Contracts live in their own register now, not inside the quotation. */
+  /** Shows the contract exactly as it would print with the wording on screen — saved or not. */
+  protected preview(): void {
+    if (this.previewing()) return;
+    this.previewing.set(true);
+    this.error.set('');
+    this.contracts
+      .preview(this.boqId, this.form.controls.contractText.value)
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.previewing.set(false)))
+      .subscribe({
+        next: (blob) => this.previewBlob.set(blob),
+        error: (err: unknown) => this.error.set(getApiErrorMessage(err, 'Could not preview the contract.')),
+      });
+  }
+
+  protected closePreview(): void {
+    this.previewBlob.set(null);
+  }
+
+  /** Download from the preview window saves exactly what was previewed. */
+  protected downloadPreview(): void {
+    const blob = this.previewBlob();
+    if (blob) downloadBlob(blob, `${this.boq()?.boqNumber ?? 'Quotation'} Contract.pdf`);
+  }
+
   protected back(): void {
     void this.router.navigate([this.contractsPath]);
   }

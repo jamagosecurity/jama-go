@@ -18,7 +18,7 @@
 .ct-empty { margin: 0; padding: 26px; color: #6b7280; text-align: center; }
 
 .ct-list { display: grid; gap: 8px; }
-.ct-row { display: grid; grid-template-columns: 150px minmax(0, 1.5fr) 118px minmax(0, 0.9fr) minmax(0, 0.9fr) 250px; align-items: center; gap: 12px; padding: 12px 14px; }
+.ct-row { display: grid; grid-template-columns: 150px minmax(0, 1.6fr) minmax(0, 0.9fr) minmax(0, 0.9fr) 330px; align-items: center; gap: 12px; padding: 12px 14px; }
 .ct-row--head { padding-top: 0; padding-bottom: 0; color: #6b7280; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .ct-row > span { min-width: 0; }
 .ct-item { border: 1.5px solid #e6e9ef; border-radius: 14px; background: #fff; transition: border-color 0.15s, box-shadow 0.15s; }
