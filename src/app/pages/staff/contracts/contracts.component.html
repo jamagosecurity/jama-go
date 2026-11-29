@@ -1,0 +1,124 @@
+<section class="admin-page">
+  <header class="page-banner">
+    <div class="page-banner-text">
+      <h1>Contracts</h1>
+      <p class="page-banner-sub">Every approved quotation and its contract — which are done, who created each one and who changed it</p>
+    </div>
+  </header>
+
+  @if (error()) { <p class="admin-error" role="alert">{{ error() }}</p> }
+  @if (notice()) { <p class="admin-success" role="status">{{ notice() }}</p> }
+
+  @let n = counts();
+  <div class="ct-stats" role="group" aria-label="Show contracts">
+    <button type="button" class="ct-stat" [class.is-on]="filter() === 'all'" (click)="setFilter('all')">
+      <span class="ct-stat-ic ct-stat-ic--all" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h3v16H5V5h3z" /><path d="M9 11h6M9 15h6" /></svg></span>
+      <span><b>{{ n.all }}</b><small>All approved</small></span>
+    </button>
+    <button type="button" class="ct-stat" [class.is-on]="filter() === 'pending'" (click)="setFilter('pending')">
+      <span class="ct-stat-ic ct-stat-ic--pending" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>
+      <span><b>{{ n.pending }}</b><small>Not done yet</small></span>
+    </button>
+    <button type="button" class="ct-stat" [class.is-on]="filter() === 'done'" (click)="setFilter('done')">
+      <span class="ct-stat-ic ct-stat-ic--done" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></svg></span>
+      <span><b>{{ n.done }}</b><small>Contracts done</small></span>
+    </button>
+  </div>
+
+  <div class="admin-panel">
+    <input type="search" class="ct-search" placeholder="Search quote no., project, client, site or a person's name…"
+      [ngModel]="search()" (ngModelChange)="search.set($event)" aria-label="Search contracts" />
+
+    @if (loading() && !items().length) {
+      <p class="ct-empty">Loading…</p>
+    } @else if (!visible().length) {
+      <p class="ct-empty">
+        @if (!items().length) { No approved quotations yet — a contract appears here once a quotation is approved. }
+        @else { No contracts match. }
+      </p>
+    } @else {
+      <div class="ct-list">
+        <div class="ct-row ct-row--head" aria-hidden="true">
+          <span>Quotation</span><span>Project &amp; client</span><span>Contract</span><span>Created by</span><span>Last changed</span><span></span>
+        </div>
+        @for (c of visible(); track c.boqId) {
+          <article class="ct-item" [class.is-new]="highlight() === c.boqId" [class.is-pending]="!c.isCreated">
+            <div class="ct-row">
+              <span class="ct-no">
+                <b>{{ quoteNo(c) }}</b>
+                <small>Approved {{ c.approvedAt | date: 'd MMM y' }}</small>
+              </span>
+              <span class="ct-what">
+                <b>{{ c.projectName }}</b>
+                <small>{{ c.clientName || '—' }}@if (c.siteLocation) { · {{ c.siteLocation }} } · {{ c.grandTotal | number: '1.2-2' }} QAR</small>
+              </span>
+              <span>
+                @if (c.isCreated) {
+                  <i class="ct-pill ct-pill--done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 4 4 8-8" /></svg>Done</i>
+                } @else {
+                  <i class="ct-pill ct-pill--pending">Not done yet</i>
+                }
+              </span>
+              <span class="ct-who">
+                @if (c.isCreated) {
+                  <b>{{ c.createdByName || 'Before tracking' }}</b>
+                  <small>{{ c.createdAt | date: 'd MMM y, h:mm a' }}</small>
+                } @else {
+                  <small>—</small>
+                }
+              </span>
+              <span class="ct-who">
+                @if (c.updatedByName) {
+                  <b>{{ c.updatedByName }}</b>
+                  <small>{{ c.updatedAt | date: 'd MMM y, h:mm a' }}</small>
+                } @else {
+                  <small>@if (c.isCreated) { No changes } @else { — }</small>
+                }
+              </span>
+              <span class="ct-act">
+                @if (c.isCreated) {
+                  <button type="button" class="btn-admin btn-admin-primary ct-btn" [disabled]="busyId() === c.boqId" (click)="download(c)">
+                    {{ busyId() === c.boqId ? 'Preparing…' : 'Download PDF' }}
+                  </button>
+                  @if (canManage()) {
+                    <a class="btn-admin btn-admin-ghost ct-btn" [routerLink]="[boqBase, c.boqId, 'contract']">Edit</a>
+                  }
+                } @else if (canManage()) {
+                  <button type="button" class="btn-admin btn-admin-primary ct-btn" [disabled]="busyId() === c.boqId" (click)="create(c)">
+                    {{ busyId() === c.boqId ? 'Creating…' : 'Create contract' }}
+                  </button>
+                  <a class="btn-admin btn-admin-ghost ct-btn" [routerLink]="[boqBase, c.boqId, 'contract']">Review first</a>
+                } @else {
+                  <small class="ct-wait">Waiting for the office</small>
+                }
+                @if (c.isCreated) {
+                  <button type="button" class="ct-hist-btn" [attr.aria-expanded]="openHistory() === c.boqId" (click)="toggleHistory(c)">
+                    History @if (c.changeCount) { ({{ c.changeCount }}) }
+                  </button>
+                }
+              </span>
+            </div>
+            @if (openHistory() === c.boqId) {
+              <ol class="ct-history">
+                @let h = history()[c.boqId];
+                @if (!h) {
+                  <li class="ct-history-empty">Loading…</li>
+                } @else if (!h.length) {
+                  <li class="ct-history-empty">Created before changes were tracked — no history yet.</li>
+                } @else {
+                  @for (step of h; track $index) {
+                    <li [class.is-created]="step.action === 'Created'">
+                      <span class="ct-dot" aria-hidden="true"></span>
+                      <b>{{ step.action === 'Created' ? 'Created' : 'Changed' }}</b> by {{ step.byName }}
+                      <small>{{ step.at | date: 'd MMM y, h:mm a' }}</small>
+                    </li>
+                  }
+                }
+              </ol>
+            }
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>

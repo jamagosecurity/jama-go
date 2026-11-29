@@ -194,12 +194,6 @@ export class BoqListComponent implements OnInit {
       });
   }
 
-  /** A contract represents an agreement, so it only exists once Approved —
-   *  the button is hidden earlier than that rather than offered and refused. */
-  protected canDownloadContract(boq: BoqListItem): boolean {
-    return boq.status === 'Approved';
-  }
-
   // ===== Share (super admin, approved only) =====
 
   /** Sending an approved document out is a decision above even an

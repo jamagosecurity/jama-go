@@ -1,7 +1,7 @@
 <section class="staff-editor-page">
   <button type="button" class="back-link" (click)="back()">
     <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></svg>
-    Back to quotation
+    Back to contracts
   </button>
 
   @if (loading()) {
@@ -34,6 +34,45 @@
         }
         @if (notice()) {
           <p class="admin-success">{{ notice() }}</p>
+        }
+
+        @if (detail(); as d) {
+          @if (d.contract.isCreated) {
+            <div class="contract-status contract-status--done">
+              <span class="contract-status-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-8" /></svg></span>
+              <div>
+                <strong>Contract done</strong>
+                <p>
+                  Created by <b>{{ d.contract.createdByName || 'someone before tracking began' }}</b>
+                  on {{ d.contract.createdAt | date: 'd MMM y, h:mm a' }}
+                  @if (d.contract.updatedByName) {
+                    · last changed by <b>{{ d.contract.updatedByName }}</b> on {{ d.contract.updatedAt | date: 'd MMM y, h:mm a' }}
+                  }
+                </p>
+              </div>
+              <a class="btn-admin btn-admin-ghost" [routerLink]="[contractsPath]">All contracts</a>
+            </div>
+            @if (d.history.length) {
+              <ol class="contract-history" aria-label="Contract history">
+                @for (step of d.history; track $index) {
+                  <li [class.is-created]="step.action === 'Created'">
+                    <span class="contract-dot" aria-hidden="true"></span>
+                    <b>{{ step.action === 'Created' ? 'Created' : 'Changed' }}</b> by {{ step.byName }}
+                    <small>{{ step.at | date: 'd MMM y, h:mm a' }}</small>
+                  </li>
+                }
+              </ol>
+            }
+          } @else {
+            <div class="contract-status contract-status--pending">
+              <span class="contract-status-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>
+              <div>
+                <strong>Contract not created yet</strong>
+                <p>Check the wording below, then press <b>Create contract</b>. It then shows as done in the Contracts list, where everyone in the office can see and download it.</p>
+              </div>
+              <a class="btn-admin btn-admin-ghost" [routerLink]="[contractsPath]">All contracts</a>
+            </div>
+          }
         }
 
         <div class="form-section-heading">
@@ -84,9 +123,15 @@
               (click)="download()">
               {{ downloading() ? 'Preparing…' : 'Download PDF' }}
             </button>
-            <button type="submit" class="btn-admin btn-admin-primary" [disabled]="saving()">
-              {{ saving() ? 'Saving…' : 'Save contract' }}
-            </button>
+            @if (isCreated()) {
+              <button type="submit" class="btn-admin btn-admin-primary" [disabled]="saving()">
+                {{ saving() ? 'Saving…' : 'Save changes' }}
+              </button>
+            } @else {
+              <button type="button" class="btn-admin btn-admin-primary" [disabled]="saving() || !detail()" (click)="create()">
+                {{ saving() ? 'Creating…' : 'Create contract' }}
+              </button>
+            }
           </footer>
         </form>
       </div>

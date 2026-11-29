@@ -187,6 +187,14 @@ export const routes: Routes = [
             children: createBoqRoutes('/admin/boq', '/admin/storage/calculator'),
           },
           {
+            // The contract register, the same screen staff see.
+            path: 'contracts',
+            title: 'Contracts — Jama Go Admin',
+            data: { boqBase: '/admin/boq' },
+            loadComponent: () =>
+              import('./pages/staff/contracts/contracts.component').then((m) => m.ContractsComponent),
+          },
+          {
             // CAD drawings, on the same terms as quotations: either grant opens
             // the tree, the components decide what each account may do inside
             // it. A standalone module — not nested under boq, and no relation

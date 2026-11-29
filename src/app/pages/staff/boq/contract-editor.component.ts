@@ -1,10 +1,13 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, finalize, of, switchMap, tap } from 'rxjs';
 import { Boq } from '../../../models/boq.model';
+import { ContractDetail } from '../../../models/contract.model';
 import { BoqService } from '../../../services/boq.service';
+import { ContractService } from '../../../services/contract.service';
 import { downloadBlob } from '../../../utils/download.util';
 import { getApiErrorMessage } from '../../../utils/api-error.util';
 import { BOQ_BASE_PATH } from './boq-base-path';
@@ -20,11 +23,15 @@ import { BOQ_BASE_PATH } from './boq-base-path';
  * (see UpdateBoqCommandHandler); the contract's paperwork wording is not a
  * change to what was agreed on, so anyone who can build or approve
  * quotations can fill it in without that heavier flow.
+ *
+ * The contract register: until "Create contract" is pressed the contract is not done; creating it (or the first
+ * save) records who made it, and every later save records who changed it. The register itself, open to every
+ * office account, is ContractsComponent.
  */
 @Component({
   selector: 'app-contract-editor',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './contract-editor.component.html',
   styleUrl: './contract-editor.component.css',
@@ -33,11 +40,15 @@ export class ContractEditorComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly service = inject(BoqService);
+  private readonly contracts = inject(ContractService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Portal this screen is mounted under — see BOQ_BASE_PATH. */
   protected readonly basePath = inject(BOQ_BASE_PATH);
+
+  /** This portal's contract register — /staff/contracts or /admin/contracts. */
+  protected readonly contractsPath = this.basePath.replace(/\/boq$/, '/contracts');
 
   private readonly boqId = this.route.snapshot.paramMap.get('id')!;
 
@@ -47,6 +58,9 @@ export class ContractEditorComponent {
   protected readonly downloading = signal(false);
   protected readonly error = signal('');
   protected readonly notice = signal('');
+  /** Who created and changed this contract, and its history — null until loaded (approved quotations only). */
+  protected readonly detail = signal<ContractDetail | null>(null);
+  protected readonly isCreated = computed(() => this.detail()?.contract.isCreated ?? false);
 
   protected readonly form = this.formBuilder.nonNullable.group({
     contractText: [''],
@@ -78,7 +92,10 @@ export class ContractEditorComponent {
     this.service
       .getById(this.boqId)
       .pipe(
-        tap((boq) => this.boq.set(boq)),
+        tap((boq) => {
+          this.boq.set(boq);
+          if (boq.status === 'Approved') this.loadDetail();
+        }),
         switchMap((boq) => {
           // A saved edit wins outright. Only once nothing has ever been
           // saved does the screen need the default fetched — asking for it
@@ -117,10 +134,39 @@ export class ContractEditorComponent {
       .updateContractText(this.boqId, this.form.controls.contractText.value)
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.saving.set(false)))
       .subscribe({
-        next: () => this.notice.set('Contract saved.'),
+        next: () => {
+          this.notice.set('Contract saved — your change is recorded in the contract history.');
+          this.loadDetail();
+        },
         error: (err: unknown) =>
           this.error.set(getApiErrorMessage(err, 'Could not save the contract.')),
       });
+  }
+
+  /** "Create contract": saves the wording on screen, which creates the contract and records who made it, then
+   *  opens the contract register with this contract highlighted. */
+  protected create(): void {
+    if (this.saving()) return;
+
+    this.saving.set(true);
+    this.error.set('');
+    this.notice.set('');
+
+    this.service
+      .updateContractText(this.boqId, this.form.controls.contractText.value)
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: () => void this.router.navigate([this.contractsPath], { queryParams: { created: this.boqId } }),
+        error: (err: unknown) =>
+          this.error.set(getApiErrorMessage(err, 'Could not create the contract.')),
+      });
+  }
+
+  private loadDetail(): void {
+    this.contracts
+      .get(this.boqId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (detail) => this.detail.set(detail), error: () => this.detail.set(null) });
   }
 
   /** Downloads whatever would print right now — the saved text if Save was
@@ -143,7 +189,8 @@ export class ContractEditorComponent {
       });
   }
 
+  /** Contracts live in their own register now, not inside the quotation. */
   protected back(): void {
-    void this.router.navigate([this.basePath, this.boqId]);
+    void this.router.navigate([this.contractsPath]);
   }
 }

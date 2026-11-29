@@ -59,6 +59,14 @@ export const STAFF_ROUTES: Routes = [
         children: createBoqRoutes('/staff/boq', '/staff/storage'),
       },
       {
+        // The contract register: every approved quotation and its contract — open to every office account, no
+        // grant needed. Creating and editing still need the quotation grants (the page and the API both check).
+        path: 'contracts',
+        title: 'Contracts — Jama Go',
+        data: { boqBase: '/staff/boq' },
+        loadComponent: () => import('./contracts/contracts.component').then((m) => m.ContractsComponent),
+      },
+      {
         // CAD drawings — a standalone module, independent of quotations. Either
         // grant opens the tree; the components decide what each account may do.
         path: 'drawings',

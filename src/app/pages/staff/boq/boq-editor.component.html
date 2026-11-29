@@ -86,12 +86,6 @@
                     </select>
                   </label>
                 }
-                @if (saved.status === 'Approved') {
-                  <a class="boq-menu-item" [routerLink]="[basePath, saved.id, 'contract']"
-                    (click)="downloadMenuOpen.set(false)">
-                    Contract
-                  </a>
-                }
               </div>
             }
           </div>
