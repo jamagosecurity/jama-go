@@ -10,6 +10,7 @@ import { BoqService } from '../../../services/boq.service';
 import { ContractService } from '../../../services/contract.service';
 import { downloadBlob } from '../../../utils/download.util';
 import { getApiErrorMessage } from '../../../utils/api-error.util';
+import { personName } from '../../../utils/person-name.util';
 import { BOQ_BASE_PATH } from './boq-base-path';
 
 /**
@@ -52,6 +53,7 @@ export class ContractEditorComponent {
 
   private readonly boqId = this.route.snapshot.paramMap.get('id')!;
 
+  protected readonly person = personName;
   protected readonly boq = signal<Boq | null>(null);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);

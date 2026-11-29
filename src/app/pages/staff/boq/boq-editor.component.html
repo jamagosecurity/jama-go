@@ -119,6 +119,11 @@
     </div>
   </header>
 
+  <!-- What was made from this quotation — proforma invoice, contract — and the "+" Quote Action menu. -->
+  @if (boq(); as saved) {
+    <app-quotation-flow [boqId]="saved.id" [status]="saved.status" [basePath]="basePath" />
+  }
+
   @if (copiedFrom() && boq(); as copy) {
     <p class="boq-copied" role="status">
       <strong>{{ copy.boqNumber }}</strong> is a separate copy of <strong>{{ copiedFrom() }}</strong>.

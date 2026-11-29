@@ -32,6 +32,7 @@ import { StaffMember } from '../../../models/staff.model';
 import { PdfPreviewComponent } from '../../../components/pdf-preview/pdf-preview.component';
 import { AuthService } from '../../../services/auth.service';
 import { BoqService } from '../../../services/boq.service';
+import { QuotationFlowComponent } from './quotation-flow/quotation-flow.component';
 import { BOQ_BASE_PATH, BOQ_STORAGE_PATH } from './boq-base-path';
 import { CameraService } from '../../../services/camera.service';
 import { StaffService } from '../../../services/staff.service';
@@ -127,7 +128,7 @@ const REASON_REQUIRED_MESSAGE = 'Say why this approved quotation is being change
 @Component({
   selector: 'app-boq-editor',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, DragDropModule, PdfPreviewComponent, ReactiveFormsModule, RouterLink],
+  imports: [DatePipe, DecimalPipe, DragDropModule, PdfPreviewComponent, ReactiveFormsModule, RouterLink, QuotationFlowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './boq-editor.component.html',
   styleUrl: './boq.css',

@@ -1,0 +1,116 @@
+@if (flow(); as f) {
+  <section class="qf" aria-label="Documents made from this quotation">
+    <ol class="qf-track">
+      <!-- The quotation itself. -->
+      <li class="qf-step" style="--i: 0">
+        <div class="qf-card qf-card--quote" [attr.data-status]="f.status">
+          <div class="qf-card-top">
+            <span class="qf-badge qf-badge--quote" [attr.data-status]="f.status">Quotation</span>
+            <span class="qf-chip" [attr.data-status]="f.status">{{ statusLabel(f.status) }}</span>
+          </div>
+          <b class="qf-no">{{ f.boqNumber }}@if (f.revisionNumber > 0) { <i>Rev {{ f.revisionNumber }}</i> }</b>
+        </div>
+        <small class="qf-date">{{ (f.approvedAt ?? f.createdAt) | date: 'dd-MMM-y HH:mm' }}</small>
+      </li>
+
+      @if (f.proforma; as pi) {
+        <li class="qf-link" style="--i: 1" aria-hidden="true"></li>
+        <li class="qf-step" style="--i: 2">
+          @if (f.canOpenProforma) {
+            <a class="qf-card qf-card--proforma qf-card--link" [routerLink]="proformaPath()" title="Open the proforma invoice">
+              <div class="qf-card-top"><span class="qf-badge qf-badge--proforma">Proforma Invoice</span><span class="qf-chip qf-chip--ok">Issued</span></div>
+              <b class="qf-no">{{ pi.number }}</b>
+            </a>
+          } @else {
+            <div class="qf-card qf-card--proforma">
+              <div class="qf-card-top"><span class="qf-badge qf-badge--proforma">Proforma Invoice</span><span class="qf-chip qf-chip--ok">Issued</span></div>
+              <b class="qf-no">{{ pi.number }}</b>
+            </div>
+          }
+          <small class="qf-date">{{ pi.issuedOn | date: 'dd-MMM-y' }}</small>
+        </li>
+      }
+
+      @if (f.contract; as c) {
+        <li class="qf-link" style="--i: 3" aria-hidden="true"></li>
+        <li class="qf-step" style="--i: 4">
+          <a class="qf-card qf-card--contract qf-card--link" [class.is-new]="justAdded()" [routerLink]="contractPath()" title="Open the contract">
+            <div class="qf-card-top"><span class="qf-badge qf-badge--contract">Contract</span><span class="qf-chip qf-chip--ok">Done</span></div>
+            <b class="qf-no">{{ f.boqNumber }}</b>
+            <small class="qf-by">by {{ person(c.createdByName) || 'the office' }}</small>
+          </a>
+          <small class="qf-date">{{ c.createdAt | date: 'dd-MMM-y HH:mm' }}</small>
+        </li>
+      }
+
+      <li class="qf-link qf-link--to-plus" style="--i: 5" aria-hidden="true"></li>
+      <li class="qf-plus-wrap" style="--i: 6">
+        <button type="button" class="qf-plus" [class.is-open]="menuOpen()" (click)="toggleMenu()"
+          [attr.aria-expanded]="menuOpen()" aria-haspopup="menu" aria-label="Quote actions">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+
+        @if (menuOpen()) {
+          <div class="qf-menu" role="menu">
+            <header class="qf-menu-head">
+              <b>Quote Action</b>
+              <small>{{ f.boqNumber }}</small>
+            </header>
+
+            @if (f.contract) {
+              <a class="qf-item" role="menuitem" [routerLink]="contractPath()" (click)="closeMenu()">
+                <span class="qf-item-ic qf-item-ic--contract" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13l2 2 4-4" /></svg></span>
+                <span><b>Open the contract</b><small>Created by {{ person(f.contract.createdByName) || 'the office' }}</small></span>
+              </a>
+            } @else if (f.canCreateContract) {
+              <button type="button" class="qf-item" role="menuitem" [disabled]="creating()" (click)="createContract()">
+                <span class="qf-item-ic qf-item-ic--contract" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M12 11v6M9 14h6" /></svg></span>
+                <span><b>{{ creating() ? 'Creating the contract…' : 'Create a Contract' }}</b><small>From this approved quotation</small></span>
+              </button>
+            } @else {
+              <div class="qf-item is-disabled" role="menuitem" aria-disabled="true">
+                <span class="qf-item-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></svg></span>
+                <span><b>Create a Contract</b>
+                  <small>@if (f.status !== 'Approved') { Available once the quotation is approved } @else { The office creates the contract }</small>
+                </span>
+              </div>
+            }
+
+            @if (f.canOpenProforma && f.status === 'Approved') {
+              <a class="qf-item" role="menuitem" [routerLink]="proformaPath()" (click)="closeMenu()">
+                <span class="qf-item-ic qf-item-ic--proforma" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" /></svg></span>
+                <span>
+                  <b>{{ f.proforma ? 'Open the proforma invoice' : 'Create a Proforma Invoice' }}</b>
+                  <small>{{ f.proforma ? f.proforma.number : 'Number given when you save it' }}</small>
+                </span>
+              </a>
+            }
+
+            <a class="qf-item" role="menuitem" [routerLink]="contractsPath()" (click)="closeMenu()">
+              <span class="qf-item-ic qf-item-ic--list" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg></span>
+              <span><b>All contracts</b><small>Done and not done</small></span>
+            </a>
+          </div>
+        }
+      </li>
+    </ol>
+    @if (error()) { <p class="admin-error qf-error" role="alert">{{ error() }}</p> }
+  </section>
+}
+
+@if (success()) {
+  <div class="qf-backdrop" (click)="closeSuccess()">
+    <div class="qf-modal" role="dialog" aria-modal="true" aria-labelledby="qf-modal-title" (click)="$event.stopPropagation()">
+      <svg class="qf-tick" viewBox="0 0 56 56" aria-hidden="true">
+        <circle class="qf-tick-ring" cx="28" cy="28" r="25" />
+        <path class="qf-tick-mark" d="M17 29l7 7 15-15" />
+      </svg>
+      <h2 id="qf-modal-title">Contract created</h2>
+      <p>The contract for <b>{{ flow()?.boqNumber }}</b> was created successfully. Do you want to go to the contract?</p>
+      <div class="qf-modal-actions">
+        <button #yesButton type="button" class="qf-btn qf-btn--yes" (click)="openContract()">Yes, open it</button>
+        <button type="button" class="qf-btn qf-btn--no" (click)="closeSuccess()">Cancel</button>
+      </div>
+    </div>
+  </div>
+}

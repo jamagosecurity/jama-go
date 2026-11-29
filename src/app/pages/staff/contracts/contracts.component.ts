@@ -8,6 +8,7 @@ import { ContractChange, ContractListItem } from '../../../models/contract.model
 import { ContractService } from '../../../services/contract.service';
 import { getApiErrorMessage } from '../../../utils/api-error.util';
 import { downloadBlob } from '../../../utils/download.util';
+import { personName } from '../../../utils/person-name.util';
 
 type ContractFilter = 'all' | 'pending' | 'done';
 
@@ -35,6 +36,7 @@ export class ContractsComponent {
   /** Where this portal's quotation screens live — the contract editor is `${boqBase}/:id/contract`. */
   protected readonly boqBase: string = this.route.snapshot.data['boqBase'] ?? '/staff/boq';
 
+  protected readonly person = personName;
   protected readonly items = signal<ContractListItem[]>([]);
   protected readonly canManage = signal(false);
   protected readonly loading = signal(true);

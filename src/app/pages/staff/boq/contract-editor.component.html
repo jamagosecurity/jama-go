@@ -43,10 +43,10 @@
               <div>
                 <strong>Contract done</strong>
                 <p>
-                  Created by <b>{{ d.contract.createdByName || 'someone before tracking began' }}</b>
+                  Created by <b>{{ person(d.contract.createdByName) || 'someone before tracking began' }}</b>
                   on {{ d.contract.createdAt | date: 'd MMM y, h:mm a' }}
                   @if (d.contract.updatedByName) {
-                    · last changed by <b>{{ d.contract.updatedByName }}</b> on {{ d.contract.updatedAt | date: 'd MMM y, h:mm a' }}
+                    · last changed by <b>{{ person(d.contract.updatedByName) }}</b> on {{ d.contract.updatedAt | date: 'd MMM y, h:mm a' }}
                   }
                 </p>
               </div>
@@ -57,7 +57,7 @@
                 @for (step of d.history; track $index) {
                   <li [class.is-created]="step.action === 'Created'">
                     <span class="contract-dot" aria-hidden="true"></span>
-                    <b>{{ step.action === 'Created' ? 'Created' : 'Changed' }}</b> by {{ step.byName }}
+                    <b>{{ step.action === 'Created' ? 'Created' : 'Changed' }}</b> by {{ person(step.byName) }}
                     <small>{{ step.at | date: 'd MMM y, h:mm a' }}</small>
                   </li>
                 }

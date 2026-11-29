@@ -1,3 +1,5 @@
+import { BoqStatus } from './boq.model';
+
 /** One step in a contract's life. */
 export type ContractChangeAction = 'Created' | 'Updated';
 
@@ -38,4 +40,19 @@ export interface ContractDetail {
   /** Newest first. */
   history: ContractChange[];
   canManage: boolean;
+}
+
+/** A quotation's document chain, drawn across its top: the quotation, its proforma invoice and its contract. */
+export interface BoqFlow {
+  boqId: string;
+  boqNumber: string;
+  revisionNumber: number;
+  status: BoqStatus;
+  createdAt: string;
+  approvedAt: string | null;
+  proforma: { number: string; issuedOn: string; issuedByName: string } | null;
+  /** Null until the contract is created. */
+  contract: { createdAt: string; createdByName: string | null; updatedAt: string | null; updatedByName: string | null } | null;
+  canCreateContract: boolean;
+  canOpenProforma: boolean;
 }

@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ApiResult, unwrapApiResult } from '../models/api-result.model';
-import { ContractDetail, ContractRegister } from '../models/contract.model';
+import { BoqFlow, ContractDetail, ContractRegister } from '../models/contract.model';
 
 /**
  * The contract register — every approved quotation and its contract, open to every office account — plus
@@ -21,6 +21,11 @@ export class ContractService {
 
   get(boqId: string): Observable<ContractDetail> {
     return this.http.get<ApiResult<ContractDetail>>(`${this.contractsUrl}/${boqId}`).pipe(map(unwrapApiResult));
+  }
+
+  /** The quotation's document chain: quotation → proforma invoice → contract, and what may be done next. */
+  flow(boqId: string): Observable<BoqFlow> {
+    return this.http.get<ApiResult<BoqFlow>>(`${this.boqsUrl}/${boqId}/flow`).pipe(map(unwrapApiResult));
   }
 
   /** Makes the contract (fixing its wording) and records who made it. */

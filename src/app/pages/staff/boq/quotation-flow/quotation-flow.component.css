@@ -1,0 +1,108 @@
+/* The quotation's document chain: cards joined by connectors, a pulsing "+", the Quote Action menu, and the
+   "contract created" popup. Every movement eases in once; nothing loops except the soft pulse on "+". */
+:host { display: block; }
+
+/* Its own layer above the quotation form below, so the Quote Action menu opens over the form, not under it. */
+.qf { position: relative; z-index: 20; margin: 0 0 18px; padding: 18px 20px 14px; border: 1px solid #e3e9f2; border-radius: 18px; background: linear-gradient(160deg, #f6f9fe, #fff 70%); }
+.qf-track { display: flex; flex-wrap: wrap; align-items: flex-start; row-gap: 18px; margin: 0; padding: 0; list-style: none; }
+
+/* ----- Cards ----- */
+.qf-step { display: grid; gap: 7px; animation: qf-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 90ms); }
+.qf-card { position: relative; display: grid; gap: 8px; min-width: 220px; padding: 12px 16px 14px; border: 1.5px solid #d6deea; border-radius: 14px; background: #fff; color: inherit; text-decoration: none; box-shadow: 0 10px 24px -20px rgba(11, 25, 48, 0.55); transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease; }
+.qf-card--link:hover { transform: translateY(-2px); border-color: #1a73e8; box-shadow: 0 16px 30px -20px rgba(26, 115, 232, 0.7); }
+.qf-card--quote[data-status="Approved"] { border-color: rgba(15, 157, 88, 0.45); background: linear-gradient(160deg, #eefaf3, #fff 70%); }
+.qf-card--proforma { background: linear-gradient(160deg, #f1f4f9, #fff 70%); }
+.qf-card--contract { border-color: rgba(26, 115, 232, 0.4); background: linear-gradient(160deg, #eaf2fe, #fff 70%); }
+.qf-card.is-new { animation: qf-new 1.6s ease both; }
+.qf-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.qf-badge { padding: 4px 9px; border-radius: 7px; color: #fff; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; }
+.qf-badge--quote { background: #0f9d58; }
+.qf-badge--quote[data-status="Draft"] { background: #64748b; }
+.qf-badge--quote[data-status="Submitted"] { background: #e08900; }
+.qf-badge--quote[data-status="Rejected"] { background: #c5221f; }
+.qf-badge--proforma { background: #0b1930; }
+.qf-badge--contract { background: linear-gradient(135deg, #1a73e8, #0b4fb3); }
+.qf-chip { padding: 3px 9px; border-radius: 7px; background: #eef1f5; color: #3b4a62; font-size: 0.76rem; font-weight: 700; white-space: nowrap; }
+.qf-chip[data-status="Approved"], .qf-chip--ok { background: #e3f5ea; color: #0b7a44; }
+.qf-chip[data-status="Submitted"] { background: #fff3e0; color: #a35a06; }
+.qf-chip[data-status="Rejected"] { background: #fdecea; color: #a40f14; }
+.qf-no { color: #0b1930; font-size: 1.05rem; font-weight: 800; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.qf-no i { margin-left: 6px; color: #64748b; font-size: 0.78rem; font-style: normal; font-weight: 700; }
+.qf-by { margin-top: -4px; color: #4a5a73; font-size: 0.76rem; }
+.qf-date { padding-left: 4px; color: #6b7280; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+
+/* ----- Connectors: a line with a small ring at each end, drawn left to right ----- */
+.qf-link { position: relative; align-self: flex-start; width: 64px; height: 2px; margin-top: 39px; background: linear-gradient(90deg, #9fb3cf, #c9d6e8); transform-origin: left center; animation: qf-draw 0.45s ease both; animation-delay: calc(var(--i) * 90ms + 120ms); }
+.qf-link::before, .qf-link::after { content: ""; position: absolute; top: 50%; width: 10px; height: 10px; border: 2px solid #9fb3cf; border-radius: 50%; background: #fff; transform: translateY(-50%); }
+.qf-link::before { left: -6px; }
+.qf-link::after { right: -6px; }
+.qf-link--to-plus::after { display: none; }
+
+/* ----- The "+" and its menu ----- */
+.qf-plus-wrap { position: relative; z-index: 2; align-self: flex-start; margin-top: 13px; animation: qf-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i) * 90ms); }
+.qf-plus { position: relative; display: grid; place-items: center; width: 54px; height: 54px; border: 0; border-radius: 50%; background: linear-gradient(135deg, #1a73e8, #0b4fb3); color: #fff; cursor: pointer; box-shadow: 0 0 0 5px #fff, 0 12px 26px -10px rgba(26, 115, 232, 0.85); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease; }
+.qf-plus svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.qf-plus::after { content: ""; position: absolute; inset: -5px; border: 2px solid rgba(26, 115, 232, 0.45); border-radius: 50%; animation: qf-pulse 2.6s ease-out infinite; pointer-events: none; }
+.qf-plus:hover { transform: scale(1.06); }
+.qf-plus.is-open { transform: rotate(45deg); }
+.qf-plus.is-open::after { animation: none; opacity: 0; }
+.qf-plus:focus-visible { outline: 3px solid rgba(26, 115, 232, 0.45); outline-offset: 4px; }
+
+.qf-menu { position: absolute; z-index: 30; top: calc(100% + 12px); left: 0; width: 320px; max-width: calc(100vw - 32px); overflow: hidden; border: 1px solid #dfe6f1; border-radius: 16px; background: #fff; box-shadow: 0 28px 60px -24px rgba(11, 25, 48, 0.45); transform-origin: top left; animation: qf-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qf-menu-head { display: grid; gap: 2px; padding: 14px 18px; background: linear-gradient(135deg, #e8f1fe, #f4f8ff); }
+.qf-menu-head b { color: #0b1930; font-size: 1.05rem; }
+.qf-menu-head small { color: #4a5a73; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.03em; }
+.qf-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 0; border-top: 1px solid #f0f3f8; background: #fff; color: #0b1930; font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; animation: qf-item 0.3s ease both; }
+.qf-item:nth-of-type(2) { animation-delay: 40ms; }
+.qf-item:nth-of-type(3) { animation-delay: 80ms; }
+.qf-item:nth-of-type(4) { animation-delay: 120ms; }
+.qf-item > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.qf-item b { font-size: 0.93rem; font-weight: 700; }
+.qf-item small { color: #6b7280; font-size: 0.78rem; }
+.qf-item:hover:not(.is-disabled):not(:disabled) { background: linear-gradient(135deg, #1a73e8, #0b4fb3); color: #fff; }
+.qf-item:hover:not(.is-disabled):not(:disabled) small { color: rgba(255, 255, 255, 0.85); }
+.qf-item:hover:not(.is-disabled):not(:disabled) .qf-item-ic { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.qf-item.is-disabled, .qf-item:disabled { cursor: not-allowed; opacity: 0.6; }
+.qf-item-ic { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: #eef1f5; color: #64748b; transition: background 0.15s ease, color 0.15s ease; }
+.qf-item-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.qf-item-ic--contract { background: #e8f1fe; color: #1a73e8; }
+.qf-item-ic--proforma { background: #eceff4; color: #0b1930; }
+.qf-item-ic--list { background: #e7f6ee; color: #0f9d58; }
+.qf-error { margin: 12px 0 0; }
+
+/* ----- "Contract created" popup ----- */
+.qf-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; background: rgba(11, 25, 48, 0.45); backdrop-filter: blur(3px); animation: qf-fade 0.2s ease both; }
+.qf-modal { width: min(440px, 100%); padding: 30px 28px 24px; border-radius: 20px; background: #fff; text-align: center; box-shadow: 0 40px 80px -30px rgba(11, 25, 48, 0.6); animation: qf-modal 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.qf-modal h2 { margin: 10px 0 8px; color: #0b1930; font-size: 1.35rem; }
+.qf-modal p { margin: 0 0 22px; color: #3b4a62; font-size: 0.98rem; line-height: 1.55; }
+.qf-tick { width: 76px; height: 76px; }
+.qf-tick-ring { fill: none; stroke: #0f9d58; stroke-width: 3; stroke-dasharray: 160; stroke-dashoffset: 160; animation: qf-stroke 0.6s ease forwards 0.1s; }
+.qf-tick-mark { fill: none; stroke: #0f9d58; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: qf-stroke 0.4s ease forwards 0.6s; }
+.qf-modal-actions { display: flex; justify-content: center; gap: 12px; }
+.qf-btn { min-width: 120px; min-height: 46px; padding: 0 20px; border: 0; border-radius: 12px; font: inherit; font-weight: 700; cursor: pointer; transition: transform 0.15s ease, filter 0.15s ease; }
+.qf-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.qf-btn--yes { background: linear-gradient(135deg, #1a73e8, #0b4fb3); color: #fff; box-shadow: 0 12px 24px -12px rgba(26, 115, 232, 0.8); }
+.qf-btn--no { background: #fff; color: #c5221f; box-shadow: inset 0 0 0 1.5px rgba(197, 34, 31, 0.45); }
+.qf-btn:focus-visible { outline: 3px solid rgba(26, 115, 232, 0.4); outline-offset: 2px; }
+
+@keyframes qf-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes qf-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes qf-pulse { 0% { transform: scale(1); opacity: 0.9; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
+@keyframes qf-pop { from { opacity: 0; transform: translateY(-6px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes qf-item { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@keyframes qf-new { 0% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0.55); } 60% { box-shadow: 0 0 0 10px rgba(26, 115, 232, 0); } 100% { box-shadow: 0 10px 24px -20px rgba(11, 25, 48, 0.55); } }
+@keyframes qf-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes qf-modal { from { opacity: 0; transform: translateY(14px) scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes qf-stroke { to { stroke-dashoffset: 0; } }
+
+@media (max-width: 640px) {
+  .qf { padding: 14px; }
+  .qf-card { min-width: 0; }
+  .qf-link { width: 32px; }
+  .qf-menu { left: auto; right: -8px; transform-origin: top right; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qf-step, .qf-link, .qf-plus-wrap, .qf-menu, .qf-item, .qf-card.is-new, .qf-backdrop, .qf-modal { animation: none; }
+  .qf-plus::after { animation: none; display: none; }
+  .qf-tick-ring, .qf-tick-mark { animation: none; stroke-dashoffset: 0; }
+}

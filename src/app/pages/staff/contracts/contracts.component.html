@@ -61,7 +61,7 @@
               </span>
               <span class="ct-who">
                 @if (c.isCreated) {
-                  <b>{{ c.createdByName || 'Before tracking' }}</b>
+                  <b>{{ person(c.createdByName) || 'Before tracking' }}</b>
                   <small>{{ c.createdAt | date: 'd MMM y, h:mm a' }}</small>
                 } @else {
                   <small>—</small>
@@ -69,7 +69,7 @@
               </span>
               <span class="ct-who">
                 @if (c.updatedByName) {
-                  <b>{{ c.updatedByName }}</b>
+                  <b>{{ person(c.updatedByName) }}</b>
                   <small>{{ c.updatedAt | date: 'd MMM y, h:mm a' }}</small>
                 } @else {
                   <small>@if (c.isCreated) { No changes } @else { — }</small>
@@ -109,7 +109,7 @@
                   @for (step of h; track $index) {
                     <li [class.is-created]="step.action === 'Created'">
                       <span class="ct-dot" aria-hidden="true"></span>
-                      <b>{{ step.action === 'Created' ? 'Created' : 'Changed' }}</b> by {{ step.byName }}
+                      <b>{{ step.action === 'Created' ? 'Created' : 'Changed' }}</b> by {{ person(step.byName) }}
                       <small>{{ step.at | date: 'd MMM y, h:mm a' }}</small>
                     </li>
                   }
