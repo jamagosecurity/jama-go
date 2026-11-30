@@ -41,11 +41,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
   scrolled = false;
 
   /**
-   * At the top of the home page the bar is clear, sitting on the light hero. Once the page scrolls — or the
-   * mobile menu opens — it becomes solid again so the links keep their background.
+   * The home page used to open on a dark hero with the bar floating clear over it. It now opens on a light,
+   * photo-led hero, so the header is the same solid white bar on every page, scrolled or not.
    */
   get overHero(): boolean {
-    return this.activePath === '/' && !this.scrolled && !this.mobileOpen;
+    return false;
   }
 
   /**

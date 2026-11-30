@@ -81,7 +81,7 @@ export const routes: Routes = [
   },
   {
     path: 'sifeddine',
-    title: 'Sifeddine Taghelabet — Business Development Specialist | Jama Go',
+    title: 'Sifeddine Taghelabet — MOI Project Manager | Jama Go Security Qatar',
     loadComponent: () =>
       import('./pages/sifeddine/sifeddine-landing.component').then((m) => m.SifeddineLandingComponent),
   },

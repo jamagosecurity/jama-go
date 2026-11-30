@@ -22,6 +22,7 @@ export class FooterComponent {
     { href: '/services/access-control', label: 'Access Control' },
     { href: '/services/intruder-alarms', label: 'Intruder Alarms' },
     { href: '/services/gate-barriers', label: 'Gate Barriers' },
+    { href: '/moi', label: 'MOI-SSD Approved Contractor' },
     { href: '/services/moi-ssd-approval', label: 'MOI-SSD Approval' },
     { href: '/services/amc-maintenance', label: 'AMC & Maintenance' },
     { href: '/cameras', label: 'Camera Catalogue' },
@@ -30,6 +31,8 @@ export class FooterComponent {
   readonly companyLinks = [
     { href: '/about/why-us', label: 'Why Jama Go' },
     { href: '/about/company', label: 'About Us' },
+    { href: '/about/engineers', label: 'Certified Engineers' },
+    { href: '/sifeddine', label: 'MOI Project Manager' },
     { href: '/projects/non-moi', label: 'Projects' },
     { href: '/about/results', label: 'Our Results' },
     { href: '/support', label: 'Support' },

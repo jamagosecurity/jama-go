@@ -79,8 +79,10 @@ export class I18nDirective {
     const visible = raw.trim();
     if (!visible) return;
 
-    if (this.appI18n[visible]) this.originals.set(node, visible);
-    const english = this.originals.get(node) ?? visible;
+    // The remembered English only applies while the node still shows it or its Arabic. When Angular writes new
+    // text into the node (a count that arrives after loading), that new text is the English from now on.
+    const stored = this.originals.get(node);
+    const english = stored !== undefined && (visible === stored || visible === this.appI18n[stored]) ? stored : visible;
     this.originals.set(node, english);
     const translated = arabic ? this.appI18n[english] ?? english : english;
     if (visible !== translated) node.nodeValue = raw.replace(visible, translated);
@@ -96,8 +98,9 @@ export class I18nDirective {
     for (const name of ['placeholder', 'title', 'aria-label', 'alt']) {
       const current = element.getAttribute(name)?.trim();
       if (!current) continue;
-      if (this.appI18n[current]) originals.set(name, current);
-      const english = originals.get(name) ?? current;
+      const stored = originals.get(name);
+      const english = stored !== undefined && (current === stored || current === this.appI18n[stored]) ? stored : current;
+      originals.set(name, english);
       const translated = arabic ? this.appI18n[english] ?? english : english;
       if (current !== translated) element.setAttribute(name, translated);
     }

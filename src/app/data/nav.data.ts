@@ -33,6 +33,8 @@ export const NAV_ITEMS: NavItem[] = [
       { href: '/about/why-us', label: 'Why Us' },
       { href: '/about/company', label: 'About Us' },
       { href: '/about/results', label: 'Our Results' },
+      { href: '/about/engineers', label: 'Certified Engineers' },
+      { href: '/about/quotations', label: 'Our Quotations' },
     ],
   },
   {
@@ -56,7 +58,11 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Projects',
     menu: 'stack',
     children: [
+      { href: '/moi', label: 'MOI-SSD Approved Contractor' },
       { href: '/projects/moi', label: 'MOI Projects' },
+      { href: '/moi/dsa-submission', label: 'DSA Design Submission' },
+      { href: '/moi/dia-inspection', label: 'DIA Inspection' },
+      { href: '/sifeddine', label: 'MOI Project Manager' },
       { href: '/projects/non-moi', label: 'Non-MOI Projects' },
     ],
   },
@@ -106,4 +112,10 @@ export const NAV_LABELS_AR: Record<string, string> = {
   'Why Jama Go': 'لماذا جاما جو',
   'Journal': 'المدونة',
   'Client Sign In': 'دخول العملاء',
+  'Certified Engineers': 'مهندسون معتمدون',
+  'Our Quotations': 'عروض أسعارنا',
+  'MOI-SSD Approved Contractor': 'مقاول معتمد من MOI-SSD',
+  'DSA Design Submission': 'تقديم تصميم DSA',
+  'DIA Inspection': 'معاينة DIA',
+  'MOI Project Manager': 'مدير مشاريع وزارة الداخلية',
 };

@@ -2281,7 +2281,7 @@ table thead { background: #14305f !important; }
 }
 
 /* Header "Get a Quote" button: brand blue instead of beige (site-wide header). */
-.site-header .nav-cta.btn-primary { color: #ffffff !important; border: 0 !important; background: linear-gradient(135deg, #1a73e8, #0b4fb3) !important; box-shadow: 0 12px 26px -14px rgba(26, 115, 232, 0.8) !important; }
+.site-header .nav-cta.btn-primary { color: #ffffff !important; border: 0 !important; background: #e3141e !important; box-shadow: 0 12px 26px -14px rgba(227, 20, 30, 0.65) !important; }
 
 /* Language switch (العربية / English): premium pill with a globe icon, a thin blue-to-red brand border,
    a soft shadow and a small lift on hover. A glass version on dark headers. Site-wide header. */
@@ -2289,8 +2289,8 @@ header.site-header .nav-language {
   gap: 7px;
   color: #0b1930;
   border: 1.5px solid transparent;
-  background: linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(135deg, #1a73e8, #f09030) border-box;
-  box-shadow: 0 8px 20px -12px rgba(26, 115, 232, 0.55);
+  background: linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(#e3141e, #e3141e) border-box;
+  box-shadow: 0 8px 20px -12px rgba(227, 20, 30, 0.45);
   font-weight: 800;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
@@ -2299,21 +2299,21 @@ header.site-header .nav-language::before {
   flex: none;
   width: 14px;
   height: 14px;
-  background: linear-gradient(135deg, #1a73e8, #f09030);
+  background: linear-gradient(#e3141e, #e3141e);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 header.site-header .nav-language:hover {
   transform: translateY(-1px);
-  background: linear-gradient(#f2f7ff, #f2f7ff) padding-box, linear-gradient(135deg, #1a73e8, #f09030) border-box;
-  box-shadow: 0 12px 26px -12px rgba(26, 115, 232, 0.75);
+  background: linear-gradient(#fff4f4, #fff4f4) padding-box, linear-gradient(#e3141e, #e3141e) border-box;
+  box-shadow: 0 12px 26px -12px rgba(227, 20, 30, 0.6);
 }
-header.site-header .nav-language:focus-visible { outline: 2px solid #1a73e8; outline-offset: 3px; }
+header.site-header .nav-language:focus-visible { outline: 2px solid #e3141e; outline-offset: 3px; }
 header.site-header.site-header--over-hero .nav-language,
 header.site-header.site-header--clear .nav-language,
 header.site-header.open .nav-language {
   color: #ffffff;
-  background: linear-gradient(rgba(11, 25, 48, 0.55), rgba(11, 25, 48, 0.55)) padding-box, linear-gradient(135deg, rgba(26, 115, 232, 0.95), rgba(240, 144, 48, 0.95)) border-box;
+  background: linear-gradient(rgba(11, 25, 48, 0.55), rgba(11, 25, 48, 0.55)) padding-box, linear-gradient(rgba(227, 20, 30, 0.95), rgba(227, 20, 30, 0.95)) border-box;
 }
 header.site-header.site-header--over-hero .nav-language::before,
 header.site-header.site-header--clear .nav-language::before,
@@ -2323,32 +2323,21 @@ header.site-header.open .nav-language::before { background: #ffffff; }
 header.site-header:not(.site-header--clear):not(.open) { background: #ffffff; }
 
 /* Footer column headings: light brand blue instead of gold (site-wide footer). */
-footer .footer-col h3 { color: #8ab4f8; }
+footer .footer-col h3 { color: #ff8a8f; }
 footer .footer-signature::before { background: #25d366; box-shadow: 0 0 14px rgba(37, 211, 102, 0.6); }
 
 /* ===== Header, style A ("floating capsule"). A thin blue-to-red accent line on top of the white bar; the
    menu sits in a soft blue pill track and every item is a pill: white on hover, a blue gradient for the
    current page. Over the home hero the same track turns to glass. Desktop only; the phone menu keeps
    its own layout. ===== */
-header.site-header::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  z-index: 3;
-  background: linear-gradient(90deg, #1a73e8 0%, #2b9be0 62%, #f09030 62%, #f09030 100%);
-  pointer-events: none;
-}
-/* Scroll-progress line under the header: red to blue (it was crimson, gold, blue). */
-header.site-header::after { background: linear-gradient(90deg, #1a73e8 0%, #2b9be0 70%, #f09030 100%); }
 
 @media (min-width: 901px) {
   header.site-header .main-nav {
     gap: 2px;
     padding: 5px;
     border-radius: 999px;
-    background: linear-gradient(180deg, #f4f8fe, #e8f0fb);
-    border: 1px solid rgba(26, 115, 232, 0.14);
+    background: #ffffff;
+    border: 1px solid rgba(11, 18, 32, 0.1);
     box-shadow: inset 0 1px 0 #ffffff, 0 10px 24px -18px rgba(11, 25, 48, 0.45);
   }
   header.site-header .nav-link {
@@ -2361,15 +2350,15 @@ header.site-header::after { background: linear-gradient(90deg, #1a73e8 0%, #2b9b
   header.site-header .nav-link::after { display: none; }
   header.site-header .nav-link:hover,
   header.site-header .nav-dropdown.open > .nav-link {
-    color: #0b4fb3;
-    background: linear-gradient(135deg, #d4e5fd, #e9f2fe);
-    box-shadow: inset 0 0 0 1.5px rgba(26, 115, 232, 0.55), 0 8px 18px -12px rgba(26, 115, 232, 0.55);
+    color: #b30d16;
+    background: #fff0f0;
+    box-shadow: inset 0 0 0 1.5px rgba(227, 20, 30, 0.45), 0 8px 18px -12px rgba(227, 20, 30, 0.45);
   }
   header.site-header .nav-link.active,
   header.site-header .nav-dropdown.active > .nav-link {
     color: #ffffff;
-    background: linear-gradient(135deg, #1a73e8, #0b4fb3);
-    box-shadow: 0 10px 22px -12px rgba(26, 115, 232, 0.85);
+    background: #e3141e;
+    box-shadow: 0 10px 22px -12px rgba(227, 20, 30, 0.7);
   }
 
   /* Over the home hero (clear header): the same track as glass, with white text. */
@@ -2388,7 +2377,7 @@ header.site-header::after { background: linear-gradient(90deg, #1a73e8 0%, #2b9b
   header.site-header.site-header--clear .nav-link.active,
   header.site-header.site-header--clear .nav-dropdown.active > .nav-link {
     color: #ffffff;
-    background: linear-gradient(135deg, #1a73e8, #0b4fb3);
+    background: #e3141e;
   }
 }
 @media (max-width: 1180px) and (min-width: 901px) {
@@ -2398,28 +2387,25 @@ header.site-header::after { background: linear-gradient(90deg, #1a73e8 0%, #2b9b
 /* No gold left in the shared header and footer: dropdown panels, phone-menu arrows, footer glow and
    the text-selection colour all use brand blue. */
 @media (max-width: 900px) {
-  header.site-header .nav-mega { border-color: rgba(26, 115, 232, 0.35); }
+  header.site-header .nav-mega { border-color: rgba(227, 20, 30, 0.35); }
   header.site-header .nav-mega-link:hover,
   header.site-header .nav-mega-link:active,
   header.site-header .nav-mega-link.active {
     color: #ffffff;
-    background: linear-gradient(135deg, #1a73e8, #0b4fb3);
+    background: #e3141e;
   }
 }
-header.site-header.open .nav-caret { color: #8ab4f8; }
+header.site-header.open .nav-caret { color: #ff8a8f; }
 footer.site-footer {
-  background:
-    radial-gradient(700px 360px at 90% 0%, rgba(73, 111, 158, 0.2), transparent 65%),
-    radial-gradient(500px 300px at 0% 100%, rgba(26, 115, 232, 0.1), transparent 65%),
-    var(--lux-night);
+  background: #0b1220;
 }
-html ::selection { background: rgba(26, 115, 232, 0.25); color: #0b1930; }
+html ::selection { background: rgba(227, 20, 30, 0.2); color: #0b1930; }
 /* Phone menu "Get a Quote": brand blue like the desktop button (it was beige). */
 header.site-header.open .nav-mobile-cta {
   color: #ffffff;
   border-color: transparent;
-  background: linear-gradient(135deg, #1a73e8, #0b4fb3);
-  box-shadow: 0 14px 28px -14px rgba(26, 115, 232, 0.8);
+  background: #e3141e;
+  box-shadow: 0 14px 28px -14px rgba(227, 20, 30, 0.65);
 }
 
 /* ===== Dropdown menus (desktop): white panels that match the header. Every item is the same soft
@@ -2439,20 +2425,10 @@ header.site-header.open .nav-mobile-cta {
   }
   header.site-header .nav-mega {
     padding: 14px;
-    border: 1px solid rgba(26, 115, 232, 0.16);
+    border: 1px solid rgba(11, 18, 32, 0.1);
     border-radius: 22px;
     background: rgba(255, 255, 255, 0.98);
     box-shadow: 0 30px 70px -28px rgba(11, 25, 48, 0.45);
-  }
-  header.site-header .nav-mega::after {
-    content: "";
-    position: absolute;
-    top: -1px;
-    left: 24px;
-    right: 24px;
-    height: 2px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, #1a73e8 0%, #2b9be0 62%, #f09030 62%, #f09030 100%);
   }
   header.site-header .nav-mega-col,
   header.site-header .nav-mega-stack { gap: 6px; }
@@ -2465,10 +2441,10 @@ header.site-header.open .nav-mobile-cta {
     align-items: center;
     gap: 10px;
     padding: 11px 14px;
-    border: 1px solid rgba(26, 115, 232, 0.08);
+    border: 1px solid rgba(11, 18, 32, 0.07);
     border-radius: 12px;
     color: #1c2b45;
-    background: #f7faff;
+    background: #fafbfd;
     font-family: "Inter", system-ui, sans-serif;
     font-size: 0.72rem;
     font-weight: 700;
@@ -2481,48 +2457,48 @@ header.site-header.open .nav-mobile-cta {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: rgba(26, 115, 232, 0.45);
+    background: rgba(227, 20, 30, 0.5);
     transition: background 0.2s ease, transform 0.2s ease;
   }
   /* Under the cursor: a clear blue fill and outline (the faint tint was hard to see). */
   header.site-header .nav-mega-link:hover,
   header.site-header .nav-mega-link:focus-visible {
     outline: none;
-    color: #0b4fb3;
-    border-color: rgba(26, 115, 232, 0.5);
-    background: linear-gradient(135deg, #d4e5fd, #e9f2fe);
-    box-shadow: 0 10px 22px -14px rgba(26, 115, 232, 0.65);
+    color: #b30d16;
+    border-color: rgba(227, 20, 30, 0.45);
+    background: #fff0f0;
+    box-shadow: 0 10px 22px -14px rgba(227, 20, 30, 0.55);
     transform: translateX(3px);
   }
   header.site-header .nav-mega-link:hover::before,
-  header.site-header .nav-mega-link:focus-visible::before { background: #1a73e8; transform: scale(1.4); }
+  header.site-header .nav-mega-link:focus-visible::before { background: #e3141e; transform: scale(1.4); }
   /* While pressed: a quick solid-blue flash, so the click is felt. */
   header.site-header .nav-mega-link:active {
     color: #ffffff;
     border-color: transparent;
-    background: linear-gradient(135deg, #1a73e8, #0b4fb3);
+    background: #e3141e;
     transform: translateX(3px) scale(0.99);
   }
   header.site-header .nav-mega-link:active::before { background: #ffffff; }
   header.site-header .nav-mega-link.active {
     color: #ffffff;
     border-color: transparent;
-    background: linear-gradient(135deg, #1a73e8, #0b4fb3);
-    box-shadow: 0 10px 22px -14px rgba(26, 115, 232, 0.8);
+    background: #e3141e;
+    box-shadow: 0 10px 22px -14px rgba(227, 20, 30, 0.65);
   }
   header.site-header .nav-mega-link.active::before { background: #ffffff; }
 
   /* The menu item whose panel is open stays a white pill with blue text (it turned grey-olive before). */
   header.site-header .nav-dropdown:hover > .nav-link,
   header.site-header .nav-dropdown:focus-within > .nav-link {
-    color: #0b4fb3;
-    background: linear-gradient(135deg, #d4e5fd, #e9f2fe);
-    box-shadow: inset 0 0 0 1.5px rgba(26, 115, 232, 0.55), 0 8px 18px -12px rgba(26, 115, 232, 0.55);
+    color: #b30d16;
+    background: #fff0f0;
+    box-shadow: inset 0 0 0 1.5px rgba(227, 20, 30, 0.45), 0 8px 18px -12px rgba(227, 20, 30, 0.45);
   }
   header.site-header .nav-dropdown.active:hover > .nav-link,
   header.site-header .nav-dropdown.active:focus-within > .nav-link {
     color: #ffffff;
-    background: linear-gradient(135deg, #1a73e8, #0b4fb3);
+    background: #e3141e;
   }
   header.site-header.site-header--clear .nav-dropdown:hover > .nav-link,
   header.site-header.site-header--clear .nav-dropdown:focus-within > .nav-link {
@@ -2540,19 +2516,19 @@ header.site-header.open .nav-mobile-cta {
   header.site-header.site-header--clear .nav-link:hover,
   header.site-header.site-header--clear .nav-dropdown > .nav-link:hover {
     color: #ffffff;
-    background: linear-gradient(135deg, #1a73e8, #0b4fb3);
-    box-shadow: 0 10px 22px -12px rgba(26, 115, 232, 0.85);
+    background: #e3141e;
+    box-shadow: 0 10px 22px -12px rgba(227, 20, 30, 0.7);
   }
   header.site-header .nav-mega-link:hover,
   header.site-header .nav-mega-link:focus-visible {
     color: #ffffff;
     border-color: transparent;
-    background: linear-gradient(135deg, #1a73e8, #0b4fb3);
-    box-shadow: 0 10px 22px -14px rgba(26, 115, 232, 0.8);
+    background: #e3141e;
+    box-shadow: 0 10px 22px -14px rgba(227, 20, 30, 0.65);
   }
   header.site-header .nav-mega-link:hover::before,
   header.site-header .nav-mega-link:focus-visible::before { background: #ffffff; }
-  header.site-header .nav-mega-link:active { background: linear-gradient(135deg, #0b4fb3, #083a85); }
+  header.site-header .nav-mega-link:active { background: #b30d16; }
 }
 footer .footer-col a {
   padding: 3px 10px;
@@ -2562,24 +2538,14 @@ footer .footer-col a {
 }
 footer .footer-col a:hover {
   color: #ffffff;
-  background: linear-gradient(135deg, #1a73e8, #0b4fb3);
+  background: #e3141e;
 }
 
 /* ===== Footer: premium navy in the brand's own colours (the logo's sky blue and orange). A brand stripe on
    top, the original logo, white headings with a small brand underline, clearer text, coloured icon tiles on
    the contact lines (green pin, blue phone, red mail, like the contact page) and the blue pill on hover. ===== */
 footer.site-footer {
-  background:
-    radial-gradient(900px 420px at 88% -10%, rgba(26, 115, 232, 0.26), transparent 62%),
-    radial-gradient(700px 380px at 0% 110%, rgba(240, 144, 48, 0.1), transparent 62%),
-    linear-gradient(180deg, #071427 0%, #0b1e3c 100%);
-}
-footer.site-footer::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, #1a73e8 0%, #2b9be0 62%, #f09030 62%, #f09030 100%);
+  background: #0b1220;
 }
 footer.site-footer .footer-logo { width: 214px; filter: none; }
 footer.site-footer .footer-brand p { color: #c3cfe0; }
@@ -2593,7 +2559,7 @@ footer .footer-col h3::after {
   width: 28px;
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, #1a73e8 0 60%, #f09030 60% 100%);
+  background: #e3141e;
 }
 html[dir="rtl"] footer .footer-col h3::after { left: auto; right: 0; }
 footer .footer-col a,
@@ -2616,14 +2582,14 @@ footer .footer-contact p {
   --fc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E");
 }
 footer .footer-contact a[href^="tel:"] {
-  --fc-tile: linear-gradient(135deg, #1a73e8, #0b4fb3);
+  --fc-tile: #e3141e;
   --fc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2z'/%3E%3C/svg%3E");
 }
 footer .footer-contact a[href^="mailto:"] {
   --fc-tile: linear-gradient(135deg, #ea4335, #c5221f);
   --fc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 7l9 6 9-6'/%3E%3C/svg%3E");
 }
-footer.site-footer .footer-bottom { color: #8fa3c0; border-top-color: rgba(255, 255, 255, 0.1); }
+footer.site-footer .footer-bottom { color: #9aa6ba; border-top-color: rgba(255, 255, 255, 0.1); }
 
 /* ===== Big screens: public pages scale up in step (text, cards, header, footer) and the content area gets
    wider, so a 1920-2560px monitor is not mostly empty space. The admin panel is left alone: its popup menus
@@ -2660,8 +2626,8 @@ footer.site-footer .footer-bottom { color: #8fa3c0; border-top-color: rgba(255, 
 @media (min-width: 901px) {
   header.site-header .main-nav:has(.nav-link:hover, .nav-dropdown:hover) .nav-link.active:not(:hover),
   header.site-header .main-nav:has(.nav-link:hover, .nav-dropdown:hover) .nav-dropdown.active:not(:hover) > .nav-link {
-    color: #0b4fb3;
-    background: linear-gradient(135deg, #d4e5fd, #e9f2fe);
-    box-shadow: inset 0 0 0 1.5px rgba(26, 115, 232, 0.45);
+    color: #b30d16;
+    background: #fff0f0;
+    box-shadow: inset 0 0 0 1.5px rgba(227, 20, 30, 0.5);
   }
 }

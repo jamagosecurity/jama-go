@@ -1,95 +1,116 @@
-<main class="mp" [attr.data-theme]="content().theme" [attr.data-layout]="content().layout">
+@let page = content();
+<main [class]="'jg-page mp mp--' + layout + ' ' + tone">
+  <!-- ===== Hero ===== -->
   <section class="mp-hero" aria-labelledby="mp-title">
-    <div class="mp-hero-gridlines" aria-hidden="true"></div>
-    <div class="mp-orb mp-orb--one" aria-hidden="true"></div>
-    <div class="mp-orb mp-orb--two" aria-hidden="true"></div>
-
-    <div class="mp-wrap">
-      <nav class="mp-breadcrumb" [attr.aria-label]="language.text('Breadcrumb', 'مسار التصفح')">
-        <a routerLink="/">{{ language.text('Home', 'الرئيسية') }}</a><span aria-hidden="true">/</span><span>{{ content().eyebrow }}</span>
-      </nav>
-
-      <div class="mp-hero-layout">
-        <div class="mp-hero-copy">
-          <p class="mp-kicker">{{ content().eyebrow }}</p>
-          <h1 id="mp-title">{{ content().title }} <span>{{ content().accent }}</span></h1>
-          <p class="mp-lead">{{ content().description }}</p>
-          <div class="mp-actions">
-            <a routerLink="/contact" class="mp-button mp-button--gold">
-              {{ language.text('Book a free site survey', 'احجز معاينة مجانية لموقعك') }}
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-            </a>
-            <a href="tel:+97430644006" class="mp-button mp-button--ghost">{{ language.text('Call', 'اتصل') }} <bdi>+974 3064 4006</bdi></a>
-          </div>
+    @if (layout === 'centered') {
+      <img class="mp-hero-bg" [src]="img(images.hero).src" [attr.srcset]="img(images.hero).srcset" sizes="100vw" [alt]="images.heroAlt" fetchpriority="high" />
+    }
+    <div class="jg-wrap mp-hero-grid">
+      <div class="mp-hero-copy">
+        <nav class="mp-crumbs" [attr.aria-label]="language.text('Breadcrumb', 'مسار التصفح')">
+          <a routerLink="/">{{ language.text('Home', 'الرئيسية') }}</a><span aria-hidden="true">/</span><span>{{ page.eyebrow }}</span>
+        </nav>
+        <p class="jg-kicker">{{ page.eyebrow }}</p>
+        <h1 id="mp-title" class="jg-h1">{{ page.title }} <span class="jg-accent">{{ page.accent }}</span></h1>
+        <p class="jg-lead">{{ page.description }}</p>
+        <div class="jg-btn-row">
+          <a routerLink="/contact" class="jg-btn jg-btn--red">
+            {{ language.text('Book a free site survey', 'احجز معاينة مجانية لموقعك') }}
+            <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+          </a>
+          <a class="jg-btn jg-btn--wa" [href]="whatsappHref" target="_blank" rel="noopener noreferrer">
+            <svg class="jg-ico jg-ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="whatsappPath" /></svg>
+            {{ language.text('WhatsApp us', 'راسلنا واتساب') }}
+          </a>
         </div>
-
-        <div class="mp-visual" [attr.aria-label]="language.text('Service highlights', 'أبرز مزايا الخدمة')">
-          <div class="mp-visual-rings" aria-hidden="true"><i></i><i></i><i></i></div>
-          <div class="mp-visual-core">
-            <img src="/JamaGoLogo-gold.png" alt="" width="180" height="54" />
-            <span>{{ language.text('Security, thoughtfully engineered', 'حلول أمنية بهندسة مدروسة') }}</span>
-          </div>
-          <div class="mp-highlights">
-            @for (highlight of content().highlights; track highlight; let i = $index) {
-              <div class="mp-highlight" [style.--i]="i">
-                <small>0{{ i + 1 }}</small><span>{{ highlight }}</span>
-              </div>
-            }
-          </div>
-        </div>
+        @if (layout === 'centered') {
+          <ul class="jg-areas mp-hero-pills">
+            @for (h of page.highlights; track h) { <li>{{ h }}</li> }
+          </ul>
+        }
       </div>
-    </div>
-  </section>
 
-  <section class="mp-promises" [attr.aria-label]="language.text('What to expect', 'ما الذي تتوقعه')">
-    <div class="mp-wrap mp-promises-grid">
-      @for (promise of promises(); track promise.label; let i = $index) {
-        <div appReveal [revealDelay]="i * 80">
-          <strong>{{ promise.value }}</strong><span>{{ promise.label }}</span>
-        </div>
+      @if (layout !== 'centered') {
+        <figure class="mp-hero-media">
+          <img [src]="img(images.hero).src" [attr.srcset]="img(images.hero).srcset" sizes="(max-width: 980px) 92vw, 640px" [alt]="images.heroAlt" fetchpriority="high" />
+          <ul class="mp-highlights">
+            @for (h of page.highlights; track h; let i = $index) {
+              <li class="jg-float">
+                <span class="jg-tile"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of icons.check; track d) { <path [attr.d]="d" /> }</svg></span>
+                <span><strong>{{ h }}</strong></span>
+              </li>
+            }
+          </ul>
+        </figure>
       }
     </div>
   </section>
 
-  <section class="mp-section" id="overview" aria-labelledby="mp-overview-title">
-    <div class="mp-wrap">
-      <header class="mp-section-head" appReveal>
-        <div>
-          <p class="mp-kicker mp-kicker--light">{{ language.text('What we deliver', 'ما الذي نقدمه') }}</p>
-          <h2 id="mp-overview-title">{{ content().overviewTitle }}</h2>
+  <!-- ===== Promises ===== -->
+  <section class="mp-promises" [attr.aria-label]="language.text('What to expect', 'ما الذي تتوقعه')">
+    <div class="jg-wrap">
+      <div class="jg-facts mp-facts">
+        <div class="jg-fact jg-fact--badge jg-c-blue" appReveal>
+          <img src="/moi-ssd-badge.jpg" [alt]="language.text('MOI-SSD approved CCTV contractor — Ministry of Interior, State of Qatar', 'مقاول كاميرات معتمد من MOI-SSD — وزارة الداخلية، دولة قطر')" width="300" height="110" />
+          <div><strong>MOI-SSD</strong><span>{{ language.text('Approved contractor', 'مقاول معتمد') }}</span></div>
         </div>
-        <p>{{ content().overviewText }}</p>
-      </header>
-
-      <div class="mp-features">
-        @for (feature of content().features; track feature.title; let i = $index) {
-          <article class="mp-feature" appReveal [revealDelay]="(i % 3) * 90">
-            <span class="mp-feature-number">0{{ i + 1 }}</span>
-            <div class="mp-feature-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.4 8.4-8 9.9C7.4 20.4 4 17 4 12V6Z" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg>
+        @for (p of promises(); track p.label; let i = $index) {
+          <div class="jg-fact {{ p.tone }}" appReveal [revealDelay]="(i + 1) * 80">
+            <span class="jg-tile"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of p.icon; track d) { <path [attr.d]="d" /> }</svg></span>
+            <div>
+              @if (p.count) { <strong dir="ltr" [appCountUp]="p.count" countSuffix="+">{{ p.value }}</strong> } @else { <strong>{{ p.value }}</strong> }
+              <span>{{ p.label }}</span>
             </div>
-            <h3>{{ feature.title }}</h3>
-            <p>{{ feature.text }}</p>
-            @if (feature.href) {
-              <a [routerLink]="feature.href" class="mp-text-link">{{ language.text('Read the complete guide', 'اقرأ الدليل الكامل') }} <span aria-hidden="true">→</span></a>
-            }
-          </article>
+          </div>
         }
       </div>
     </div>
   </section>
 
-  <section class="mp-process" id="delivery" aria-labelledby="mp-process-title">
-    <div class="mp-wrap">
-      <header class="mp-process-head" appReveal>
-        <p class="mp-kicker">{{ language.text('Our approach', 'منهجنا') }}</p>
-        <h2 id="mp-process-title">{{ language.text('A clear process.', 'عملية واضحة.') }}<br />{{ language.text('No guesswork.', 'بلا تخمين.') }}</h2>
-        <p>{{ language.text('You know what happens next, who is responsible, and what you receive at every stage.', 'تعرف الخطوة التالية والمسؤول عنها وما ستستلمه في كل مرحلة.') }}</p>
+  <!-- ===== What we deliver ===== -->
+  <section class="jg-section" id="overview" aria-labelledby="mp-overview-title">
+    <div class="jg-wrap jg-split mp-overview" [class.mp-overview--flip]="layout === 'reverse' || layout === 'compact'">
+      <figure class="jg-photo" appReveal>
+        <img [src]="img(images.detail).src" [attr.srcset]="img(images.detail).srcset" sizes="(max-width: 980px) 92vw, 560px" [alt]="images.detailAlt" loading="lazy" />
+        <div class="jg-float jg-float--tag">
+          <span class="jg-tile"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of icons.shield; track d) { <path [attr.d]="d" /> }</svg></span>
+          <span><strong>{{ page.highlights[0] }}</strong>{{ language.text('Jama Go Security', 'جاما جو للأمن') }}</span>
+        </div>
+      </figure>
+      <div appReveal [revealDelay]="100">
+        <p class="jg-kicker jg-kicker--ink">{{ language.text('What we deliver', 'ما الذي نقدمه') }}</p>
+        <h2 class="jg-h2" id="mp-overview-title">{{ page.overviewTitle }}</h2>
+        <p class="jg-lead">{{ page.overviewText }}</p>
+        <ul class="mp-features">
+          @for (feature of page.features; track feature.title; let i = $index) {
+            <li>
+              <span class="jg-tile"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of featureIcons[i % 3]; track d) { <path [attr.d]="d" /> }</svg></span>
+              <div>
+                <h3>{{ feature.title }}</h3>
+                <p>{{ feature.text }}</p>
+                @if (feature.href) {
+                  <a [routerLink]="feature.href" class="jg-link">{{ language.text('Read the complete guide', 'اقرأ الدليل الكامل') }} <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg></a>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Our approach ===== -->
+  <section class="jg-section jg-dark" id="delivery" aria-labelledby="mp-process-title">
+    <div class="jg-wrap">
+      <header class="jg-head jg-head--center" appReveal>
+        <p class="jg-kicker jg-kicker--dark">{{ language.text('Our approach', 'منهجنا') }}</p>
+        <h2 class="jg-h2" id="mp-process-title">{{ language.text('A clear process. No guesswork.', 'عملية واضحة. بلا تخمين.') }}</h2>
+        <p class="jg-lead">{{ language.text('You know what happens next, who is responsible, and what you receive at every stage.', 'تعرف الخطوة التالية والمسؤول عنها وما ستستلمه في كل مرحلة.') }}</p>
       </header>
       <ol class="mp-steps">
-        @for (step of content().steps; track step.title; let i = $index) {
+        @for (step of page.steps; track step.title; let i = $index) {
           <li appReveal [revealDelay]="i * 100">
-            <span>{{ (i + 1).toString().padStart(2, '0') }}</span>
+            <b>{{ (i + 1).toString().padStart(2, '0') }}</b>
             <h3>{{ step.title }}</h3>
             <p>{{ step.text }}</p>
           </li>
@@ -98,59 +119,85 @@
     </div>
   </section>
 
-  <section class="mp-section mp-details" id="details" aria-labelledby="mp-details-title">
-    <div class="mp-wrap mp-details-grid">
-      <div class="mp-details-copy" appReveal>
-        <p class="mp-kicker mp-kicker--light">{{ language.text('Built around your site', 'مصمم حول موقعك') }}</p>
-        <h2 id="mp-details-title">{{ language.text('Considered in every detail.', 'كل التفاصيل مدروسة.') }}</h2>
-        <p>{{ content().detailText }}</p>
-        <ul>
-          @for (item of content().checklist; track item) {
-            <li><span aria-hidden="true">✓</span>{{ item }}</li>
+  <!-- ===== Details + related ===== -->
+  <section class="jg-section jg-section--tint" id="details" aria-labelledby="mp-details-title">
+    <div class="jg-wrap mp-details">
+      <div appReveal>
+        <p class="jg-kicker">{{ language.text('Built around your site', 'مصمم حول موقعك') }}</p>
+        <h2 class="jg-h2" id="mp-details-title">{{ language.text('Considered in every detail.', 'كل التفاصيل مدروسة.') }}</h2>
+        <p class="jg-lead">{{ page.detailText }}</p>
+        <ul class="mp-checklist">
+          @for (item of page.checklist; track item) {
+            <li><span class="jg-tile"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of icons.check; track d) { <path [attr.d]="d" /> }</svg></span>{{ item }}</li>
           }
         </ul>
       </div>
       <nav class="mp-related" [attr.aria-label]="language.text('Related pages', 'صفحات ذات صلة')" appReveal [revealDelay]="120">
         <p>{{ language.text('Continue exploring', 'تابع الاستكشاف') }}</p>
-        @for (link of content().related; track link.href) {
+        @for (link of page.related; track link.href) {
           <a [routerLink]="link.href">
             <span><strong>{{ link.label }}</strong><small>{{ link.text }}</small></span>
-            <i aria-hidden="true">↗</i>
+            <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
           </a>
         }
+        <a routerLink="/contact">
+          <span><strong>{{ language.text('Free site survey', 'معاينة مجانية للموقع') }}</strong><small>{{ language.text('Our team visits and recommends the right system.', 'يزورك فريقنا ويقترح النظام المناسب.') }}</small></span>
+          <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+        </a>
       </nav>
     </div>
   </section>
 
-  <section class="mp-section mp-faq" aria-labelledby="mp-faq-title">
-    <div class="mp-wrap mp-faq-grid">
-      <header appReveal>
-        <p class="mp-kicker mp-kicker--light">{{ language.text('Good to know', 'معلومات مفيدة') }}</p>
-        <h2 id="mp-faq-title">{{ language.text('Questions,', 'إجابات واضحة') }}<br />{{ language.text('answered clearly.', 'عن أسئلتك.') }}</h2>
-        <p>{{ language.text('Need more detail? Our team can walk you through the options for your specific site.', 'تحتاج إلى مزيد من التفاصيل؟ يشرح فريقنا الخيارات المناسبة لموقعك خطوة بخطوة.') }}</p>
-        <a routerLink="/contact" class="mp-text-link">{{ language.text('Ask our team', 'اسأل فريقنا') }} <span aria-hidden="true">→</span></a>
-      </header>
-      <div class="mp-faq-list">
-        @for (faq of content().faqs; track faq.question; let i = $index) {
-          <details [attr.name]="content().key + '-faq'" appReveal [revealDelay]="i * 90" [open]="i === 0">
-            <summary><span>0{{ i + 1 }}</span><strong>{{ faq.question }}</strong><i aria-hidden="true"></i></summary>
-            <div><p>{{ faq.answer }}</p></div>
+  <!-- ===== FAQ ===== -->
+  <section class="jg-section" aria-labelledby="mp-faq-title">
+    <div class="jg-wrap jg-faq">
+      <div appReveal>
+        <p class="jg-kicker jg-kicker--ink">{{ language.text('Good to know', 'معلومات مفيدة') }}</p>
+        <h2 class="jg-h2" id="mp-faq-title">{{ language.text('Questions,', 'أسئلتك،') }} <span class="jg-accent">{{ language.text('answered clearly.', 'بإجابات واضحة.') }}</span></h2>
+        <p class="jg-lead">{{ language.text('Need more detail? Our team can walk you through the options for your specific site.', 'تحتاج إلى مزيد من التفاصيل؟ يشرح فريقنا الخيارات المناسبة لموقعك خطوة بخطوة.') }}</p>
+        <div class="jg-btn-row">
+          <a class="jg-btn jg-btn--ghost" routerLink="/contact">
+            {{ language.text('Ask our team', 'اسأل فريقنا') }}
+            <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+          </a>
+        </div>
+      </div>
+      <div class="jg-faq-list">
+        @for (faq of page.faqs; track faq.question; let i = $index) {
+          <details [attr.name]="page.key + '-faq'" [open]="i === 0">
+            <summary><span>{{ faq.question }}</span><i aria-hidden="true"></i></summary>
+            <p>{{ faq.answer }}</p>
           </details>
         }
       </div>
     </div>
   </section>
 
-  <section class="mp-cta">
-    <div class="mp-wrap mp-cta-panel" appReveal>
-      <div>
-        <p class="mp-kicker">{{ language.text('Your site, secured properly', 'موقعك يستحق أمناً متقناً') }}</p>
-        <h2>{{ language.text('Let’s start with a conversation.', 'لنبدأ بمحادثة.') }}</h2>
-        <p>{{ language.text('Tell us what you want to protect. We’ll visit, listen, and recommend a clear way forward.', 'أخبرنا بما تريد حمايته، وسنزور موقعك ونستمع إليك ونقترح عليك طريقاً واضحاً للمضي قدماً.') }}</p>
-      </div>
-      <div class="mp-cta-actions">
-        <a routerLink="/contact" class="mp-button mp-button--gold">{{ language.text('Request your free survey', 'اطلب معاينتك المجانية') }}</a>
-        <a href="https://wa.me/97430644006" target="_blank" rel="noopener noreferrer" class="mp-button mp-button--ghost">{{ language.text('Chat on WhatsApp', 'تحدث عبر واتساب') }}</a>
+  <!-- ===== Call to action ===== -->
+  <section class="jg-section jg-cta" aria-labelledby="mp-cta-title">
+    <div class="jg-wrap">
+      <div class="jg-cta-panel" appReveal>
+        <div class="jg-cta-copy">
+          <p class="jg-kicker">{{ language.text('Your site, secured properly', 'موقعك يستحق أمناً متقناً') }}</p>
+          <h2 class="jg-h2" id="mp-cta-title">{{ language.text('Let’s start with a conversation.', 'لنبدأ بمحادثة.') }}</h2>
+          <p>{{ language.text('Tell us what you want to protect. We’ll visit, listen, and recommend a clear way forward.', 'أخبرنا بما تريد حمايته، وسنزور موقعك ونستمع إليك ونقترح عليك طريقاً واضحاً للمضي قدماً.') }}</p>
+          <div class="jg-btn-row">
+            <a class="jg-btn jg-btn--white" routerLink="/contact">
+              {{ language.text('Request your free survey', 'اطلب معاينتك المجانية') }}
+              <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+            </a>
+            <a class="jg-btn jg-btn--wa" [href]="whatsappHref" target="_blank" rel="noopener noreferrer">
+              <svg class="jg-ico jg-ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="whatsappPath" /></svg>
+              {{ language.text('Chat on WhatsApp', 'تحدث عبر واتساب') }}
+            </a>
+          </div>
+          <div class="jg-cta-info">
+            <a href="tel:+97430644006"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of icons.phone; track d) { <path [attr.d]="d" /> }</svg><bdi>{{ phone }}</bdi></a>
+          </div>
+        </div>
+        <div class="jg-cta-media" aria-hidden="true">
+          <img [src]="img(images.cta).src" [attr.srcset]="img(images.cta).srcset" sizes="(max-width: 980px) 92vw, 520px" alt="" loading="lazy" />
+        </div>
       </div>
     </div>
   </section>

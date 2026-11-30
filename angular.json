@@ -40,7 +40,8 @@
               "src/fonts.css",
               "src/material-theme.scss",
               "src/styles.css",
-              "src/public-premium.css"
+              "src/public-premium.css",
+              "src/site.css"
             ],
             "scripts": [],
             "outputMode": "static",

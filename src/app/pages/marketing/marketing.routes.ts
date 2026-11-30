@@ -17,6 +17,8 @@ export const MARKETING_ROUTES: Routes = [
       marketingPage('why-us', 'why-us', 'Why Jama Go'),
       marketingPage('company', 'company', 'About Us'),
       marketingPage('results', 'results', 'Our Results'),
+      marketingPage('engineers', 'engineers', 'Certified Engineers'),
+      marketingPage('quotations', 'quotations', 'Our Quotations'),
       { path: '', pathMatch: 'full', redirectTo: 'company' },
     ],
   },
@@ -56,6 +58,14 @@ export const MARKETING_ROUTES: Routes = [
       marketingPage('moi', 'moi-projects', 'MOI Projects'),
       marketingPage('non-moi', 'non-moi-projects', 'Non-MOI Projects'),
       { path: '', pathMatch: 'full', redirectTo: 'non-moi' },
+    ],
+  },
+  {
+    path: 'moi',
+    children: [
+      marketingPage('dsa-submission', 'moi-dsa', 'DSA Design Submission'),
+      marketingPage('dia-inspection', 'moi-dia', 'DIA Inspection'),
+      marketingPage('', 'moi-contractor', 'MOI-SSD Approved Contractor in Qatar'),
     ],
   },
   {
