@@ -8,7 +8,9 @@
 /* Where you are (left) against what you can do here (right) — the header
    used to run "back / status / eight buttons" as one flat row, which is
    where it started looking like a wall of pills. */
-.boq-page-header { display: block; }
+/* Its own layer above the document-flow strip below, so the header's menus (Download, Share) open over the
+   strip instead of under it. */
+.boq-page-header { display: block; position: relative; z-index: 30; }
 
 /* Never two rows: the back link + status stay put at their own width, and
    the action group takes whatever is left and scrolls sideways rather than
