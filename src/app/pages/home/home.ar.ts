@@ -238,4 +238,38 @@ export const HOME_TEXT_AR: Record<string, string> = {
   'What are DSA and DIA?': 'ما هي DSA وDIA؟',
   'They are stages of MOI-SSD approval. DSA is the design submission — the CCTV drawings, camera schedule and storage calculation. DIA is the inspection of the installed system before approval. Jama Go handles both in-house.':
     'هما مرحلتان من اعتماد MOI-SSD. DSA هي تقديم التصميم — مخططات الكاميرات وجدولها وحساب التخزين. وDIA هي معاينة النظام المركب قبل الاعتماد. تتولى جاما جو المرحلتين داخلياً.',
+  // Five-step journey (centrepiece)
+  'One team from the first visit to the last call — so nothing is lost between a seller, an installer and a maintenance company.':
+    'فريق واحد من الزيارة الأولى حتى آخر مكالمة — فلا يضيع شيء بين بائع ومركب وشركة صيانة.',
+  'We visit': 'نزورك',
+  'We visit, walk the site with you and listen to what needs protecting — entrances, parking, stock rooms and blind spots — and check whether MOI-SSD approval applies.':
+    'نزورك ونتجول في الموقع معك ونستمع لما يحتاج إلى حماية — المداخل والمواقف والمخازن والنقاط العمياء — ونتحقق إن كان اعتماد MOI-SSD مطلوباً.',
+  'Free, no obligation': 'مجانية وبلا التزام',
+  'Engineer on site': 'مهندس في الموقع',
+  'Risks and needs mapped': 'تحديد المخاطر والاحتياجات',
+  'We design': 'نصمم',
+  'Camera positions, recording days, network and access are planned, then quoted line by line — brand, model, quantity and price — with options to balance price and performance.':
+    'نخطط مواقع الكاميرات وأيام التسجيل والشبكة والدخول، ثم نسعّرها بنداً بنداً — العلامة والطراز والكمية والسعر — مع خيارات توازن بين السعر والأداء.',
+  'Itemised quotation': 'عرض سعر مفصل',
+  'Brands you know': 'علامات تعرفها',
+  'Options explained': 'خيارات مشروحة',
+  'We install': 'نركّب',
+  'Our own technicians install, cable and configure everything neatly to the agreed design — labelled, tidy and tested as we go.':
+    'فنيونا يركبون ويمدّون الكابلات ويضبطون كل شيء بإتقان وفق التصميم المتفق عليه — بملصقات وترتيب واختبار أثناء العمل.',
+  'Our own technicians': 'فنيونا أنفسهم',
+  'Neat, labelled cabling': 'تمديدات مرتبة وموسومة',
+  'No subcontractors': 'بلا مقاولين من الباطن',
+  'We test': 'نختبر',
+  'Coverage, playback, remote viewing and access are tested with you; MOI-SSD sites go through DSA submission and DIA inspection until approval.':
+    'نختبر معك التغطية والتشغيل والمشاهدة عن بعد والدخول، وتمر مواقع MOI-SSD بتقديم DSA ومعاينة DIA حتى الاعتماد.',
+  'Tested with you': 'اختبار بحضورك',
+  'Remote viewing set up': 'إعداد المشاهدة عن بعد',
+  'MOI-SSD approval handled': 'نتولى اعتماد MOI-SSD',
+  'We support': 'ندعمك',
+  'One number to call afterwards — help with apps and users, planned maintenance contracts and fast call-outs, day or night.':
+    'رقم واحد للاتصال بعد التسليم — مساعدة في التطبيقات والمستخدمين وعقود صيانة مجدولة واستجابة سريعة ليلاً ونهاراً.',
+  '24/7 support line': 'خط دعم على مدار الساعة',
+  'AMC maintenance plans': 'خطط صيانة سنوية',
+  'Fast call-outs': 'استجابة سريعة',
+  "Start with step one — it's free.": 'ابدأ بالخطوة الأولى — إنها مجانية.',
 };

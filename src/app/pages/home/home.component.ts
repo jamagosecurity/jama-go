@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { RevealDirective } from '../../directives/reveal.directive';
@@ -151,13 +152,56 @@ export class HomeComponent {
     { image: 'doha-towers', tag: 'MOI-SSD', tone: 'jg-c-maroon', title: 'MOI-regulated buildings', text: '', alt: 'Towers on the Doha skyline' },
   ];
 
+  /** The five steps: the home page's centrepiece. The active card cycles on its own until someone points at one. */
   protected readonly steps = [
-    { title: 'Free site survey', text: 'We visit, walk the site with you and listen to what needs protecting.', tone: 'jg-c-blue', icon: ICON.clipboard },
-    { title: 'Design & quotation', text: 'A clear, itemised quotation — brand, model and price on every line.', tone: 'jg-c-indigo', icon: ICON.pencil },
-    { title: 'Installation', text: 'Our own technicians install, cable and configure everything neatly.', tone: 'jg-c-amber', icon: ICON.wrench },
-    { title: 'Testing & approval', text: 'Tested and handed over — and taken through MOI-SSD approval where required.', tone: 'jg-c-red', icon: ICON.shield },
-    { title: 'Support & AMC', text: 'One number to call afterwards, with maintenance contracts and 24/7 help.', tone: 'jg-c-green', icon: ICON.headset },
+    {
+      title: 'Free site survey', chip: 'We visit', tone: 'jg-c-blue', icon: ICON.clipboard,
+      text: 'We visit, walk the site with you and listen to what needs protecting — entrances, parking, stock rooms and blind spots — and check whether MOI-SSD approval applies.',
+      gets: ['Free, no obligation', 'Engineer on site', 'Risks and needs mapped'],
+    },
+    {
+      title: 'Design & quotation', chip: 'We design', tone: 'jg-c-indigo', icon: ICON.pencil,
+      text: 'Camera positions, recording days, network and access are planned, then quoted line by line — brand, model, quantity and price — with options to balance price and performance.',
+      gets: ['Itemised quotation', 'Brands you know', 'Options explained'],
+    },
+    {
+      title: 'Installation', chip: 'We install', tone: 'jg-c-amber', icon: ICON.wrench,
+      text: 'Our own technicians install, cable and configure everything neatly to the agreed design — labelled, tidy and tested as we go.',
+      gets: ['Our own technicians', 'Neat, labelled cabling', 'No subcontractors'],
+    },
+    {
+      title: 'Testing & approval', chip: 'We test', tone: 'jg-c-red', icon: ICON.shield,
+      text: 'Coverage, playback, remote viewing and access are tested with you; MOI-SSD sites go through DSA submission and DIA inspection until approval.',
+      gets: ['Tested with you', 'Remote viewing set up', 'MOI-SSD approval handled'],
+    },
+    {
+      title: 'Support & AMC', chip: 'We support', tone: 'jg-c-green', icon: ICON.headset,
+      text: 'One number to call afterwards — help with apps and users, planned maintenance contracts and fast call-outs, day or night.',
+      gets: ['24/7 support line', 'AMC maintenance plans', 'Fast call-outs'],
+    },
   ];
+
+  protected readonly activeStep = signal(0);
+  private stepsPaused = false;
+
+  protected pickStep(index: number): void {
+    this.stepsPaused = true;
+    this.activeStep.set(index);
+  }
+
+  protected resumeSteps(): void {
+    this.stepsPaused = false;
+  }
+
+  constructor() {
+    // The steps light up one after another, every 3.2 s, while nobody is pointing at them.
+    if (isPlatformBrowser(inject(PLATFORM_ID)) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const timer = setInterval(() => {
+        if (!this.stepsPaused) this.activeStep.update((i) => (i + 1) % this.steps.length);
+      }, 3200);
+      inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    }
+  }
 
   protected readonly areas = ['Doha', 'West Bay', 'Lusail', 'The Pearl', 'Al Wakrah', 'Al Rayyan', 'Al Khor', 'Mesaieed', 'Dukhan', 'Ras Laffan'];
 

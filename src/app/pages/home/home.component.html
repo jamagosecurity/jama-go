@@ -231,22 +231,63 @@
     </div>
   </section>
 
-  <!-- ===== How we work ===== -->
-  <section class="jg-section jg-section--tint" id="how" aria-labelledby="home-how">
+  <!-- ===== How we work: the centrepiece ===== -->
+  <section class="jg-section jg-journey" id="how" aria-labelledby="home-how">
+    <div class="jg-journey-glow" aria-hidden="true"></div>
     <div class="jg-wrap">
       <header class="jg-head jg-head--center" appReveal>
-        <p class="jg-kicker">How we work</p>
+        <p class="jg-kicker jg-kicker--dark">How we work</p>
         <h2 class="jg-h2" id="home-how">From survey to support, <span class="jg-accent">in five clear steps.</span></h2>
+        <p class="jg-lead">One team from the first visit to the last call — so nothing is lost between a seller, an installer and a maintenance company.</p>
       </header>
-      <ol class="jg-steps">
+
+      <div class="jg-journey-track jg-journey-track--5" aria-hidden="true">
+        <span class="jg-journey-fill" [style.width.%]="(activeStep() + 1) * 20"></span>
         @for (step of steps; track step.title; let i = $index) {
-          <li [class]="step.tone" appReveal [revealDelay]="i * 90">
-            <span class="jg-step-ic"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of step.icon; track d) { <path [attr.d]="d" /> }</svg><b>{{ i + 1 }}</b></span>
+          <i [class.is-on]="i <= activeStep()" [style.left.%]="10 + i * 20"></i>
+        }
+      </div>
+
+      <ol class="jg-journey-grid jg-journey-grid--5" (mouseleave)="resumeSteps()">
+        @for (step of steps; track step.title; let i = $index) {
+          <li
+            [class]="'jg-journey-card ' + step.tone"
+            [class.is-active]="activeStep() === i"
+            [class.is-done]="i < activeStep()"
+            tabindex="0"
+            (mouseenter)="pickStep(i)"
+            (focus)="pickStep(i)"
+            (click)="pickStep(i)"
+            appReveal
+            [revealDelay]="i * 100"
+          >
+            <div class="jg-journey-top">
+              <span class="jg-journey-no">0{{ i + 1 }}</span>
+              <span class="jg-journey-chip">{{ step.chip }}</span>
+            </div>
+            <span class="jg-tile jg-journey-ic"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of step.icon; track d) { <path [attr.d]="d" /> }</svg></span>
             <h3>{{ step.title }}</h3>
             <p>{{ step.text }}</p>
+            <ul>
+              @for (g of step.gets; track g) {
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{{ g }}</li>
+              }
+            </ul>
           </li>
         }
       </ol>
+
+      <div class="jg-journey-cta" appReveal>
+        <span>Start with step one — it's free.</span>
+        <a class="jg-btn jg-btn--red" routerLink="/contact">
+          Book a free site survey
+          <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+        </a>
+        <a class="jg-btn jg-btn--wa" [href]="whatsappHref" target="_blank" rel="noopener noreferrer">
+          <svg class="jg-ico jg-ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="whatsappPath" /></svg>
+          WhatsApp us
+        </a>
+      </div>
     </div>
   </section>
 
