@@ -106,3 +106,21 @@
 .tjd-steps li.is-done::before { background: #0f7a5f; }
 .tjd-steps time { color: #4b5260; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { .tjd-steps li { flex-direction: column; gap: 0; } }
+
+/* ===== Site documents (drawings, BOQ, storage calculations): big tap targets for the phone ===== */
+.tjd-docs-count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: #e3141e; color: #fff; font-size: 12px; vertical-align: middle; }
+.tjd-docs-sub { margin: 4px 0 12px; color: #5f6878; font-size: 13.5px; }
+.tjd-docs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tjd-doc {
+  width: 100%; min-height: 64px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+  padding: 12px 14px; border: 1px solid rgba(11, 18, 32, .12); border-radius: 16px; background: #fff; text-align: left; cursor: pointer;
+  transition: border-color .2s, background .2s, transform .15s;
+}
+.tjd-doc:active { transform: scale(.99); }
+.tjd-doc:hover { border-color: #e3141e; background: #fff6f6; }
+.tjd-doc:disabled { opacity: .7; }
+.tjd-doc-ic { min-width: 46px; padding: 9px 4px; border-radius: 10px; background: #0b1220; color: #fff; font: 800 11px/1 Inter, sans-serif; text-align: center; }
+.tjd-doc-text { min-width: 0; display: grid; gap: 2px; }
+.tjd-doc-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #0b1220; font-size: 15px; }
+.tjd-doc-text small { color: #5f6878; font-size: 12.5px; }
+.tjd-doc-go { padding: 8px 14px; border-radius: 999px; background: #e3141e; color: #fff; font-weight: 700; font-size: 13.5px; }

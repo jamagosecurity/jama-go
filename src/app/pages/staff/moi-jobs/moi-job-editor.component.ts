@@ -11,10 +11,11 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize, map, startWith } from 'rxjs';
 import { AppSelectComponent } from '../../../components/app-select/app-select.component';
-import { JobTechnician, NonMoiJob } from '../../../models/non-moi-job.model';
+import { JobDocument, JobTechnician, NonMoiJob } from '../../../models/non-moi-job.model';
 import { MoiJobService } from '../../../services/moi-job.service';
 import { GeoService } from '../../../services/geo.service';
 import { getApiErrorMessage } from '../../../utils/api-error.util';
+import { fileBadge, fileSize, openBlob } from '../../../utils/job-file.util';
 import { minTrimmed, notBlank, phoneNumber } from '../../../utils/form-validators.util';
 import {
   LATITUDE_LIMIT,
@@ -94,6 +95,14 @@ export class MoiJobEditorComponent implements OnInit {
   protected readonly formError = signal('');
   protected readonly pinNote = signal('');
   protected readonly technicians = signal<JobTechnician[]>([]);
+
+  // ===== Files for the technician =====
+  protected readonly fileAccept = '.pdf,.jpg,.jpeg,.png,.webp,.heic,.xlsx,.xls,.docx,.doc,.dwg';
+  protected readonly existingFiles = signal<JobDocument[]>([]);
+  protected readonly pendingFiles = signal<File[]>([]);
+  protected readonly fileError = signal('');
+  protected readonly dragging = signal(false);
+  protected readonly busyFileId = signal<string | null>(null);
 
   /** Only technicians with a working login can see a job in their portal, so
    *  only they are offered. */
@@ -181,6 +190,7 @@ export class MoiJobEditorComponent implements OnInit {
               { adminUserId: job.assignedToId, fullName: `${job.assignedToName} (no longer available)` },
             ]);
           }
+          this.existingFiles.set(job.documents ?? []);
           this.form.setValue({
             customerName: job.customerName,
             customerNumber: job.customerNumber,
@@ -354,10 +364,102 @@ export class MoiJobEditorComponent implements OnInit {
     const request = this.id ? this.jobs.update(this.id, payload) : this.jobs.create(payload);
 
     request.pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.saving.set(false))).subscribe({
-      next: (saved) => this.returnToList(saved, !this.id),
+      next: (saved) => this.uploadThenReturn(saved, !this.id),
       error: (err: unknown) => this.formError.set(getApiErrorMessage(err, 'Could not save this job.')),
     });
   }
+
+  /** Uploads the files picked for the technician (all in one request), then goes back to the list. */
+  private uploadThenReturn(saved: NonMoiJob, created: boolean): void {
+    const files = this.pendingFiles();
+    if (!files.length) {
+      this.returnToList(saved, created);
+      return;
+    }
+    this.saving.set(true);
+    this.jobs
+      .addDocuments(saved.id, files)
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: (result) => {
+          this.pendingFiles.set([]);
+          if (result.errors?.length) {
+            // The job is saved; keep the admin here so he sees which files did not go up.
+            this.existingFiles.update((d) => [...d, ...(result.data ?? [])]);
+            this.fileError.set(`Job saved. Some files were not uploaded — ${result.errors.join(' ')}`);
+            if (created) void this.router.navigate([this.base, saved.id, 'edit'], { replaceUrl: true });
+            return;
+          }
+          this.returnToList(saved, created);
+        },
+        error: (err: unknown) => {
+          this.fileError.set(`Job saved, but the files were not uploaded: ${getApiErrorMessage(err, 'upload failed.')}`);
+          if (created) void this.router.navigate([this.base, saved.id, 'edit'], { replaceUrl: true });
+        },
+      });
+  }
+
+  protected onFilesPicked(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.addPending(Array.from(input.files ?? []));
+    input.value = '';
+  }
+
+  protected onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging.set(true);
+  }
+
+  protected onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging.set(false);
+    this.addPending(Array.from(event.dataTransfer?.files ?? []));
+  }
+
+  private addPending(files: File[]): void {
+    this.fileError.set('');
+    const allowed = this.fileAccept.split(',');
+    const ok: File[] = [];
+    const rejected: string[] = [];
+    for (const f of files) {
+      const ext = f.name.slice(f.name.lastIndexOf('.')).toLowerCase();
+      if (!allowed.includes(ext)) rejected.push(`${f.name} (type not allowed)`);
+      else if (f.size > 25 * 1024 * 1024) rejected.push(`${f.name} (over 25 MB)`);
+      else ok.push(f);
+    }
+    this.pendingFiles.update((p) => [...p, ...ok]);
+    if (rejected.length) this.fileError.set(`Not added: ${rejected.join(', ')}.`);
+  }
+
+  protected dropPending(index: number): void {
+    this.pendingFiles.update((p) => p.filter((_, i) => i !== index));
+  }
+
+  protected removeFile(doc: JobDocument): void {
+    if (!confirm(`Remove ${doc.fileName}? The technician will no longer see it.`)) return;
+    this.busyFileId.set(doc.id);
+    this.jobs
+      .deleteDocument(doc.id)
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.busyFileId.set(null)))
+      .subscribe({
+        next: () => this.existingFiles.update((d) => d.filter((x) => x.id !== doc.id)),
+        error: (err: unknown) => this.fileError.set(getApiErrorMessage(err, 'Could not remove the file.')),
+      });
+  }
+
+  protected openFile(doc: JobDocument): void {
+    const tab = window.open('', '_blank');
+    this.jobs.document(doc.id).subscribe({
+      next: (blob) => openBlob(blob, doc, tab),
+      error: () => {
+        tab?.close();
+        this.fileError.set('Could not open the file.');
+      },
+    });
+  }
+
+  protected readonly fileBadge = fileBadge;
+  protected readonly fileSize = fileSize;
 
   /** Back to the list, which confirms and highlights the row just written. */
   private returnToList(saved: NonMoiJob, created: boolean): void {
@@ -366,3 +468,4 @@ export class MoiJobEditorComponent implements OnInit {
     });
   }
 }
+

@@ -152,3 +152,32 @@
   .nj-pin-actions { padding-bottom: 0; }
   .nj-form-actions .btn-admin { flex: 1 1 auto; text-align: center; }
 }
+
+/* ===== Files for the technician ===== */
+.nj-files { margin-top: 10px; display: grid; gap: 12px; border-radius: 16px; transition: background .2s; }
+.nj-files.is-dragging { background: #fff0f0; }
+.nj-files-drop {
+  display: grid; justify-items: center; gap: 6px; padding: 22px 16px; text-align: center; cursor: pointer;
+  border: 2px dashed rgba(11, 18, 32, .18); border-radius: 16px; background: #f8f9fc; transition: border-color .2s, background .2s;
+}
+.nj-files-drop:hover, .nj-files.is-dragging .nj-files-drop { border-color: #e3141e; background: #fff6f6; }
+.nj-files-drop svg { width: 30px; height: 30px; fill: none; stroke: #e3141e; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nj-files-drop strong { font-size: 15px; color: #0b1220; }
+.nj-files-drop span { font-size: 13px; color: #5f6878; }
+.nj-file-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.nj-file-list li {
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px;
+  padding: 10px 12px; border: 1px solid rgba(11, 18, 32, .1); border-radius: 12px; background: #fff;
+}
+.nj-file-list li.is-pending { border-style: dashed; }
+.nj-file-ic { min-width: 42px; padding: 6px 4px; border-radius: 8px; background: #0b1220; color: #fff; font: 800 10.5px/1 Inter, sans-serif; text-align: center; }
+.nj-file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; background: none; padding: 0; text-align: left; font: 600 14px/1.3 Inter, sans-serif; color: #0b1220; }
+button.nj-file-name { cursor: pointer; color: #b30d16; text-decoration: underline; text-underline-offset: 3px; }
+.nj-file-list small { color: #5f6878; font-size: 12px; white-space: nowrap; }
+.nj-file-x { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(11, 18, 32, .14); background: #fff; font-size: 18px; line-height: 1; cursor: pointer; color: #5f6878; }
+.nj-file-x:hover:not(:disabled) { background: #e3141e; border-color: #e3141e; color: #fff; }
+@media (max-width: 640px) {
+  .nj-file-list li { grid-template-columns: auto 1fr auto; }
+  .nj-file-list small { grid-column: 2; }
+}
+.nj-files-sub { margin: -4px 0 0; color: #5f6878; font-size: 13.5px; }

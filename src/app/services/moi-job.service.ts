@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ApiResult, unwrapApiResult } from '../models/api-result.model';
-import { AddNonMoiJobPayment, BillSendOptions, Collections, NonMoiJobPayment, ClientDecisionKind, CloseNonMoiJob, CompleteNonMoiJob, JobTechnician, NonMoiJob, PublicJobBill, SaveNonMoiJob } from '../models/non-moi-job.model';
+import { AddNonMoiJobPayment, BillSendOptions, Collections, NonMoiJobPayment, ClientDecisionKind, CloseNonMoiJob, JobDocument, CompleteNonMoiJob, JobTechnician, NonMoiJob, PublicJobBill, SaveNonMoiJob } from '../models/non-moi-job.model';
 
 /** MOI jobs: admin issues them, the assigned technician reads them. */
 @Injectable({ providedIn: 'root' })
@@ -73,6 +73,22 @@ export class MoiJobService {
   /** Super admin only. */
   deletePayment(paymentId: string): Observable<boolean> {
     return this.http.delete<ApiResult<boolean>>(`${this.baseUrl}/payments/${paymentId}`).pipe(map(unwrapApiResult));
+  }
+
+  /** Uploads one or many files for the technician in one go. Returns the raw result: files that fail come back in errors. */
+  addDocuments(jobId: string, files: File[]): Observable<ApiResult<JobDocument[]>> {
+    const form = new FormData();
+    for (const file of files) form.append('files', file, file.name);
+    return this.http.post<ApiResult<JobDocument[]>>(`${this.baseUrl}/${jobId}/documents`, form);
+  }
+
+  /** The original file (the server stores it compressed). */
+  document(documentId: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/documents/${documentId}`, { responseType: 'blob' });
+  }
+
+  deleteDocument(documentId: string): Observable<boolean> {
+    return this.http.delete<ApiResult<boolean>>(`${this.baseUrl}/documents/${documentId}`).pipe(map(unwrapApiResult));
   }
 
   receipt(paymentId: string): Observable<Blob> {

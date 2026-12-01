@@ -2,7 +2,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
-import { NonMoiJob } from '../../../models/non-moi-job.model';
+import { JobDocument, NonMoiJob } from '../../../models/non-moi-job.model';
 import { MaintenanceIssueOption, maintenanceCategoryLabel } from '../../../models/maintenance.model';
 import { MoiServicesService } from '../../../services/moi-service.service';
 import { jobStatusLabel } from '../../../utils/non-moi-job-status.util';
@@ -17,6 +17,8 @@ interface Group { category: string; items: MaintenanceIssueOption[] }
  * list, sets how many of each, and completes the job. The total here is only a
  * running preview — the server prices the lines itself when he completes it.
  */
+import { fileBadge, fileSize, openBlob } from '../../../utils/job-file.util';
+
 @Component({
   selector: 'app-technician-moi-job-detail',
   standalone: true,
@@ -31,6 +33,30 @@ export class TechnicianMoiJobDetailComponent implements OnInit {
   private readonly maintenance = inject(MoiServicesService);
 
   protected readonly job = signal<NonMoiJob | null>(null);
+
+  // ===== Site documents the office attached (drawings, BOQ, storage calculations) =====
+  protected readonly openingId = signal<string | null>(null);
+  protected readonly docError = signal('');
+  protected readonly fileBadge = fileBadge;
+  protected readonly fileSize = fileSize;
+
+  protected openDoc(doc: JobDocument): void {
+    this.docError.set('');
+    this.openingId.set(doc.id);
+    // Opened synchronously from the tap, so phones do not block it as a pop-up.
+    const tab = window.open('', '_blank');
+    this.jobs.document(doc.id).subscribe({
+      next: (blob) => {
+        this.openingId.set(null);
+        openBlob(blob, doc, tab);
+      },
+      error: () => {
+        this.openingId.set(null);
+        tab?.close();
+        this.docError.set('Could not open the file. Check your connection and try again.');
+      },
+    });
+  }
   protected readonly catalogue = signal<MaintenanceIssueOption[]>([]);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);

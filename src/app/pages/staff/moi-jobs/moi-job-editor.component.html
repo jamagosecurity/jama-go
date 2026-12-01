@@ -148,6 +148,45 @@
           </label>
         </div>
 
+        <h3 class="nj-title">
+          <span class="nj-title-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" /></svg>
+          </span>
+          Files for the technician
+        </h3>
+        <p class="nj-files-sub">Drawings, BOQ, storage calculations — any files, many at once. The technician opens them from this job on his phone.</p>
+        <div class="nj-files" [class.is-dragging]="dragging()"
+          (dragover)="onDragOver($event)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+          <label class="nj-files-drop">
+            <input type="file" multiple [accept]="fileAccept" (change)="onFilesPicked($event)" hidden />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5" /><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>
+            <strong>Add files</strong>
+            <span>Tap to choose, or drop them here. PDF, photos, Excel, Word, DWG — up to 25 MB each.</span>
+          </label>
+
+          @if (existingFiles().length || pendingFiles().length) {
+            <ul class="nj-file-list">
+              @for (doc of existingFiles(); track doc.id) {
+                <li>
+                  <span class="nj-file-ic" aria-hidden="true">{{ fileBadge(doc.fileName) }}</span>
+                  <button type="button" class="nj-file-name" (click)="openFile(doc)">{{ doc.fileName }}</button>
+                  <small>{{ fileSize(doc.size) }} · uploaded</small>
+                  <button type="button" class="nj-file-x" [disabled]="busyFileId() === doc.id" (click)="removeFile(doc)" aria-label="Remove file">×</button>
+                </li>
+              }
+              @for (file of pendingFiles(); track $index) {
+                <li class="is-pending">
+                  <span class="nj-file-ic" aria-hidden="true">{{ fileBadge(file.name) }}</span>
+                  <span class="nj-file-name">{{ file.name }}</span>
+                  <small>{{ fileSize(file.size) }} · {{ saving() ? 'uploading…' : 'will upload on save' }}</small>
+                  <button type="button" class="nj-file-x" [disabled]="saving()" (click)="dropPending($index)" aria-label="Remove file">×</button>
+                </li>
+              }
+            </ul>
+          }
+          @if (fileError()) { <small class="field-error">{{ fileError() }}</small> }
+        </div>
+
         <div class="nj-form-actions">
           <button type="submit" class="btn-admin btn-admin-primary" [disabled]="saving()">
             {{ saving() ? 'Saving…' : isEditing() ? 'Save changes' : 'Issue job' }}

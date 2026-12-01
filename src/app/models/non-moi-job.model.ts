@@ -42,6 +42,8 @@ export interface NonMoiJob {
   /** Money received so far (cash + online). */
   amountPaid: number;
   payments: NonMoiJobPayment[];
+  /** MOI jobs: files the admin attached for the technician (drawings, BOQs, storage calculations…). */
+  documents?: JobDocument[];
 }
 
 /** One payment received for a job. Cash: who collected it. Online: a bank transfer with its receipt. */
@@ -175,3 +177,14 @@ export interface PublicJobBill {
 }
 
 export type ClientDecisionKind = 'approve' | 'reject' | 'comment';
+
+/** A file attached to a MOI job for the technician. Stored compressed on the server, downloaded as the original. */
+export interface JobDocument {
+  id: string;
+  kind: string;
+  fileName: string;
+  contentType: string;
+  size: number;
+  uploadedByName: string;
+  uploadedAt: string;
+}
