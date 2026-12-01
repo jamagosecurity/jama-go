@@ -145,7 +145,9 @@ export class DocViewerComponent implements AfterViewInit, OnDestroy {
     this.loading.set(true);
     try {
       const pdfjs = await import('pdfjs-dist');
-      pdfjs.GlobalWorkerOptions.workerSrc = '/pdfjs/pdf.worker.min.mjs';
+      // A copy of node_modules/pdfjs-dist/build/pdf.worker.min.mjs named .js so the server sends it as JavaScript.
+      // pdfjs-dist is pinned to an exact version in package.json so the two stay in step.
+      pdfjs.GlobalWorkerOptions.workerSrc = '/pdfjs/pdf.worker.min.js';
       const pdf = await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
       if (token !== this.renderToken) return;
       this.pages.set(pdf.numPages);
