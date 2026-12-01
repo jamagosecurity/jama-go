@@ -1,0 +1,44 @@
+<div class="dv" role="dialog" aria-modal="true" [attr.aria-label]="doc().fileName">
+  <header class="dv-bar">
+    <button type="button" class="dv-btn" (click)="closed.emit()" aria-label="Close">✕</button>
+    <div class="dv-title">
+      <strong>{{ doc().fileName }}</strong>
+      <small>File {{ index() + 1 }} of {{ docs().length }}@if (pages() > 1) { · {{ pages() }} pages }</small>
+    </div>
+    <button type="button" class="dv-btn dv-dl" (click)="download()" aria-label="Download">⤓</button>
+  </header>
+
+  <div class="dv-body" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
+    @if (kind() === 'image' && imageUrl()) {
+      <img class="dv-img" [src]="imageUrl()" [alt]="doc().fileName" />
+    }
+    <div #pdfHost class="dv-pdf" [hidden]="kind() !== 'pdf'"></div>
+
+    @if (kind() === 'other') {
+      <div class="dv-other">
+        <span class="dv-other-ic">{{ fileBadge(doc().fileName) }}</span>
+        <strong>{{ doc().fileName }}</strong>
+        <small>{{ fileSize(doc().size) }}</small>
+        <p>This file type cannot be shown inside the app. Download it to open it on the phone.</p>
+        <button type="button" class="dv-cta" (click)="download()">Download</button>
+      </div>
+    }
+    @if (loading()) { <div class="dv-loading">Opening…</div> }
+    @if (error()) {
+      <div class="dv-other">
+        <p>{{ error() }}</p>
+        <button type="button" class="dv-cta" (click)="download()">Download</button>
+      </div>
+    }
+  </div>
+
+  @if (docs().length > 1) {
+    <footer class="dv-nav">
+      <button type="button" class="dv-arrow" (click)="prev()" [disabled]="index() === 0" aria-label="Previous file">‹ Prev</button>
+      <span class="dv-dots" aria-hidden="true">
+        @for (d of docs(); track d.id; let i = $index) { <i [class.on]="i === index()"></i> }
+      </span>
+      <button type="button" class="dv-arrow" (click)="next()" [disabled]="index() === docs().length - 1" aria-label="Next file">Next ›</button>
+    </footer>
+  }
+</div>

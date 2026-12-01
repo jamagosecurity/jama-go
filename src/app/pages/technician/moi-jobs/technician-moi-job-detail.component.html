@@ -39,19 +39,21 @@
     @if (j.documents?.length) {
       <section class="admin-panel tjd-docs" aria-label="Site documents">
         <h2 class="tjd-h">Site documents <span class="tjd-docs-count">{{ j.documents!.length }}</span></h2>
-        <p class="tjd-docs-sub">Drawings, BOQ and storage calculations from the office — tap to open.</p>
+        <p class="tjd-docs-sub">Drawings, BOQ and storage calculations from the office — tap to open, then swipe to the next file.</p>
         <ul class="tjd-docs-list">
-          @for (doc of j.documents!; track doc.id) {
+          @for (doc of j.documents!; track doc.id; let i = $index) {
             <li>
-              <button type="button" class="tjd-doc" [disabled]="openingId() === doc.id" (click)="openDoc(doc)">
+              <button type="button" class="tjd-doc" (click)="openDoc(i)">
                 <span class="tjd-doc-ic" aria-hidden="true">{{ fileBadge(doc.fileName) }}</span>
                 <span class="tjd-doc-text"><strong>{{ doc.fileName }}</strong><small>{{ fileSize(doc.size) }}</small></span>
-                <span class="tjd-doc-go">{{ openingId() === doc.id ? 'Opening…' : 'Open' }}</span>
+                <span class="tjd-doc-go">Open</span>
               </button>
             </li>
           }
         </ul>
-        @if (docError()) { <p class="admin-error">{{ docError() }}</p> }
+        @if (viewing() !== null) {
+          <app-doc-viewer [docs]="j.documents!" [startIndex]="viewing()!" [load]="loadDoc" (closed)="viewing.set(null)" />
+        }
       </section>
     }
 

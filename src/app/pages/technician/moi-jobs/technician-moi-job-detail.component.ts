@@ -17,12 +17,13 @@ interface Group { category: string; items: MaintenanceIssueOption[] }
  * list, sets how many of each, and completes the job. The total here is only a
  * running preview — the server prices the lines itself when he completes it.
  */
-import { fileBadge, fileSize, openBlob } from '../../../utils/job-file.util';
+import { fileBadge, fileSize } from '../../../utils/job-file.util';
+import { DocViewerComponent } from '../../../components/doc-viewer/doc-viewer.component';
 
 @Component({
   selector: 'app-technician-moi-job-detail',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, RouterLink],
+  imports: [DatePipe, DecimalPipe, RouterLink, DocViewerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './technician-moi-job-detail.component.html',
   styleUrl: './technician-moi-job-detail.component.css',
@@ -35,28 +36,14 @@ export class TechnicianMoiJobDetailComponent implements OnInit {
   protected readonly job = signal<NonMoiJob | null>(null);
 
   // ===== Site documents the office attached (drawings, BOQ, storage calculations) =====
-  protected readonly openingId = signal<string | null>(null);
-  protected readonly docError = signal('');
+  /** Index of the file open in the full-screen viewer, or null when it is closed. */
+  protected readonly viewing = signal<number | null>(null);
   protected readonly fileBadge = fileBadge;
   protected readonly fileSize = fileSize;
+  protected readonly loadDoc = (doc: JobDocument) => this.jobs.document(doc.id);
 
-  protected openDoc(doc: JobDocument): void {
-    this.docError.set('');
-    this.openingId.set(doc.id);
-    // Opened synchronously from the tap, so phones do not block it as a pop-up.
-    const tab = window.open('', '_blank');
-    this.jobs.document(doc.id).subscribe({
-      next: (blob) => {
-        this.openingId.set(null);
-        openBlob(blob, doc, tab);
-      },
-      error: () => {
-        this.openingId.set(null);
-        tab?.close();
-        this.docError.set('Could not open the file. Check your connection and try again.');
-      },
-    });
-  }
+  protected openDoc(index: number): void { this.viewing.set(index); }
+
   protected readonly catalogue = signal<MaintenanceIssueOption[]>([]);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
