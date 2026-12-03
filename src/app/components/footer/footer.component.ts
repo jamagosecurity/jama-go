@@ -1,11 +1,12 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { LogoComponent } from '../logo/logo.component';
 import { NAV_LABELS_AR } from '../../data/nav.data';
 import { LanguageService } from '../../services/language.service';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [],
+  imports: [LogoComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './footer.component.html',
 })

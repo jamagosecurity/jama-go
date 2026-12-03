@@ -275,7 +275,11 @@ export interface CameraSummary {
   stockValue: number;
 }
 
+/** Which inventory an item lives in: the MOI one, or the Non-MOI & Villa projects one. */
+export type InventoryCatalogue = 'Moi' | 'Projects';
+
 export interface Camera {
+  catalogue?: InventoryCatalogue;
   id: string;
   brand: string;
   type: CameraType;
@@ -318,6 +322,7 @@ export interface Camera {
 }
 
 export interface CameraListQuery {
+  catalogue?: InventoryCatalogue;
   pageNumber?: number;
   pageSize?: number;
   /** Matches on brand or model number. */
@@ -331,6 +336,8 @@ export interface CameraListQuery {
 
 /** Create and update take the same fields; the id travels in the URL. */
 export interface SaveCameraRequest {
+  /** Only read on create: an item stays in the inventory it was added to. */
+  catalogue?: InventoryCatalogue;
   brand: string;
   type: CameraType;
   modelNo: string;

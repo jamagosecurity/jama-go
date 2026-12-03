@@ -2,7 +2,7 @@
   <header class="admin-page-header">
     <div>
       <a class="camera-back" [routerLink]="base">← All stock items</a>
-      <span class="admin-kicker">Inventory</span>
+      <span class="admin-kicker">{{ catalogue === 'Projects' ? 'Non-MOI & Villa inventory' : 'Inventory' }}</span>
       <h1>{{ isEditing() ? 'Edit item' : 'Add item' }}</h1>
     </div>
   </header>

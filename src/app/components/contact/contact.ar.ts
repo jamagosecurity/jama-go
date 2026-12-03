@@ -1,4 +1,11 @@
 export const CONTACT_TEXT_AR: Record<string, string> = {
+  "Salwa Road · Doha": "طريق سلوى · الدوحة",
+  "Talk to our Doha team.": "تواصل مع فريقنا في الدوحة.",
+  "Tell us about your property, request a free survey or arrange a visit to our Salwa Road showroom.": "أخبرنا عن موقعك، أو اطلب معاينة مجانية، أو رتّب زيارة إلى معرضنا في طريق سلوى.",
+  "Request a site survey": "اطلب معاينة للموقع",
+  "Outdoor security camera overlooking the Doha waterfront": "كاميرا مراقبة خارجية تطل على الواجهة البحرية في الدوحة",
+  "Technician installing a security camera": "فني يركب كاميرا مراقبة",
+  "Access reader at a commercial building entrance": "قارئ دخول عند مدخل مبنى تجاري",
   "We're Here For You": 'نحن هنا لمساعدتك',
   'Contact Jama Go Security Equipment': 'تواصل مع جاما جو لمعدات الأمن',
   'Questions about CCTV, access control, alarms, or a tailored security plan in Qatar? Our engineers are ready to protect your site with professional installation and 24/7 support.': 'لديك سؤال عن الكاميرات أو التحكم في الدخول أو الإنذارات أو خطة أمنية مخصصة في قطر؟ مهندسونا مستعدون لحماية موقعك بتركيب احترافي ودعم على مدار الساعة.',

@@ -1,13 +1,11 @@
 <header
   class="site-header"
   [class.open]="mobileOpen"
-  [class.site-header--clear]="overHero"
-  [class.site-header--over-hero]="overHero"
   id="top"
 >
   <div class="container header-inner">
-    <a href="/" class="brand" aria-label="Jama Go Security home" (click)="closeMobile()">
-      <app-logo variant="header" [tone]="overHero || mobileOpen ? 'light' : 'color'" />
+    <a href="/" class="brand" [attr.aria-label]="language.text('Jama Go Security home', 'الصفحة الرئيسية لجاما جو للأمن')" (click)="closeMobile()">
+      <app-logo variant="header" tone="light" />
     </a>
 
     <nav class="main-nav" aria-label="Main navigation">
@@ -18,22 +16,22 @@
             [class]="'nav-dropdown nav-dropdown--' + item.menu"
             [class.open]="isDropdownOpen(item.label)"
             [class.active]="childIsActive(item)"
-            (mouseenter)="onDropdownEnter(item.label)"
-            (mouseleave)="onDropdownLeave()"
+            (pointerenter)="onDropdownEnter(item.label, $event)"
+            (pointerleave)="onDropdownLeave($event)"
+            (focusout)="onDropdownFocusOut($event)"
           >
             <button
               type="button"
               class="nav-link nav-link--dropdown"
               [attr.aria-expanded]="isDropdownOpen(item.label)"
-              aria-haspopup="true"
-              (mousedown)="onDropdownMouseDown($event)"
-              (click)="!isDesktopNav && toggleMobileDropdown(item.label)"
+              [attr.aria-controls]="'menu-' + item.label"
+              (click)="toggleDropdown(item.label, $event)"
             >
               {{ label(item.label) }}
               <span class="nav-caret" aria-hidden="true"></span>
             </button>
 
-            <div class="nav-mega">
+            <div class="nav-mega" [id]="'menu-' + item.label">
               @if (item.menu === 'columns') {
                 <div class="nav-mega-grid nav-mega-grid--2">
                   @for (column of asColumns(item.children); track column[0].label) {
@@ -91,17 +89,21 @@
           </a>
         }
       }
-      <a href="/contact" class="nav-mobile-cta" (click)="closeMobile()">{{ language.text('Book a free site survey', 'احجز معاينة مجانية لموقعك') }}</a>
+      <a href="/contact#enquiry" class="nav-mobile-cta" (click)="closeMobile()">{{ language.text('Book a free site survey', 'احجز معاينة مجانية لموقعك') }}</a>
     </nav>
 
     <div class="nav-actions">
+      <a class="nav-whatsapp" href="https://wa.me/97430644006" target="_blank" rel="noopener noreferrer"
+        [attr.aria-label]="language.text('Chat with Jama Go on WhatsApp', 'تحدث مع جاما جو عبر واتساب')">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path [attr.d]="whatsappPath" /></svg>
+      </a>
       <button
         type="button"
         class="nav-language"
         (click)="language.toggle()"
         [attr.aria-label]="language.text('Switch to Arabic', 'التبديل إلى الإنجليزية')"
       >{{ language.text('العربية', 'English') }}</button>
-      <a href="/contact" class="btn btn-primary btn-sm nav-cta" (click)="closeMobile()">
+      <a href="/contact#enquiry" class="btn btn-primary btn-sm nav-cta" (click)="closeMobile()">
         {{ language.text('Get a Quote', 'اطلب عرض سعر') }}
       </a>
     </div>

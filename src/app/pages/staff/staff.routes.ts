@@ -59,6 +59,13 @@ export const STAFF_ROUTES: Routes = [
         children: createBoqRoutes('/staff/boq', '/staff/storage'),
       },
       {
+        // The Non-MOI & Villa quotation panel: the same screens, its own book
+        // (JMP- numbers) and its own inventory below.
+        path: 'project-quotes',
+        canActivate: [anyPermissionGuard(PERMISSIONS.boqManage, PERMISSIONS.boqApprove)],
+        children: createBoqRoutes('/staff/project-quotes', '/staff/storage', true),
+      },
+      {
         // The contract register: every approved quotation and its contract — open to every office account, no
         // grant needed. Creating and editing still need the quotation grants (the page and the API both check).
         path: 'contracts',
@@ -92,6 +99,12 @@ export const STAFF_ROUTES: Routes = [
         path: 'cameras',
         canActivate: [permissionGuard(PERMISSIONS.cameraManage)],
         children: createCameraRoutes('/staff/cameras'),
+      },
+      {
+        // The Non-MOI & Villa inventory — separate from the MOI stock above.
+        path: 'project-inventory',
+        canActivate: [permissionGuard(PERMISSIONS.cameraManage)],
+        children: createCameraRoutes('/staff/project-inventory', 'Projects'),
       },
       {
         // The admin DIA screens, mounted inside the staff shell. Gated on

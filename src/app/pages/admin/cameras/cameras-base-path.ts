@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import { InventoryCatalogue } from '../../../models/camera.model';
 
 /**
  * Route prefix the stock inventory screens are mounted under.
@@ -13,4 +14,12 @@ import { InjectionToken } from '@angular/core';
  */
 export const CAMERAS_BASE_PATH = new InjectionToken<string>('CAMERAS_BASE_PATH', {
   factory: () => '/admin/cameras',
+});
+
+/**
+ * Which inventory the screens show: the MOI stock (default) or the separate
+ * Non-MOI & Villa projects stock. Set per mount point, alongside the base path.
+ */
+export const CAMERA_CATALOGUE = new InjectionToken<InventoryCatalogue>('CAMERA_CATALOGUE', {
+  factory: () => 'Moi',
 });

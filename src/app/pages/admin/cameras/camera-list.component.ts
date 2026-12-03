@@ -27,7 +27,7 @@ import {
 } from '../../../models/camera.model';
 import { CameraService } from '../../../services/camera.service';
 import { getApiErrorMessage } from '../../../utils/api-error.util';
-import { CAMERAS_BASE_PATH } from './cameras-base-path';
+import { CAMERA_CATALOGUE, CAMERAS_BASE_PATH } from './cameras-base-path';
 
 const PAGE_SIZE = 20;
 
@@ -61,6 +61,8 @@ export class CameraListComponent implements OnInit {
 
   /** Portal this screen is mounted under — see CAMERAS_BASE_PATH. */
   protected readonly base = inject(CAMERAS_BASE_PATH);
+  /** MOI stock or the separate Non-MOI & Villa stock — see CAMERA_CATALOGUE. */
+  protected readonly catalogue = inject(CAMERA_CATALOGUE);
 
   /** Filter options from the data, since type is free text and has no fixed
    *  list to offer. Loaded alongside the summary. */
@@ -138,7 +140,7 @@ export class CameraListComponent implements OnInit {
     // Silent on failure: the filter simply offers nothing rather than the page
     // reporting an error for a convenience.
     this.service
-      .typeCounts()
+      .typeCounts(this.catalogue)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (counts) => this.cameraTypes.set(counts.map((c) => c.type).filter(Boolean)),
@@ -190,6 +192,7 @@ export class CameraListComponent implements OnInit {
 
     this.service
       .list({
+        catalogue: this.catalogue,
         pageNumber: this.page(),
         pageSize: PAGE_SIZE,
         search: this.searchControl.value.trim() || undefined,
@@ -225,7 +228,7 @@ export class CameraListComponent implements OnInit {
   /** Fire-and-forget: the tiles are a nicety and must not surface as a page error. */
   private loadSummary(): void {
     this.service
-      .summary()
+      .summary(this.catalogue)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({ next: (value) => this.summary.set(value), error: () => {} });
   }

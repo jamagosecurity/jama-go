@@ -1,57 +1,121 @@
 <main class="jg-page jg-home" [appI18n]="translations">
-  <!-- ===== Hero ===== -->
-  <section class="jg-hero" aria-labelledby="home-title">
-    <div class="jg-wrap jg-hero-grid">
-      <div class="jg-hero-copy">
-        <p class="jg-kicker">MOI-SSD approved · 500+ MOI projects · Doha</p>
-        <h1 id="home-title" class="jg-h1">CCTV &amp; Security Systems in Qatar, <span class="jg-accent">installed right.</span></h1>
-        <p class="jg-lead">
-          Doha's MOI-SSD approved security contractor. Certified engineers, more than 500 MOI projects, and CCTV, access
-          control, alarms and gate barriers surveyed, installed and maintained by one team you can call directly.
-        </p>
-        <div class="jg-btn-row">
-          <a class="jg-btn jg-btn--red" routerLink="/contact">
-            Book a free site survey
-            <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
-          </a>
-          <a class="jg-btn jg-btn--wa" [href]="whatsappHref" target="_blank" rel="noopener noreferrer">
-            <svg class="jg-ico jg-ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="whatsappPath" /></svg>
-            WhatsApp us
-          </a>
-          <a class="jg-btn jg-btn--ghost" [href]="phoneHref">
-            <svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of icon.phone; track d) { <path [attr.d]="d" /> }</svg>
-            <bdi>{{ phone }}</bdi>
-          </a>
-        </div>
-        <div class="jg-trust">
-          <img src="/moi-ssd-badge.jpg" alt="MOI-SSD approved CCTV contractor — approved by the Ministry of Interior, Qatar" width="300" height="110" />
-          <div class="jg-trust-brands">
-            <small>Brands we install</small>
-            <div>
-              @for (b of heroBrands; track b.src) {
-                <img [src]="b.src" [alt]="b.name" [style.height.px]="b.height" />
-              }
-            </div>
-          </div>
+  <section class="home-intro" aria-labelledby="home-title">
+    <div class="jg-wrap home-intro-grid">
+      <div class="intro-copy">
+        <a class="intro-credential" href="/moi">
+          <svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of icon.shield; track d) { <path [attr.d]="d" /> }</svg>
+          MOI-SSD approved contractor
+        </a>
+        <h1 id="home-title">Security for <em>life in Qatar.</em></h1>
+        <p class="intro-lead">CCTV, access control and smart security, designed, installed and maintained by our Doha engineering team.</p>
+        <div class="intro-actions">
+          <a class="jg-btn intro-survey" routerLink="/contact" fragment="enquiry">Book a free site survey</a>
+          <a class="intro-explore" href="#services">Explore services</a>
         </div>
       </div>
 
-      <div class="jg-collage" aria-hidden="true">
-        <figure class="jg-collage-main">
-          <img [src]="img('villa-night').src" [attr.srcset]="img('villa-night').srcset" sizes="(max-width: 980px) 90vw, 560px" alt="" fetchpriority="high" />
-        </figure>
-        <figure class="jg-collage-sub">
-          <img [src]="img('ptz-night').src" [attr.srcset]="img('ptz-night').srcset" sizes="(max-width: 980px) 45vw, 280px" alt="" />
-        </figure>
-        <div class="jg-float jg-float--rec"><i></i><b>REC</b><span>Live view · 4K</span></div>
-        <div class="jg-float jg-float--moi">
-          <img src="/moi-ssd-badge.jpg" alt="" width="300" height="110" />
-          <span><strong>500+ MOI projects</strong>MOI-SSD approved</span>
+      @let featured = featuredSystems[featuredIndex()];
+      <figure class="intro-showcase">
+        <img class="showcase-photo" [src]="img(featured.image).src" [attr.srcset]="img(featured.image).srcset"
+          sizes="(max-width: 740px) 100vw, 58vw"
+          width="1536" height="1024" [alt]="featured.alt" fetchpriority="high" />
+        <figcaption>
+          <div class="showcase-caption" aria-live="polite" aria-atomic="true">
+            <small>Featured system</small>
+            <a [routerLink]="featured.href">{{ featured.name }}</a>
+          </div>
+          <div class="showcase-controls">
+            <button type="button" (click)="changeFeatured(-1)" aria-label="Previous system">
+              <svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+            </button>
+            <button type="button" (click)="changeFeatured(1)" aria-label="Next system">
+              <svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
+            </button>
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="intro-proof">
+      <dl class="jg-wrap">
+        <div class="proof-item">
+          <span class="proof-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z" /><path d="M8.8 12.2l2.2 2.2 4.4-4.6" /></svg></span>
+          <dt>MOI projects completed</dt>
+          <dd dir="ltr"><span dir="ltr" [appCountUp]="500" countSuffix="+">500+</span></dd>
         </div>
-        <div class="jg-float jg-float--support">
-          <span class="jg-tile jg-c-green"><svg class="jg-ico" viewBox="0 0 24 24">@for (d of icon.headset; track d) { <path [attr.d]="d" /> }</svg></span>
-          <span><strong>24/7 support</strong><bdi>{{ phone }}</bdi></span>
+        <div class="proof-item">
+          <span class="proof-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2" /><path d="M4 14h3v5H5a1 1 0 01-1-1z" /><path d="M20 14h-3v5h2a1 1 0 001-1z" /><path d="M17 19c0 1.5-1.8 2-4 2" /></svg></span>
+          <dt>Technical support</dt>
+          <dd dir="ltr">24/7</dd>
         </div>
+        <div class="proof-item">
+          <span class="proof-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6" /><path d="M9.5 9l1.7 1.7L14.6 7.3" /><path d="M8.5 14l-1.5 7 5-2.5 5 2.5-1.5-7" /></svg></span>
+          <dt>In-house engineers</dt>
+          <dd>Certified</dd>
+        </div>
+        <div class="proof-item">
+          <span class="proof-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V9l8-5 8 5v12" /><path d="M9 21v-6h6v6" /><path d="M9.5 10.5l1.8 1.8 3.2-3.3" /></svg></span>
+          <dt>Approved contractor</dt>
+          <dd dir="ltr">MOI-SSD</dd>
+        </div>
+        <div class="proof-item">
+          <span class="proof-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0119 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.6" /></svg></span>
+          <dt>Site survey</dt>
+          <dd>Free</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===== Services ===== -->
+  <section class="jg-section jg-section--tint" id="services" aria-labelledby="home-services">
+    <div class="jg-wrap">
+      <header class="jg-head jg-head--split" appReveal>
+        <div>
+          <p class="jg-kicker services-badge">Our services</p>
+          <h2 class="jg-h2" id="home-services">Explore our systems.</h2>
+        </div>
+        <p class="jg-lead">Choose a system to see how it works and what our team can install at your property.</p>
+      </header>
+
+      <div class="service-filters" role="group" aria-label="Filter services">
+        @for (category of serviceCategories; track category) {
+          <button type="button" [attr.aria-pressed]="selectedCategory() === category" aria-controls="service-list"
+            (click)="selectedCategory.set(category)">{{ category }}</button>
+        }
+      </div>
+      <div class="jg-cards" id="service-list">
+        @for (s of visibleServices(); track s.href; let i = $index) {
+          <a [class]="'jg-card ' + s.tone" [href]="s.href" appReveal [revealDelay]="(i % 3) * 90">
+            <span class="jg-card-img">
+              <img [src]="img(s.image).src" [attr.srcset]="img(s.image).srcset" sizes="(max-width: 640px) 92vw, (max-width: 980px) 46vw, 400px" [alt]="s.alt" loading="lazy" />
+            </span>
+            <span class="jg-card-body">
+              <span class="jg-tile"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of s.icon; track d) { <path [attr.d]="d" /> }</svg></span>
+              <h3>{{ s.title }}</h3>
+              <p>{{ s.text }}</p>
+              <span class="jg-link">Service details</span>
+            </span>
+          </a>
+        }
+      </div>
+
+      <div class="jg-more" appReveal>
+        <div class="jg-more-head">
+          <h3>More systems we install</h3>
+          <p>Everything else a building needs — supplied, installed and supported by the same team.</p>
+        </div>
+        <nav class="jg-more-grid" aria-label="More solutions">
+          @for (a of alsoOffered; track a.href; let i = $index) {
+            <a [class]="'jg-more-card ' + a.tone" [href]="a.href" appReveal [revealDelay]="(i % 4) * 70">
+              <span class="jg-tile"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of a.icon; track d) { <path [attr.d]="d" /> }</svg></span>
+              <span class="jg-more-text">
+                <strong>{{ a.label }}</strong>
+                <small>{{ a.text }}</small>
+              </span>
+              <svg class="jg-more-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+          }
+        </nav>
       </div>
     </div>
   </section>
@@ -68,63 +132,6 @@
             }
           </div>
         }
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Facts ===== -->
-  <section class="jg-section jg-facts-section" aria-label="Jama Go at a glance">
-    <div class="jg-wrap">
-      <div class="jg-facts">
-        <div class="jg-fact jg-fact--badge jg-c-blue" appReveal>
-          <img src="/moi-ssd-badge.jpg" alt="MOI-SSD approved CCTV contractor — Ministry of Interior, State of Qatar" width="300" height="110" />
-          <div><strong>MOI-SSD</strong><span>Approved contractor</span></div>
-        </div>
-        @for (f of facts; track f.label; let i = $index) {
-          <div [class]="'jg-fact ' + f.tone" appReveal [revealDelay]="(i + 1) * 80">
-            <span class="jg-tile"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of f.icon; track d) { <path [attr.d]="d" /> }</svg></span>
-            <div>
-              @if (f.count) { <strong dir="ltr" [appCountUp]="f.count" countSuffix="+">{{ f.value }}</strong> } @else { <strong>{{ f.value }}</strong> }
-              <span>{{ f.label }}</span>
-            </div>
-          </div>
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Services ===== -->
-  <section class="jg-section jg-section--tint" id="services" aria-labelledby="home-services">
-    <div class="jg-wrap">
-      <header class="jg-head jg-head--split" appReveal>
-        <div>
-          <p class="jg-kicker">What we install</p>
-          <h2 class="jg-h2" id="home-services">Complete security systems, <span class="jg-accent">one dependable team.</span></h2>
-        </div>
-        <p class="jg-lead">From a single camera at a villa gate to a full MOI-approved building — designed, installed and looked after by the same people.</p>
-      </header>
-
-      <div class="jg-cards">
-        @for (s of services; track s.href; let i = $index) {
-          <a class="jg-card" [class]="'jg-card ' + s.tone" [href]="s.href" appReveal [revealDelay]="(i % 3) * 90">
-            <span class="jg-card-img">
-              <img [src]="img(s.image).src" [attr.srcset]="img(s.image).srcset" sizes="(max-width: 640px) 92vw, (max-width: 980px) 46vw, 400px" [alt]="s.alt" loading="lazy" />
-            </span>
-            <span class="jg-card-body">
-              <span class="jg-tile"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of s.icon; track d) { <path [attr.d]="d" /> }</svg></span>
-              <h3>{{ s.title }}</h3>
-              <p>{{ s.text }}</p>
-              <span class="jg-link">Learn more <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg></span>
-            </span>
-          </a>
-        }
-      </div>
-
-      <div class="jg-also" appReveal>
-        <span>Also</span>
-        <nav class="jg-chips" aria-label="More solutions">
-          @for (a of alsoOffered; track a.href) { <a [href]="a.href">{{ a.label }}</a> }
-        </nav>
       </div>
     </div>
   </section>
@@ -146,9 +153,8 @@
           }
         </ol>
         <div class="jg-btn-row">
-          <a class="jg-btn jg-btn--red" href="/moi">
+          <a class="jg-btn jg-btn--primary" href="/moi">
             MOI-SSD approved contractor
-            <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
           </a>
           <a class="jg-btn jg-btn--line-light" href="/moi/dsa-submission">DSA submission</a>
           <a class="jg-btn jg-btn--line-light" href="/moi/dia-inspection">DIA inspection</a>
@@ -175,14 +181,11 @@
         <figure class="jg-mosaic-tall"><img [src]="img('engineer-portrait').src" [attr.srcset]="img('engineer-portrait').srcset" sizes="(max-width: 980px) 46vw, 300px" alt="Certified Jama Go engineer on site" loading="lazy" /></figure>
         <figure><img [src]="img('team-site').src" [attr.srcset]="img('team-site').srcset" sizes="(max-width: 980px) 46vw, 300px" alt="Jama Go engineering team on a project site" loading="lazy" /></figure>
         <figure><img [src]="img('engineers-tablet').src" [attr.srcset]="img('engineers-tablet').srcset" sizes="(max-width: 980px) 46vw, 300px" alt="Engineers checking a design on a tablet" loading="lazy" /></figure>
-        <div class="jg-float jg-mosaic-badge">
-          <span class="jg-tile jg-c-red"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of icon.team; track d) { <path [attr.d]="d" /> }</svg></span>
-          <span><strong>Certified engineers</strong>One great team</span>
-        </div>
+
       </div>
       <div appReveal [revealDelay]="120">
         <p class="jg-kicker">Our team</p>
-        <h2 class="jg-h2" id="home-team">Certified engineers. <span class="jg-accent">One great team.</span></h2>
+        <h2 class="jg-h2" id="home-team">Meet the team behind your system.</h2>
         <p class="jg-lead">The engineers who survey your site prepare the drawings and the quotation, our own technicians install it, and the same team supports it afterwards — the reason more than 500 MOI projects have trusted us.</p>
         <ul class="jg-roles">
           @for (r of teamRoles; track r.title) {
@@ -193,9 +196,8 @@
           }
         </ul>
         <div class="jg-btn-row">
-          <a class="jg-btn jg-btn--red" href="/about/engineers">
+          <a class="jg-btn jg-btn--primary" href="/about/engineers">
             Meet our engineers
-            <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
           </a>
           <a class="jg-btn jg-btn--ghost" href="/about/quotations">
             <svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of icon.doc; track d) { <path [attr.d]="d" /> }</svg>
@@ -211,7 +213,7 @@
     <div class="jg-wrap">
       <header class="jg-head jg-head--split" appReveal>
         <div>
-          <p class="jg-kicker jg-kicker--ink">Every kind of site</p>
+          <p class="jg-kicker">Sites we secure</p>
           <h2 class="jg-h2" id="home-sectors">Security designed around <span class="jg-accent">your site.</span></h2>
         </div>
         <p class="jg-lead">Every system is shaped around the people, the movement and the character of the place — never a preset bundle.</p>
@@ -228,65 +230,41 @@
           </article>
         }
       </div>
+      <nav class="project-links" aria-label="Project types">
+        <a class="jg-btn jg-btn--ghost" href="/projects/moi">Explore MOI projects</a>
+        <a class="jg-btn jg-btn--ghost" href="/projects/non-moi">Explore non-MOI projects</a>
+      </nav>
     </div>
   </section>
 
-  <!-- ===== How we work: the centrepiece ===== -->
-  <section class="jg-section jg-journey" id="how" aria-labelledby="home-how">
-    <div class="jg-journey-glow" aria-hidden="true"></div>
+  <section class="jg-section jg-dark project-process" id="how" aria-labelledby="home-how">
     <div class="jg-wrap">
-      <header class="jg-head jg-head--center" appReveal>
+      <header class="jg-head">
         <p class="jg-kicker jg-kicker--dark">How we work</p>
-        <h2 class="jg-h2" id="home-how">From survey to support, <span class="jg-accent">in five clear steps.</span></h2>
-        <p class="jg-lead">One team from the first visit to the last call — so nothing is lost between a seller, an installer and a maintenance company.</p>
+        <h2 class="jg-h2" id="home-how">From survey to support.</h2>
       </header>
-
-      <div class="jg-journey-track jg-journey-track--5" aria-hidden="true">
-        <span class="jg-journey-fill" [style.width.%]="(activeStep() + 1) * 20"></span>
-        @for (step of steps; track step.title; let i = $index) {
-          <i [class.is-on]="i <= activeStep()" [style.left.%]="10 + i * 20"></i>
-        }
-      </div>
-
-      <ol class="jg-journey-grid jg-journey-grid--5" (mouseleave)="resumeSteps()">
-        @for (step of steps; track step.title; let i = $index) {
-          <li
-            [class]="'jg-journey-card ' + step.tone"
-            [class.is-active]="activeStep() === i"
-            [class.is-done]="i < activeStep()"
-            tabindex="0"
-            (mouseenter)="pickStep(i)"
-            (focus)="pickStep(i)"
-            (click)="pickStep(i)"
-            appReveal
-            [revealDelay]="i * 100"
-          >
-            <div class="jg-journey-top">
-              <span class="jg-journey-no">0{{ i + 1 }}</span>
-              <span class="jg-journey-chip">{{ step.chip }}</span>
-            </div>
-            <span class="jg-tile jg-journey-ic"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of step.icon; track d) { <path [attr.d]="d" /> }</svg></span>
-            <h3>{{ step.title }}</h3>
-            <p>{{ step.text }}</p>
-            <ul>
-              @for (g of step.gets; track g) {
-                <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{{ g }}</li>
-              }
-            </ul>
-          </li>
-        }
-      </ol>
-
-      <div class="jg-journey-cta" appReveal>
-        <span>Start with step one — it's free.</span>
-        <a class="jg-btn jg-btn--red" routerLink="/contact">
-          Book a free site survey
-          <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
-        </a>
-        <a class="jg-btn jg-btn--wa" [href]="whatsappHref" target="_blank" rel="noopener noreferrer">
-          <svg class="jg-ico jg-ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="whatsappPath" /></svg>
-          WhatsApp us
-        </a>
+      <div class="process-grid">
+        <figure class="process-photo">
+          <img [src]="img(steps[activeStep()].image).src" [attr.srcset]="img(steps[activeStep()].image).srcset"
+            sizes="(max-width: 760px) 94vw, 580px" alt="" loading="lazy" width="800" height="640" />
+        </figure>
+        <ol class="process-stages">
+          @for (step of steps; track step.title; let i = $index) {
+            <li>
+              <h3>
+                <button type="button" [id]="'stage-title-' + i" [attr.aria-expanded]="activeStep() === i"
+                  [attr.aria-controls]="'stage-body-' + i" (click)="activeStep.set(i)">
+                  <span>{{ step.title }}</span>
+                  <svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" />@if (activeStep() !== i) { <path d="M12 5v14" /> }</svg>
+                </button>
+              </h3>
+              <div class="process-body" [id]="'stage-body-' + i" [hidden]="activeStep() !== i">
+                <p>{{ step.text }}</p>
+                <ul>@for (item of step.gets; track item) { <li>{{ item }}</li> }</ul>
+              </div>
+            </li>
+          }
+        </ol>
       </div>
     </div>
   </section>
@@ -303,9 +281,8 @@
           @for (a of areas; track a) { <li>{{ a }}</li> }
         </ul>
         <div class="jg-btn-row">
-          <a class="jg-btn jg-btn--red" routerLink="/contact">
+          <a class="jg-btn jg-btn--primary" routerLink="/contact" fragment="enquiry">
             Book a free site survey
-            <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
           </a>
         </div>
       </div>
@@ -364,7 +341,6 @@
         <div class="jg-btn-row">
           <a class="jg-btn jg-btn--ghost" routerLink="/contact">
             Ask our team
-            <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
           </a>
         </div>
       </div>
@@ -388,10 +364,9 @@
           <h2 class="jg-h2" id="home-cta">Let's secure your site.</h2>
           <p>Book a free site survey. We visit, listen and send a clear, itemised quotation — brand, model and price on every line.</p>
           <div class="jg-btn-row">
-            <a class="jg-btn jg-btn--white" routerLink="/contact">
+            <a class="jg-btn jg-btn--white" routerLink="/contact" fragment="enquiry">
               Book a free site survey
-              <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
-            </a>
+              </a>
             <a class="jg-btn jg-btn--wa" [href]="whatsappHref" target="_blank" rel="noopener noreferrer">
               <svg class="jg-ico jg-ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="whatsappPath" /></svg>
               WhatsApp us

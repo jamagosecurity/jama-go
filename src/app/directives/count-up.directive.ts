@@ -34,7 +34,7 @@ export class CountUpDirective implements AfterViewInit, OnDestroy {
     // skipping: the static HTML then carries the real stat for a crawler, and
     // the element is not left blank. IntersectionObserver does not exist there,
     // so the animation is browser-only.
-    if (!this.isBrowser) {
+    if (!this.isBrowser || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.render(this.target);
       return;
     }

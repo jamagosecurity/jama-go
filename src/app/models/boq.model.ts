@@ -3,6 +3,9 @@ import { CameraResolution, Option, UnitOfMeasurement } from './camera.model';
 /** Mirrors Jama.Domain.Enums.BoqStatus — the server sends the enum NAME. */
 export type BoqStatus = 'Draft' | 'Submitted' | 'Approved' | 'Rejected';
 
+/** Which panel a quotation belongs to. MOI quotes and Non-MOI / Villa quotes are separate books with separate inventories. */
+export type BoqKind = 'Moi' | 'NonMoi' | 'Villa';
+
 /** Mirrors Jama.Application.Common.Interfaces.BoqTermsLanguage. English is
  *  the default everywhere this is chosen. */
 export type BoqTermsLanguage = 'English' | 'Arabic' | 'Both';
@@ -89,6 +92,7 @@ export interface BoqSection {
 }
 
 export interface Boq {
+  kind?: BoqKind;
   id: string;
   boqNumber: string;
   projectName: string;
@@ -152,6 +156,7 @@ export interface Boq {
 }
 
 export interface BoqListItem {
+  kind?: BoqKind;
   id: string;
   boqNumber: string;
   projectName: string;
@@ -205,6 +210,9 @@ export interface BoqApprovalEvent {
 }
 
 export interface BoqListQuery {
+  /** True lists the Non-MOI & Villa book instead of the MOI one. */
+  projects?: boolean;
+  kind?: BoqKind;
   pageNumber?: number;
   pageSize?: number;
   search?: string;
@@ -245,6 +253,7 @@ export interface SaveBoqSection {
 }
 
 export interface SaveBoqRequest {
+  kind?: BoqKind;
   projectName: string;
   siteLocation: string | null;
   clientName: string | null;

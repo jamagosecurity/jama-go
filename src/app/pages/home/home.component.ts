@@ -1,13 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, PLATFORM_ID, inject, signal } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { RevealDirective } from '../../directives/reveal.directive';
-import { CountUpDirective } from '../../directives/count-up.directive';
 import { I18nDirective } from '../../directives/i18n.directive';
 import { siteImage } from '../../utils/site-image';
 import { WHATSAPP_PATH } from '../../utils/whatsapp-icon';
 import { HOME_TEXT_AR } from './home.ar';
+import { CountUpDirective } from '../../directives/count-up.directive';
 
 /** Stroke paths of the 24×24 line icons used on the page. */
 const ICON = {
@@ -33,8 +32,7 @@ const ICON = {
 } as const;
 
 /**
- * The public home page of jamago.qa — clean, photo-led, in Jama Go's own colours (navy, Jama red as the
- * lead accent, brand blue, real colours on icon tiles).
+ * The public home page of jamago.qa.
  *
  * Every claim comes from the company's own material (services, the MOI-SSD approved-contractor badge, the
  * Salwa Road showroom, phones, hours and the brands in the quotation catalogue). No invented figures.
@@ -62,69 +60,101 @@ export class HomeComponent {
     'https://www.google.com/maps?q=25.244419707160755,51.46524245838021&z=15&output=embed',
   );
 
-  protected readonly facts = [
-    { value: '500+', count: 500, label: 'MOI projects completed', tone: 'jg-c-red', icon: ICON.shield },
-    { value: 'Certified', count: 0, label: 'Engineers in-house', tone: 'jg-c-green', icon: ICON.team },
-    { value: '24/7', count: 0, label: 'Support line', tone: 'jg-c-amber', icon: ICON.headset },
+  protected readonly featuredSystems = [
+    { name: 'CCTV surveillance', image: 'doha-security-camera', alt: 'Outdoor security camera overlooking the Doha waterfront', href: '/services/cctv-surveillance' },
+    { name: 'Access control', image: 'lobby-access-reader', alt: 'Contactless reader beside a glass entrance', href: '/services/access-control' },
+    { name: 'Smart home automation', image: 'villa-lighting-control', alt: 'Living room with integrated smart lighting', href: '/solutions/smart-home-automation' },
   ];
+  protected readonly featuredIndex = signal(0);
+  protected readonly serviceCategories = ['All services', 'Security', 'Building systems', 'Project services'] as const;
+  protected readonly selectedCategory = signal<typeof this.serviceCategories[number]>('All services');
+
+  protected changeFeatured(direction: number): void {
+    const count = this.featuredSystems.length;
+    this.featuredIndex.update(index => (index + direction + count) % count);
+  }
 
   protected readonly services = [
     {
-      href: '/services/cctv-surveillance', image: 'ptz-bracket', tone: 'jg-c-blue', icon: ICON.camera,
-      title: 'CCTV Surveillance', alt: 'PTZ dome CCTV camera on a wall bracket',
+      category: 'Security',
+      href: '/services/cctv-surveillance', image: 'ptz-night', tone: 'jg-c-blue', icon: ICON.camera,
+      title: 'CCTV Surveillance', alt: 'PTZ dome security camera at night',
       text: 'HD and 4K IP cameras, recorders and live view on your phone — planned around every entrance and blind spot.',
     },
     {
-      href: '/services/access-control', image: 'face-terminal', tone: 'jg-c-teal', icon: ICON.card,
-      title: 'Access Control', alt: 'Face recognition access control terminal',
+      category: 'Security',
+      href: '/services/access-control', image: 'lobby-access-reader', tone: 'jg-c-teal', icon: ICON.card,
+      title: 'Access Control', alt: 'Contactless reader beside a glass entrance',
       text: 'Card, fingerprint and face readers, magnetic locks and time attendance for every door that matters.',
     },
     {
+      category: 'Building systems',
+      href: '/solutions/smart-home-automation', image: 'villa-lighting-control', tone: 'jg-c-maps', icon: ICON.lock,
+      title: 'Smart Locks & Smart Home', alt: 'Living room with integrated smart lighting',
+      text: 'Smart door locks, lighting and home automation that work together — and from your phone.',
+    },
+    {
+      category: 'Security',
       href: '/services/intruder-alarms', image: 'alarm-beacon', tone: 'jg-c-red', icon: ICON.bell,
       title: 'Intruder Alarms', alt: 'Red alarm beacon on a building facade',
       text: 'Door, motion and glass-break sensors with sirens, strobes and instant alerts on your phone.',
     },
     {
+      category: 'Building systems',
       href: '/services/gate-barriers', image: 'turnstiles-glow', tone: 'jg-c-amber', icon: ICON.barrier,
       title: 'Gate Barriers & Speed Gates', alt: 'Speed gate turnstiles at a building entrance',
       text: 'Car-park barriers, turnstiles and speed gates for compounds, lobbies and car parks.',
     },
     {
+      category: 'Building systems',
       href: '/solutions/intercom-systems', image: 'intercom-flats', tone: 'jg-c-indigo', icon: ICON.intercom,
       title: 'Video Intercom', alt: 'Building intercom panel at an entrance',
       text: 'See who is at the gate and answer from anywhere — for villas, buildings and compounds.',
     },
     {
-      href: '/solutions/smart-home-automation', image: 'smart-lock-phone', tone: 'jg-c-maps', icon: ICON.lock,
-      title: 'Smart Locks & Smart Home', alt: 'Smart door lock opened from a phone',
-      text: 'Smart door locks, lighting and home automation that work together — and from your phone.',
-    },
-    {
+      category: 'Project services',
       href: '/services/moi-ssd-approval', image: 'moi-blueprint', tone: 'jg-c-maroon', icon: ICON.shield,
       title: 'MOI-SSD Approval', alt: 'Building drawing prepared for MOI-SSD approval',
       text: 'CCTV drawings, storage calculations and submission — we take MOI projects through to approval.',
     },
     {
+      category: 'Project services',
       href: '/services/amc-maintenance', image: 'technician-rack', tone: 'jg-c-green', icon: ICON.wrench,
       title: 'AMC & Maintenance', alt: 'Technician servicing a recorder and network rack',
       text: 'Annual maintenance contracts with planned visits, and fast call-outs when something stops working.',
     },
     {
+      category: 'Building systems',
       href: '/solutions/internet-wifi', image: 'network-cables', tone: 'jg-c-blue', icon: ICON.wifi,
       title: 'Networks & Wi-Fi', alt: 'Structured network cabling in a rack',
       text: 'Structured cabling, switches and Wi-Fi that your cameras, phones and business run on.',
     },
   ];
 
+
+  protected readonly visibleServices = computed(() => {
+    const category = this.selectedCategory();
+    return category === 'All services' ? this.services : this.services.filter(service => service.category === category);
+  });
+
+  /** The smaller systems, each a card with its own icon colour. Icons are 24x24 stroke paths. */
   protected readonly alsoOffered = [
-    { href: '/solutions/ceiling-sound-systems', label: 'Ceiling sound systems' },
-    { href: '/solutions/central-satellite', label: 'Central satellite' },
-    { href: '/solutions/telephone-systems', label: 'Telephone systems' },
-    { href: '/solutions/metal-detectors', label: 'Metal detectors' },
-    { href: '/solutions/speed-gates-turnstiles', label: 'Speed gates & turnstiles' },
-    { href: '/solutions/cctv-drawings', label: 'CCTV drawings' },
-    { href: '/solutions/security-accessories', label: 'Accessories' },
-    { href: '/cameras', label: 'Camera catalogue' },
+    { href: '/solutions/ceiling-sound-systems', label: 'Ceiling sound systems', text: 'Background music and paging, room by room.', tone: 'jg-c-indigo',
+      icon: ['M4 9h4l5-4v14l-5-4H4z', 'M16.5 8.5a5 5 0 010 7', 'M19 6a8.5 8.5 0 010 12'] },
+    { href: '/solutions/central-satellite', label: 'Central satellite', text: 'One dish, clear TV in every flat and room.', tone: 'jg-c-blue',
+      icon: ['M5 19a10 10 0 0110-10', 'M5 19l7-7', 'M4 14a6 6 0 016 6', 'M15 4a5 5 0 015 5', 'M15 1.5a7.5 7.5 0 017.5 7.5'] },
+    { href: '/solutions/telephone-systems', label: 'Telephone systems', text: 'IP phones and PBX for offices and hotels.', tone: 'jg-c-teal',
+      icon: ['M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z'] },
+    { href: '/solutions/metal-detectors', label: 'Metal detectors', text: 'Walk-through and hand-held screening.', tone: 'jg-c-red',
+      icon: ['M6 21V5a2 2 0 012-2h8a2 2 0 012 2v16', 'M4 21h16', 'M10 8h4', 'M12 12v4'] },
+    { href: '/solutions/speed-gates-turnstiles', label: 'Speed gates & turnstiles', text: 'Fast, controlled entry for busy lobbies.', tone: 'jg-c-maroon',
+      icon: ['M4 20V8', 'M20 20V8', 'M4 12h6', 'M14 12h6', 'M2 20h20', 'M8 8V5h8v3'] },
+    { href: '/solutions/cctv-drawings', label: 'CCTV drawings', text: 'Camera layouts ready for MOI approval.', tone: 'jg-c-amber',
+      icon: ['M4 4h16v16H4z', 'M4 9h16', 'M9 9v11', 'M13 13l4 2-4 2z'] },
+    { href: '/solutions/security-accessories', label: 'Accessories', text: 'Brackets, cables, UPS, racks and more.', tone: 'jg-c-green',
+      icon: ['M14.5 6.5l3 3', 'M4 20l7.5-7.5', 'M13 5a4 4 0 015.5 5.5L16 13l-5-5z', 'M4 20l-1-1'] },
+    { href: '/cameras', label: 'Camera catalogue', text: 'Browse cameras with prices and specs.', tone: 'jg-c-blue',
+      icon: ['M3 7h11a2 2 0 012 2v6a2 2 0 01-2 2H3z', 'M16 11l5-3v8l-5-3z', 'M6 20h5'] },
   ];
 
   protected readonly moiSteps = [
@@ -152,57 +182,36 @@ export class HomeComponent {
     { image: 'doha-towers', tag: 'MOI-SSD', tone: 'jg-c-maroon', title: 'MOI-regulated buildings', text: '', alt: 'Towers on the Doha skyline' },
   ];
 
-  /** The five steps: the home page's centrepiece. The active card cycles on its own until someone points at one. */
+  /** Each project stage has a corresponding site or equipment photograph. */
   protected readonly steps = [
     {
-      title: 'Free site survey', chip: 'We visit', tone: 'jg-c-blue', icon: ICON.clipboard,
+      title: 'Free site survey', image: 'site-walk',
       text: 'We visit, walk the site with you and listen to what needs protecting — entrances, parking, stock rooms and blind spots — and check whether MOI-SSD approval applies.',
       gets: ['Free, no obligation', 'Engineer on site', 'Risks and needs mapped'],
     },
     {
-      title: 'Design & quotation', chip: 'We design', tone: 'jg-c-indigo', icon: ICON.pencil,
+      title: 'Design & quotation', image: 'drawings-spread',
       text: 'Camera positions, recording days, network and access are planned, then quoted line by line — brand, model, quantity and price — with options to balance price and performance.',
       gets: ['Itemised quotation', 'Brands you know', 'Options explained'],
     },
     {
-      title: 'Installation', chip: 'We install', tone: 'jg-c-amber', icon: ICON.wrench,
+      title: 'Installation', image: 'installer-camera',
       text: 'Our own technicians install, cable and configure everything neatly to the agreed design — labelled, tidy and tested as we go.',
       gets: ['Our own technicians', 'Neat, labelled cabling', 'No subcontractors'],
     },
     {
-      title: 'Testing & approval', chip: 'We test', tone: 'jg-c-red', icon: ICON.shield,
+      title: 'Testing & approval', image: 'panel-inspection',
       text: 'Coverage, playback, remote viewing and access are tested with you; MOI-SSD sites go through DSA submission and DIA inspection until approval.',
       gets: ['Tested with you', 'Remote viewing set up', 'MOI-SSD approval handled'],
     },
     {
-      title: 'Support & AMC', chip: 'We support', tone: 'jg-c-green', icon: ICON.headset,
+      title: 'Support & AMC', image: 'technician-rack',
       text: 'One number to call afterwards — help with apps and users, planned maintenance contracts and fast call-outs, day or night.',
       gets: ['24/7 support line', 'AMC maintenance plans', 'Fast call-outs'],
     },
   ];
 
   protected readonly activeStep = signal(0);
-  private stepsPaused = false;
-
-  protected pickStep(index: number): void {
-    this.stepsPaused = true;
-    this.activeStep.set(index);
-  }
-
-  protected resumeSteps(): void {
-    this.stepsPaused = false;
-  }
-
-  constructor() {
-    // The steps light up one after another, every 3.2 s, while nobody is pointing at them.
-    if (isPlatformBrowser(inject(PLATFORM_ID)) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const timer = setInterval(() => {
-        if (!this.stepsPaused) this.activeStep.update((i) => (i + 1) % this.steps.length);
-      }, 3200);
-      inject(DestroyRef).onDestroy(() => clearInterval(timer));
-    }
-  }
-
   protected readonly areas = ['Doha', 'West Bay', 'Lusail', 'The Pearl', 'Al Wakrah', 'Al Rayyan', 'Al Khor', 'Mesaieed', 'Dukhan', 'Ras Laffan'];
 
   protected readonly faqs = [
@@ -283,8 +292,4 @@ export class HomeComponent {
     ] as const
   ).map(([file, name, height]) => ({ src: `/brands/${file}.webp`, name, height }));
 
-  /** The best-known names, small, under the hero's buttons. */
-  protected readonly heroBrands = ['Hikvision', 'Dahua', 'Axis Communications', 'Bosch', 'Uniview']
-    .map((name) => this.brands.find((b) => b.name === name)!)
-    .map((b) => ({ ...b, height: Math.round(b.height * 0.62) }));
 }

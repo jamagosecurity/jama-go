@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
-import { BOQ_BASE_PATH, BOQ_STORAGE_PATH } from './boq-base-path';
+import { CAMERA_CATALOGUE } from '../../admin/cameras/cameras-base-path';
+import { BOQ_BASE_PATH, BOQ_PROJECTS, BOQ_STORAGE_PATH } from './boq-base-path';
 
 /**
  * Quotation screens, mountable under any prefix.
@@ -12,13 +13,16 @@ import { BOQ_BASE_PATH, BOQ_STORAGE_PATH } from './boq-base-path';
  * links resolve within the portal serving them. See BOQ_BASE_PATH for what goes
  * wrong without that.
  */
-export function createBoqRoutes(basePath: string, storagePath: string): Routes {
+export function createBoqRoutes(basePath: string, storagePath: string, projects = false): Routes {
   return [
     {
       path: '',
       providers: [
         { provide: BOQ_BASE_PATH, useValue: basePath },
         { provide: BOQ_STORAGE_PATH, useValue: storagePath },
+        { provide: BOQ_PROJECTS, useValue: projects },
+        // The item picker prices from this panel's own inventory.
+        { provide: CAMERA_CATALOGUE, useValue: projects ? 'Projects' : 'Moi' },
       ],
       children: [
         {
@@ -55,7 +59,7 @@ export function createBoqRoutes(basePath: string, storagePath: string): Routes {
         },
         {
           path: '',
-          title: 'Quotations — Jama Go',
+          title: projects ? 'Non-MOI & Villa Quotations — Jama Go' : 'Quotations — Jama Go',
           loadComponent: () =>
             import('./boq-list.component').then((m) => m.BoqListComponent),
         },

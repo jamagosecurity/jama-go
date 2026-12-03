@@ -16,6 +16,7 @@ import {
   BoqLine,
   BoqTermsLanguage,
   SaveBoqRequest,
+  BoqKind,
 } from '../../../models/boq.model';
 import {
   Camera,
@@ -33,7 +34,8 @@ import { PdfPreviewComponent } from '../../../components/pdf-preview/pdf-preview
 import { AuthService } from '../../../services/auth.service';
 import { BoqService } from '../../../services/boq.service';
 import { QuotationFlowComponent } from './quotation-flow/quotation-flow.component';
-import { BOQ_BASE_PATH, BOQ_STORAGE_PATH } from './boq-base-path';
+import { BOQ_BASE_PATH, BOQ_PROJECTS, BOQ_STORAGE_PATH } from './boq-base-path';
+import { CAMERA_CATALOGUE } from '../../admin/cameras/cameras-base-path';
 import { CameraService } from '../../../services/camera.service';
 import { StaffService } from '../../../services/staff.service';
 import { getApiErrorMessage } from '../../../utils/api-error.util';
@@ -148,6 +150,14 @@ export class BoqEditorComponent implements OnInit {
    *  keep an administrator in /admin and a staff member in /staff. */
   protected readonly basePath = inject(BOQ_BASE_PATH);
   protected readonly storagePath = inject(BOQ_STORAGE_PATH);
+
+  /** True in the Non-MOI & Villa panel: its own numbering and its own inventory. */
+  protected readonly projects = inject(BOQ_PROJECTS);
+  /** The inventory the item picker prices from. */
+  protected readonly catalogue = inject(CAMERA_CATALOGUE);
+  /** Non-MOI or Villa, for a projects quotation. A new one starts from ?kind=Villa when the Villa tab was open. */
+  protected readonly kind = signal<BoqKind>(
+    this.projects ? (this.route.snapshot.queryParamMap.get('kind') === 'Villa' ? 'Villa' : 'NonMoi') : 'Moi');
 
   protected readonly sectionTitles = BOQ_SECTION_TITLES;
 
@@ -661,7 +671,7 @@ export class BoqEditorComponent implements OnInit {
       .subscribe(() => this.searchCatalogue());
 
     this.cameras
-      .brands()
+      .brands(this.catalogue)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({ next: (brands) => this.brandOptions.set(brands), error: () => {} });
 
@@ -676,7 +686,18 @@ export class BoqEditorComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.loading.set(false)))
       .subscribe({
         next: (boq) => {
+          // Links from the approval bell, contracts and other screens all point at the MOI panel. A Non-MOI or
+          // Villa quotation opened there is moved to its own panel, so its items come from the right inventory.
+          const isProjects = !!boq.kind && boq.kind !== 'Moi';
+          if (isProjects !== this.projects) {
+            const target = isProjects
+              ? this.basePath.replace(/\/boq$/, '/project-quotes')
+              : this.basePath.replace(/\/project-quotes$/, '/boq');
+            void this.router.navigate([target, boq.id], { replaceUrl: true });
+            return;
+          }
           this.boq.set(boq);
+          if (boq.kind) this.kind.set(boq.kind);
           this.form.reset({
             projectName: boq.projectName,
             revisionNumber: boq.revisionNumber ?? 0,
@@ -773,7 +794,7 @@ export class BoqEditorComponent implements OnInit {
    */
   private attachCatalogueDetail(): void {
     this.cameras
-      .list({ pageSize: 100 })
+      .list({ pageSize: 100, catalogue: this.catalogue })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (page) => {
@@ -806,6 +827,7 @@ export class BoqEditorComponent implements OnInit {
     this.pickerBusy.set(true);
     this.cameras
       .list({
+        catalogue: this.catalogue,
         pageNumber: 1,
         // Enough that a narrowed list is complete; the count below says when
         // there is more behind it.
@@ -839,7 +861,7 @@ export class BoqEditorComponent implements OnInit {
    */
   private loadCatalogue(page = 1, gathered: Camera[] = []): void {
     this.cameras
-      .list({ pageNumber: page, pageSize: 100 })
+      .list({ pageNumber: page, pageSize: 100, catalogue: this.catalogue })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
@@ -1361,6 +1383,7 @@ export class BoqEditorComponent implements OnInit {
 
     const raw = this.form.getRawValue();
     const request: SaveBoqRequest = {
+      kind: this.kind(),
       projectName: raw.projectName.trim(),
       revisionNumber: raw.revisionNumber,
       siteLocation: raw.siteLocation.trim() || null,

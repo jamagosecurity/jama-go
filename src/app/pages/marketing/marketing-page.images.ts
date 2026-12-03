@@ -2,7 +2,7 @@ import { MarketingLayout, MarketingTheme } from './marketing-page.content';
 
 /**
  * Each service / solution / about page has its own photos, so no two pages look alike:
- * hero — the page's main photo; detail — the "what we deliver" photo; cta — the photo in the red panel.
+ * hero — the page's main photo; detail — the "what we deliver" photo; cta — the consultation photo.
  * Files live in public/img/site (800px and 1600px WebP), see siteImage().
  */
 export interface MarketingImages {
@@ -17,14 +17,14 @@ export const MARKETING_IMAGES: Record<string, MarketingImages> = {
   'why-us': { hero: 'engineers-handshake', heroAlt: 'Jama Go engineers agreeing the plan on site', detail: 'authorised-installer', detailAlt: 'Jama Go installer at work on a security panel', cta: 'doha-palms-night' },
   company: { hero: 'lusail-katara', heroAlt: 'Katara Towers on the Lusail waterfront, Qatar', detail: 'reception-desk', detailAlt: 'Modern reception and showroom space', cta: 'doha-mia-night' },
   results: { hero: 'villa-dusk', heroAlt: 'Modern villa lit at dusk', detail: 'cctv-bullet-blue', detailAlt: 'Bullet security camera on a modern facade', cta: 'monitoring-room' },
-  'cctv-surveillance': { hero: 'ptz-night', heroAlt: 'PTZ dome security camera at night', detail: 'camera-cluster', detailAlt: 'Group of CCTV cameras covering every direction', cta: 'doha-skyline-night' },
-  'access-control': { hero: 'face-terminal', heroAlt: 'Face recognition access control terminal', detail: 'fingerprint-glow', detailAlt: 'Fingerprint reader for door access', cta: 'office-lobby' },
+  'cctv-surveillance': { hero: 'doha-security-camera', heroAlt: 'Security camera overlooking the Doha waterfront', detail: 'camera-cluster', detailAlt: 'Group of CCTV cameras covering every direction', cta: 'doha-skyline-night' },
+  'access-control': { hero: 'lobby-access-reader', heroAlt: 'Contactless access reader at a glass entrance', detail: 'fingerprint-glow', detailAlt: 'Fingerprint reader for door access', cta: 'office-lobby' },
   'intruder-alarms': { hero: 'alarm-lights', heroAlt: 'Alarm status lights glowing in the dark', detail: 'alarm-beacon', detailAlt: 'Red alarm siren beacon on a building', cta: 'villa-night' },
   'gate-barriers': { hero: 'gate-barrier', heroAlt: 'Automatic boom barrier at a compound entrance', detail: 'parking-barrier', detailAlt: 'Car park barrier arm and sign', cta: 'parking-modern' },
   'moi-ssd-approval': { hero: 'moi-blueprint', heroAlt: 'Building drawing prepared for MOI-SSD approval', detail: 'engineers-site', detailAlt: 'Engineers on an MOI-regulated building site', cta: 'west-bay-skyline' },
   'installation-maintenance': { hero: 'installer-camera', heroAlt: 'Technician installing a security camera', detail: 'breaker-panel', detailAlt: 'Neatly wired electrical panel', cta: 'monitoring-room' },
   'amc-maintenance': { hero: 'technician-rack', heroAlt: 'Technician servicing a recorder and network rack', detail: 'panel-inspection', detailAlt: 'Engineer inspecting an electrical panel', cta: 'control-room' },
-  'smart-home-automation': { hero: 'smart-home-living', heroAlt: 'Modern villa living room with smart home control', detail: 'smart-tablet', detailAlt: 'Tablet used to control the smart home', cta: 'villa-night' },
+  'smart-home-automation': { hero: 'villa-lighting-control', heroAlt: 'Lighting control in a modern villa living room', detail: 'smart-tablet', detailAlt: 'Tablet used to control the smart home', cta: 'villa-night' },
   'intercom-systems': { hero: 'intercom-flats', heroAlt: 'Building intercom panel with apartment buttons', detail: 'gate-intercom', detailAlt: 'Gate intercom with keypad and card reader', cta: 'grand-lobby' },
   'smart-door-locks': { hero: 'smart-lock-phone', heroAlt: 'Smart door lock opened from a phone', detail: 'door-opening', detailAlt: 'Door opening into a room', cta: 'smart-home-lounge' },
   'telephone-systems': { hero: 'ip-phone-desk', heroAlt: 'IP desk phone in a modern office', detail: 'ip-phone-meeting', detailAlt: 'IP phone on a meeting room table', cta: 'office-lounge' },

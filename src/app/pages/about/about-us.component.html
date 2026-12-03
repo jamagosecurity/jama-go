@@ -1,0 +1,205 @@
+<main class="jg-page au">
+  <!-- ===== Hero ===== -->
+  <section class="au-hero" aria-labelledby="au-title">
+    <div class="jg-wrap au-hero-grid">
+      <div class="au-hero-copy">
+        <nav class="au-crumbs" [attr.aria-label]="language.text('Breadcrumb', 'مسار التصفح')">
+          <a routerLink="/">{{ language.text('Home', 'الرئيسية') }}</a><span aria-hidden="true">/</span><span>{{ language.text('About us', 'من نحن') }}</span>
+        </nav>
+        <p class="jg-kicker">{{ language.text('About Jama Go', 'عن جاما جو') }}</p>
+        <h1 id="au-title" class="jg-h1">
+          {{ language.text('One Doha team behind', 'فريق واحد في الدوحة خلف') }}
+          <span class="jg-accent">{{ language.text('every secure site.', 'كل موقع آمن.') }}</span>
+        </h1>
+        <p class="jg-lead">
+          {{ language.text(
+            'Jama Go Security Equipment is an MOI-SSD approved security company on Salwa Road. Our engineers, MOI specialists, sales team and installers survey, design, install and look after security systems for homes, businesses and government-regulated sites across Qatar.',
+            'جاما جو للأنظمة الأمنية شركة معتمدة من MOI-SSD في شارع سلوى. يتولى مهندسونا ومتخصصو وزارة الداخلية وفريق المبيعات والفنيون معاينة وتصميم وتركيب وصيانة الأنظمة الأمنية للمنازل والشركات والمواقع الخاضعة للاعتماد في جميع أنحاء قطر.') }}
+        </p>
+        <div class="jg-btn-row">
+          <a href="#team" class="jg-btn jg-btn--primary">{{ language.text('Meet the team', 'تعرّف على الفريق') }}</a>
+          <a class="jg-btn jg-btn--wa" [href]="whatsappHref" target="_blank" rel="noopener noreferrer">
+            <svg class="jg-ico jg-ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="whatsappPath" /></svg>
+            {{ language.text('WhatsApp us', 'راسلنا واتساب') }}
+          </a>
+        </div>
+      </div>
+
+      <div class="au-hero-media" aria-hidden="true">
+        <img class="au-hero-img au-hero-img--main" [src]="img('office-team').src" [attr.srcset]="img('office-team').srcset" sizes="(max-width: 980px) 92vw, 420px" alt="" fetchpriority="high" />
+        <img class="au-hero-img au-hero-img--top" [src]="img('engineers-site').src" [attr.srcset]="img('engineers-site').srcset" sizes="240px" alt="" />
+        <img class="au-hero-img au-hero-img--bottom" [src]="img('team-site').src" [attr.srcset]="img('team-site').srcset" sizes="240px" alt="" />
+        <div class="jg-float au-hero-badge">
+          <img src="/moi-ssd-badge.jpg" alt="" width="300" height="110" />
+          <span><strong>MOI-SSD</strong>{{ language.text('Approved contractor', 'مقاول معتمد') }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Numbers ===== -->
+  <section class="au-numbers" [attr.aria-label]="language.text('Jama Go in numbers', 'جاما جو بالأرقام')">
+    <div class="jg-wrap au-numbers-grid">
+      <div class="au-number" appReveal>
+        <strong dir="ltr" [appCountUp]="500" countSuffix="+">500+</strong>
+        <span>{{ language.text('MOI projects completed', 'مشروع لوزارة الداخلية') }}</span>
+      </div>
+      <div class="au-number" appReveal [revealDelay]="80">
+        <strong dir="ltr" [appCountUp]="teamSize" countSuffix="+">{{ teamSize }}+</strong>
+        <span>{{ language.text('People in our team', 'شخص في فريقنا') }}</span>
+      </div>
+      <div class="au-number" appReveal [revealDelay]="160">
+        <strong>{{ language.text('Certified', 'معتمدون') }}</strong>
+        <span>{{ language.text('Engineers in-house', 'مهندسون داخل الشركة') }}</span>
+      </div>
+      <div class="au-number" appReveal [revealDelay]="240">
+        <strong>{{ language.text('Qatar-wide', 'كل قطر') }}</strong>
+        <span>{{ language.text('Survey, install & service', 'معاينة وتركيب وصيانة') }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Story ===== -->
+  <section class="jg-section au-story">
+    <div class="jg-wrap au-story-grid">
+      <figure class="au-story-media" appReveal>
+        <img [src]="img('reception-desk').src" [attr.srcset]="img('reception-desk').srcset" sizes="(max-width: 980px) 92vw, 560px"
+             [alt]="language.text('Jama Go showroom reception on Salwa Road, Doha', 'استقبال صالة عرض جاما جو في شارع سلوى، الدوحة')" loading="lazy" />
+        <figcaption class="jg-float au-story-tag">
+          <span class="jg-tile"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span>
+          <span><strong>{{ language.text('Showroom on Salwa Road', 'صالة عرض في شارع سلوى') }}</strong>{{ language.text('Unit 41, Al Ain Complex, Doha', 'وحدة 41، مجمع العين، الدوحة') }}</span>
+        </figcaption>
+      </figure>
+
+      <div class="au-story-copy" appReveal [revealDelay]="120">
+        <p class="jg-kicker">{{ language.text('Our story', 'قصتنا') }}</p>
+        <h2 class="jg-h2">{{ language.text('Built in Doha, one project at a time.', 'بُنيت في الدوحة، مشروعاً بعد مشروع.') }}</h2>
+        <p class="jg-lead">
+          {{ language.text(
+            'Jama Go started with a simple idea: a client should deal with one team that understands the whole job — from the first site visit to the MOI-SSD inspection and the service visits years later.',
+            'بدأت جاما جو بفكرة بسيطة: أن يتعامل العميل مع فريق واحد يفهم العمل كاملاً — من أول معاينة إلى فحص MOI-SSD وزيارات الصيانة بعد سنوات.') }}
+        </p>
+        <p class="au-text">
+          {{ language.text(
+            'Today that team has grown to engineers, MOI specialists, sales, installers and office staff working side by side. More than 500 MOI projects later, the idea has not changed: honest advice, neat work and a team you can call.',
+            'واليوم أصبح الفريق يضم مهندسين ومتخصصين في وزارة الداخلية ومبيعات وفنيين وموظفين يعملون جنباً إلى جنب. وبعد أكثر من 500 مشروع لوزارة الداخلية، بقيت الفكرة كما هي: نصيحة صادقة وعمل متقن وفريق يمكنك الاتصال به.') }}
+        </p>
+        <ul class="au-checks">
+          <li>{{ language.text('MOI-SSD approved CCTV contractor', 'مقاول كاميرات معتمد من MOI-SSD') }}</li>
+          <li>{{ language.text('DSA drawings & DIA inspections handled in-house', 'مخططات DSA وفحوصات DIA داخل الشركة') }}</li>
+          <li>{{ language.text('Homes, businesses, retail and government-regulated sites', 'منازل وشركات ومحلات ومواقع خاضعة للاعتماد') }}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Values ===== -->
+  <section class="jg-section jg-section--tint au-values">
+    <div class="jg-wrap">
+      <div class="jg-head jg-head--center" appReveal>
+        <p class="jg-kicker">{{ language.text('What we stand for', 'ما نؤمن به') }}</p>
+        <h2 class="jg-h2">{{ language.text('How every member of the team works.', 'هكذا يعمل كل فرد في فريقنا.') }}</h2>
+      </div>
+      <div class="au-values-grid">
+        @for (v of values; track v.en; let i = $index) {
+          <article class="au-value" appReveal [revealDelay]="i * 80">
+            <span class="au-value-ic"><svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of paths(v.icon); track d) { <path [attr.d]="d" /> }</svg></span>
+            <h3>{{ language.text(v.en, v.ar) }}</h3>
+            <p>{{ language.text(v.textEn, v.textAr) }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Team ===== -->
+  <section id="team" class="jg-section au-team" aria-labelledby="au-team-title">
+    <div class="jg-wrap">
+      <div class="jg-head jg-head--center" appReveal>
+        <p class="jg-kicker">{{ language.text('Our team', 'فريقنا') }}</p>
+        <h2 id="au-team-title" class="jg-h2">{{ language.text('The people behind every project.', 'الأشخاص وراء كل مشروع.') }}</h2>
+        <p class="jg-lead">{{ language.text('Engineers, MOI specialists, sales, installers and office staff — one team, from the first call to the last service visit.', 'مهندسون ومتخصصو وزارة الداخلية ومبيعات وفنيون وموظفو مكتب — فريق واحد من أول اتصال إلى آخر زيارة صيانة.') }}</p>
+      </div>
+
+      @if (leaders.length) {
+        <div class="au-leaders">
+          @for (m of leaders; track m.name; let i = $index) {
+            <article class="au-leader" appReveal [revealDelay]="i * 80">
+              <div class="au-leader-photo">
+                @if (m.photo) { <img [src]="m.photo" [alt]="m.name" loading="lazy" /> }
+                @else { <span class="au-initials au-initials--lg" aria-hidden="true">{{ initials(m) }}</span> }
+              </div>
+              <div class="au-leader-body">
+                <span class="au-chip">{{ groupLabel(m.team) }}</span>
+                <h3>{{ m.name }}</h3>
+                <p class="au-role">{{ m.role }}</p>
+                <div class="au-leader-links">
+                  @if (m.email) { <a [href]="'mailto:' + m.email" dir="ltr">{{ m.email }}</a> }
+                  @if (m.link) { <a [routerLink]="m.link" class="jg-link">{{ language.text('View profile', 'عرض الملف') }} <span class="jg-arrow" aria-hidden="true">→</span></a> }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+
+      <div class="au-tools">
+        <div class="au-filters" role="tablist" [attr.aria-label]="language.text('Filter by team', 'تصفية حسب القسم')">
+          <button type="button" role="tab" [attr.aria-selected]="filter() === 'all'" [class.on]="filter() === 'all'" (click)="filter.set('all')">
+            {{ language.text('Everyone', 'الجميع') }} <small>{{ teamSize }}</small>
+          </button>
+          @for (g of groups; track g.key) {
+            @if (counts().get(g.key)) {
+              <button type="button" role="tab" [attr.aria-selected]="filter() === g.key" [class.on]="filter() === g.key" (click)="filter.set(g.key)">
+                {{ language.text(g.en, g.ar) }} <small>{{ counts().get(g.key) }}</small>
+              </button>
+            }
+          }
+        </div>
+        <label class="au-search">
+          <svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          <input type="search" [value]="query()" (input)="onSearch($event)" [placeholder]="language.text('Search a name or role', 'ابحث بالاسم أو الوظيفة')" [attr.aria-label]="language.text('Search the team', 'ابحث في الفريق')" />
+        </label>
+      </div>
+
+      <ul class="au-grid">
+        @for (m of shown(); track $index) {
+          <li class="au-card" [class.au-card--empty]="!m.name">
+            <div class="au-photo">
+              @if (m.photo) { <img [src]="m.photo" [alt]="m.name" loading="lazy" /> }
+              @else if (m.name) { <span class="au-initials" aria-hidden="true">{{ initials(m) }}</span> }
+              @else {
+                <svg class="au-silhouette" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" /><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" /></svg>
+              }
+            </div>
+            <div class="au-card-body">
+              <h3>{{ m.name || language.text('Team member', 'عضو الفريق') }}</h3>
+              <p class="au-role">{{ m.role || language.text('Name & photo coming soon', 'الاسم والصورة قريباً') }}</p>
+              <span class="au-chip">{{ groupLabel(m.team) }}</span>
+            </div>
+          </li>
+        } @empty {
+          <li class="au-none">{{ language.text('No one matches that search.', 'لا توجد نتائج مطابقة.') }}</li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Call to action ===== -->
+  <section class="jg-section jg-dark au-cta">
+    <div class="jg-wrap au-cta-grid">
+      <div appReveal>
+        <p class="jg-kicker">{{ language.text('Come and meet us', 'تفضل بزيارتنا') }}</p>
+        <h2 class="jg-h2">{{ language.text('Talk to the team at our Salwa Road showroom.', 'تحدث مع فريقنا في صالة العرض بشارع سلوى.') }}</h2>
+        <p class="au-cta-text">{{ language.text('See the equipment, sit down with an engineer and get a free site survey and quotation.', 'شاهد المعدات واجلس مع مهندس واحصل على معاينة وعرض سعر مجاني.') }}</p>
+      </div>
+      <div class="jg-btn-row au-cta-btns" appReveal [revealDelay]="120">
+        <a routerLink="/contact" fragment="enquiry" class="jg-btn jg-btn--primary">{{ language.text('Book a free site survey', 'احجز معاينة مجانية') }}</a>
+        <a class="jg-btn jg-btn--wa" [href]="whatsappHref" target="_blank" rel="noopener noreferrer">
+          <svg class="jg-ico jg-ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="whatsappPath" /></svg>
+          {{ language.text('WhatsApp us', 'راسلنا واتساب') }}
+        </a>
+      </div>
+    </div>
+  </section>
+</main>

@@ -4,13 +4,14 @@ import {
   OnDestroy,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
-  NgZone,
+  ElementRef,
   PLATFORM_ID,
   inject,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
+import { WHATSAPP_PATH } from '../../utils/whatsapp-icon';
 import { LogoComponent } from '../logo/logo.component';
 import { NAV_ITEMS, NAV_LABELS_AR } from '../../data/nav.data';
 import { LanguageService } from '../../services/language.service';
@@ -32,21 +33,13 @@ import { DESKTOP_MQ } from '../../utils/mega-menu.utils';
 export class HeaderComponent implements OnInit, OnDestroy {
   readonly navItems = NAV_ITEMS;
   readonly language = inject(LanguageService);
+  readonly whatsappPath = WHATSAPP_PATH;
 
   mobileOpen = false;
   activePath = '/';
   activeHash = '';
   openDropdown: string | null = null;
   isDesktopNav = true;
-  scrolled = false;
-
-  /**
-   * The home page used to open on a dark hero with the bar floating clear over it. It now opens on a light,
-   * photo-led hero, so the header is the same solid white bar on every page, scrolled or not.
-   */
-  get overHero(): boolean {
-    return false;
-  }
 
   /**
    * Resolved in ngOnInit rather than as a field initialiser: the home page is
@@ -66,28 +59,22 @@ export class HeaderComponent implements OnInit, OnDestroy {
   };
   private onMediaChange = (e: MediaQueryListEvent) => {
     this.isDesktopNav = e.matches;
-    if (e.matches) this.openDropdown = null;
+    this.closeMobile();
     this.cdr.markForCheck();
   };
   private onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
-    this.closeDropdown();
+    if (this.openDropdown) {
+      this.host.nativeElement.querySelector<HTMLButtonElement>('.nav-dropdown.open > button')?.focus();
+      this.closeDropdown();
+    } else if (this.mobileOpen) {
+      this.closeMobile();
+      this.host.nativeElement.querySelector<HTMLButtonElement>('.nav-toggle')?.focus();
+    }
     this.cdr.markForCheck();
   };
-  /**
-   * Bound outside the Angular zone: scroll fires continuously and only the
-   * moment the threshold is crossed is worth a round of change detection.
-   */
-  private onScroll = () => {
-    const next = window.scrollY > 24;
-    if (next === this.scrolled) return;
-    this.zone.run(() => {
-      this.scrolled = next;
-      this.cdr.markForCheck();
-    });
-  };
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly navSub;
-  private readonly zone = inject(NgZone);
   private readonly cdr = inject(ChangeDetectorRef);
 
   constructor(private readonly router: Router) {
@@ -111,12 +98,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     window.addEventListener('hashchange', this.onHashChange);
     this.mediaQuery.addEventListener('change', this.onMediaChange);
     document.addEventListener('keydown', this.onKeyDown);
-
-    // Reloading part-way down the page must not leave a transparent bar.
-    this.scrolled = window.scrollY > 24;
-    this.zone.runOutsideAngular(() =>
-      window.addEventListener('scroll', this.onScroll, { passive: true }),
-    );
   }
 
   ngOnDestroy(): void {
@@ -124,7 +105,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     if (!this.isBrowser) return;
 
     window.removeEventListener('hashchange', this.onHashChange);
-    window.removeEventListener('scroll', this.onScroll);
     this.mediaQuery?.removeEventListener('change', this.onMediaChange);
     document.removeEventListener('keydown', this.onKeyDown);
   }
@@ -186,22 +166,24 @@ export class HeaderComponent implements OnInit, OnDestroy {
     return duplicates.length === 1;
   }
 
-  onDropdownMouseDown(event: MouseEvent): void {
-    if (this.isDesktopNav) event.preventDefault();
+  onDropdownEnter(label: string, event: PointerEvent): void {
+    if (this.isDesktopNav && event.pointerType === 'mouse') this.openDropdown = label;
   }
 
-  onDropdownEnter(label: string): void {
-    if (this.isDesktopNav) return;
-    this.openDropdown = label;
+  onDropdownLeave(event: PointerEvent): void {
+    if (this.isDesktopNav && event.pointerType === 'mouse') this.closeDropdown();
   }
 
-  onDropdownLeave(): void {
-    if (this.isDesktopNav) return;
-    this.openDropdown = null;
+  onDropdownFocusOut(event: FocusEvent): void {
+    if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) this.closeDropdown();
   }
 
-  toggleMobileDropdown(label: string): void {
-    this.openDropdown = this.openDropdown === label ? null : label;
+  toggleDropdown(label: string, event: MouseEvent): void {
+    if (this.isDesktopNav && event.detail && (event as PointerEvent).pointerType === 'mouse') {
+      this.openDropdown = label;
+    } else {
+      this.openDropdown = this.openDropdown === label ? null : label;
+    }
   }
 
   closeMobile(): void {
@@ -210,11 +192,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   toggleMobileMenu(): void {
+    this.closeDropdown();
     this.mobileOpen = !this.mobileOpen;
   }
 
   isDropdownOpen(label: string): boolean {
-    return !this.isDesktopNav && this.openDropdown === label;
+    return this.openDropdown === label;
   }
 
   private syncNavState(): void {

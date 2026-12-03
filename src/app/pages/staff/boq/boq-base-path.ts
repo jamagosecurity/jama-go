@@ -28,3 +28,12 @@ export const BOQ_BASE_PATH = new InjectionToken<string>('BOQ_BASE_PATH', {
 export const BOQ_STORAGE_PATH = new InjectionToken<string>('BOQ_STORAGE_PATH', {
   factory: () => '/staff/storage',
 });
+
+/**
+ * True when the screens serve the Non-MOI & Villa quotation panel rather than
+ * the MOI one. The two are separate books: own numbering (JMP-), own list,
+ * own inventory.
+ */
+export const BOQ_PROJECTS = new InjectionToken<boolean>('BOQ_PROJECTS', {
+  factory: () => false,
+});

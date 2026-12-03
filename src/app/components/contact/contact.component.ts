@@ -96,23 +96,22 @@ export class ContactComponent {
   readonly whatsappUrl = `https://wa.me/${this.primaryPhone.tel.replace('+', '')}`;
   readonly whatsappHeroUrl = `${this.whatsappUrl}?text=${encodeURIComponent('Hello Jama Go Security, I would like to enquire about your security services.')}`;
 
-  readonly heroImageUrl =
-    'https://images.unsplash.com/photo-1563986768609-322da97575a0?auto=format&fit=crop&w=1600&q=80';
+  readonly heroImageUrl = '/img/site/west-bay-skyline.webp';
 
   readonly showcaseImages: ShowcaseImage[] = [
     {
-      src: '/sifeddine-hero.jpg',
-      alt: 'Dahua CCTV camera mounted on a wall with the Doha skyline behind',
+      src: '/img/site/doha-security-camera-sm.webp',
+      alt: 'Outdoor security camera overlooking the Doha waterfront',
       caption: 'CCTV & Monitoring',
     },
     {
-      src: '/sifeddine-hero.jpg',
-      alt: 'Close-up of a CCTV camera installed on a wall',
+      src: '/img/site/installer-camera-sm.webp',
+      alt: 'Technician installing a security camera',
       caption: 'Expert Installation',
     },
     {
-      src: '/sifeddine-reel-poster.jpg',
-      alt: 'Illustration of warehouses and factories with security coverage',
+      src: '/img/site/lobby-access-reader-sm.webp',
+      alt: 'Access reader at a commercial building entrance',
       caption: 'Commercial Projects',
     },
   ];

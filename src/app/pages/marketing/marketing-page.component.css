@@ -9,7 +9,7 @@
   position: relative;
   padding: clamp(32px, 4.5vw, 64px) 0 clamp(56px, 6vw, 90px);
   overflow: hidden;
-  background: #fff;
+  background: var(--jg-tint);
 }
 
 .mp-hero-grid {
@@ -40,7 +40,7 @@
 }
 
 .mp-crumbs a:hover {
-  color: var(--jg-red-deep);
+  color: var(--jg-accent-deep);
 }
 
 .mp-hero-media {
@@ -54,7 +54,7 @@
   width: 100%;
   aspect-ratio: 5 / 4.6;
   object-fit: cover;
-  border-radius: 32px;
+  border-radius: 12px;
   box-shadow: var(--jg-shadow);
 }
 
@@ -125,7 +125,7 @@
   max-width: 860px;
   margin: 0 auto;
   padding: clamp(28px, 4vw, 48px);
-  border-radius: 32px;
+  border-radius: 12px;
   background: #fff;
   box-shadow: 0 34px 80px -34px rgba(11, 18, 32, 0.6);
 }
@@ -236,7 +236,7 @@
   padding: 18px;
   border: 1px solid var(--jg-line);
   border-radius: 20px;
-  background: linear-gradient(160deg, var(--tint) 0%, #fff 80%);
+  background: #fff;
 }
 
 .mp-features h3 {
@@ -279,10 +279,10 @@
   height: 48px;
   margin-bottom: 18px;
   border-radius: 16px;
-  background: var(--jg-red);
+  background: var(--jg-accent);
   color: #fff;
   font: 800 16px/1 var(--jg-head);
-  box-shadow: 0 14px 28px -14px rgba(210, 19, 25, 0.8);
+  box-shadow: 0 14px 28px -14px rgba(20, 90, 80, 0.8);
 }
 
 .mp-steps h3 {
@@ -373,10 +373,10 @@
   font-size: 14px;
 }
 
-/* Wherever the cursor is: the solid red pill. */
+/* Related resources */
 .mp-related a:hover {
   border-color: transparent;
-  background: var(--jg-red);
+  background: var(--jg-accent);
   color: #fff;
 }
 

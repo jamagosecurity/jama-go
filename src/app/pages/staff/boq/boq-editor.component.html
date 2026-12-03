@@ -3,7 +3,7 @@
   <header class="admin-page-header boq-page-header">
     <div class="boq-head-bar">
       <div class="boq-head-left">
-        <a class="boq-back" [routerLink]="basePath">← All quotations</a>
+        <a class="boq-back" [routerLink]="basePath">← {{ projects ? 'All Non-MOI & Villa quotations' : 'All quotations' }}</a>
         @if (boq(); as saved) {
           <span class="boq-status" [attr.data-status]="saved.status">{{ saved.status }}</span>
         }
@@ -141,6 +141,17 @@
       <div class="admin-panel boq-project">
         <div class="admin-panel-title"><h2>Project</h2></div>
         <div class="boq-project-form">
+          @if (projects) {
+            <div class="boq-field boq-kind-field">
+              <span>Project type <i aria-hidden="true">*</i></span>
+              <div class="boq-kind" role="radiogroup" aria-label="Project type">
+                <button type="button" role="radio" [attr.aria-checked]="kind() === 'NonMoi'"
+                  [class.is-on]="kind() === 'NonMoi'" (click)="kind.set('NonMoi')">Non-MOI</button>
+                <button type="button" role="radio" [attr.aria-checked]="kind() === 'Villa'"
+                  [class.is-on]="kind() === 'Villa'" (click)="kind.set('Villa')">Villa</button>
+              </div>
+            </div>
+          }
           <label class="boq-field">
             <span>Project name <i aria-hidden="true">*</i></span>
             <input formControlName="projectName" maxlength="200" autocomplete="off"

@@ -7,9 +7,9 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
+import { debounceTime, distinctUntilChanged, finalize, forkJoin } from 'rxjs';
 import { PaginatedData } from '../../../models/api-result.model';
-import { BOQ_STATUSES, BoqListItem, BoqStatus } from '../../../models/boq.model';
+import { BOQ_STATUSES, BoqKind, BoqListItem, BoqStatus } from '../../../models/boq.model';
 import { PdfPreviewComponent } from '../../../components/pdf-preview/pdf-preview.component';
 import { PERMISSIONS } from '../../../models/auth.model';
 import { AuthService } from '../../../services/auth.service';
@@ -17,7 +17,7 @@ import { BoqService } from '../../../services/boq.service';
 import { getApiErrorMessage } from '../../../utils/api-error.util';
 import { downloadBlob } from '../../../utils/download.util';
 import { boqShareMessage, mailtoShareUrl, whatsAppShareUrl } from '../../../utils/share.util';
-import { BOQ_BASE_PATH } from './boq-base-path';
+import { BOQ_BASE_PATH, BOQ_PROJECTS } from './boq-base-path';
 
 const PAGE_SIZE = 20;
 
@@ -37,6 +37,12 @@ export class BoqListComponent implements OnInit {
 
   /** The portal these screens are mounted under — see BOQ_BASE_PATH. */
   protected readonly basePath = inject(BOQ_BASE_PATH);
+  /** True in the Non-MOI & Villa panel — see BOQ_PROJECTS. */
+  protected readonly projects = inject(BOQ_PROJECTS);
+
+  /** The Non-MOI / Villa tab; null is All. Only used in the projects panel. */
+  protected readonly kindTab = signal<Exclude<BoqKind, 'Moi'> | null>(null);
+  protected readonly kindCounts = signal<{ nonMoi: number; villa: number } | null>(null);
 
   protected readonly statuses = BOQ_STATUSES;
   protected readonly result = signal<PaginatedData<BoqListItem> | null>(null);
@@ -92,6 +98,7 @@ export class BoqListComponent implements OnInit {
   protected load(): void {
     this.loading.set(true);
     this.listError.set('');
+    if (this.projects) this.loadKindCounts();
 
     this.service
       .list({
@@ -100,6 +107,8 @@ export class BoqListComponent implements OnInit {
         search: this.searchControl.value.trim() || undefined,
         status: this.statusControl.value || undefined,
         mineOnly: this.mineControl.value || undefined,
+        projects: this.projects || undefined,
+        kind: this.kindTab() ?? undefined,
       })
       // Cleared in the handlers: the empty-page case starts a second request
       // from inside next(), and finalize would switch loading off mid-flight.
@@ -119,6 +128,37 @@ export class BoqListComponent implements OnInit {
           this.loading.set(false);
         },
       });
+  }
+
+  protected setKindTab(kind: Exclude<BoqKind, 'Moi'> | null): void {
+    if (this.kindTab() === kind) return;
+    this.kindTab.set(kind);
+    this.resetToFirstPage();
+  }
+
+  /** Tab counts: one total per type. Re-read with each load so they follow the search and filters. */
+  private loadKindCounts(): void {
+    const base = {
+      pageNumber: 1,
+      pageSize: 1,
+      search: this.searchControl.value.trim() || undefined,
+      status: this.statusControl.value || undefined,
+      mineOnly: this.mineControl.value || undefined,
+      projects: true,
+    };
+    forkJoin([
+      this.service.list({ ...base, kind: 'NonMoi' }),
+      this.service.list({ ...base, kind: 'Villa' }),
+    ])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ([nonMoi, villa]) => this.kindCounts.set({ nonMoi: nonMoi.totalCount, villa: villa.totalCount }),
+        error: () => this.kindCounts.set(null),
+      });
+  }
+
+  protected kindLabel(kind: BoqKind | undefined): string {
+    return kind === 'Villa' ? 'Villa' : kind === 'NonMoi' ? 'Non-MOI' : '';
   }
 
   protected clearFilters(): void {

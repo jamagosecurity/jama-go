@@ -98,6 +98,8 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
     );
     if (this.canAdministrator()) list.push({ label: 'Proforma Invoice (all quotations)', group: 'Administrator', url: '/staff/all-quotations' });
     if (this.canSeeBoq()) list.push({ label: 'Quotation', group: 'Quotations & documents', url: '/staff/boq' });
+    if (this.canSeeBoq()) list.push({ label: 'Non-MOI & Villa Quotations', group: 'Quotations & documents', url: '/staff/project-quotes' });
+    if (this.canManageCameras()) list.push({ label: 'Non-MOI & Villa Inventory', group: 'Quotations & documents', url: '/staff/project-inventory' });
     if (this.canSeeDrawings()) list.push({ label: 'Drawings', group: 'Quotations & documents', url: '/staff/drawings' });
     if (this.canManageVip()) list.push({ label: 'VIP Clients', group: 'Quotations & documents', url: '/staff/vip' });
     if (this.canReadMail()) list.push({ label: 'Company mail', group: 'Communication', url: '/staff/mail' });
@@ -145,6 +147,7 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
   private readonly groupRoutes: Record<string, RegExp> = {
     inventory: /^\/staff\/(cameras|non-moi)(\/|\?|$)/,
     quotation: /^\/staff\/boq(\/|\?|$)/,
+    projects: /^\/staff\/project-(quotes|inventory)(\/|\?|$)/,
     drawings: /^\/staff\/drawings(\/|\?|$)/,
   };
 

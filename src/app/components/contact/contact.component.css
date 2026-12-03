@@ -762,7 +762,7 @@
   flex-shrink: 0;
 }
 
-.contact-form-head h3 {
+.contact-form-head h2 {
   font-family: "Sora", sans-serif;
   font-size: 1.35rem;
   color: var(--contact-navy);
@@ -830,9 +830,9 @@
   border-radius: 10px;
   font-size: 13px;
   line-height: 1.45;
-  color: #9c1b20;
-  background: rgba(220, 38, 44, 0.08);
-  border: 1px solid rgba(220, 38, 44, 0.18);
+  color: #334f52;
+  background: rgba(55,140,120, 0.08);
+  border: 1px solid rgba(55,140,120, 0.18);
 }
 
 .contact-side {
@@ -1013,9 +1013,9 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
-  background: rgba(239, 68, 74, 0.1);
-  color: #b91c21;
-  border: 1px solid rgba(239, 68, 74, 0.16);
+  background: rgba(55,140,120, 0.1);
+  color: #334f52;
+  border: 1px solid rgba(55,140,120, 0.16);
 }
 
 .contact-hours-status.open {
@@ -1066,8 +1066,8 @@
 }
 
 .contact-hours-day--closed {
-  background: rgba(239, 68, 74, 0.08);
-  border-color: rgba(239, 68, 74, 0.16);
+  background: rgba(55,140,120, 0.08);
+  border-color: rgba(55,140,120, 0.16);
 }
 
 .contact-hours-day-short {
@@ -1088,8 +1088,8 @@
 }
 
 .contact-hours-day--closed .contact-hours-day-short {
-  background: rgba(239, 68, 74, 0.16);
-  color: #b91c21;
+  background: rgba(55,140,120, 0.16);
+  color: #334f52;
 }
 
 .contact-hours-day-hours {
@@ -1100,7 +1100,7 @@
 }
 
 .contact-hours-day--closed .contact-hours-day-hours {
-  color: #b91c21;
+  color: #334f52;
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1112,8 +1112,8 @@
   align-items: flex-start;
   padding: 14px 16px;
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(239, 68, 74, 0.08), rgba(163, 161, 144, 0.06));
-  border: 1px solid rgba(239, 68, 74, 0.14);
+  background: linear-gradient(135deg, rgba(55,140,120, 0.08), rgba(163, 161, 144, 0.06));
+  border: 1px solid rgba(55,140,120, 0.14);
 }
 
 .contact-hours-friday-icon {
@@ -1122,8 +1122,8 @@
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: rgba(239, 68, 74, 0.14);
-  color: #b91c21;
+  background: rgba(55,140,120, 0.14);
+  color: #334f52;
   font-size: 14px;
   flex-shrink: 0;
 }
@@ -1618,183 +1618,84 @@
   --contact-navy: #0b1930;
   --contact-blue: #244e7d;
   --contact-sky: #3c6f9f;
-  --contact-gold: #c8b78a;
-  --contact-gold-deep: #796537;
+  --contact-gold: #9ddbc5;
+  --contact-gold-deep: var(--jg-accent-deep);
   --contact-violet: #3c6f9f;
-  --contact-soft: #f7f5ef;
+  --contact-soft: var(--jg-tint);
   --contact-shadow: 0 26px 60px -38px rgba(11,25,48,0.4);
 }
 .contact-hero {
   margin-top: calc(-1 * var(--header-h, 88px));
   padding-top: var(--header-h, 88px);
-  background: #071426;
+  background: var(--jg-navy);
 }
 .contact-hero-bg { background: linear-gradient(110deg,rgba(5,16,31,0.96),rgba(8,27,48,0.82) 58%,rgba(20,42,66,0.55)); }
 .contact-hero-photo { opacity: 0.62; filter: saturate(0.65) contrast(1.08); }
 .contact-hero-inner { max-width: 1050px; padding-bottom: clamp(110px,12vw,150px); }
-.contact-kicker--hero { color: #e9dfc5; border-color: rgba(200,183,138,0.3); background: rgba(200,183,138,0.07); }
+.contact-kicker--hero { color: #ceefdf; border-color: rgba(55,140,120,0.3); background: rgba(55,140,120,0.07); }
 .contact-hero h1 { font-size: clamp(2.5rem,5.3vw,4.8rem); font-weight: 600; line-height: 1.02; letter-spacing: -0.055em; }
 .contact-hero-text { color: #b1bdcc; }
 .contact-hero-btn { min-height: 54px; border: 1px solid transparent; }
-.contact-hero-btn--primary { color: #111d2e; border-color: #b5a272; background: linear-gradient(135deg,#e6dcc1,#c4b080); box-shadow: 0 18px 38px -20px rgba(200,183,138,0.7); }
+.contact-hero-btn--primary { color: #111d2e; border-color: #b5a272; background: linear-gradient(135deg,#e6dcc1,#c4b080); box-shadow: 0 18px 38px -20px rgba(55,140,120,0.7); }
 .contact-hero-btn--whatsapp { background: rgba(20,125,100,0.82); border-color: rgba(255,255,255,0.14); }
-.contact-section .contact-kicker { color: #796537; }
-.contact-stats { border-color: rgba(200,183,138,0.28); border-radius: 24px; background: rgba(255,255,255,0.92); backdrop-filter: blur(20px); }
-.contact-stat--blue .contact-stat-icon,.contact-stat--gold .contact-stat-icon,.contact-stat--teal .contact-stat-icon,.contact-stat--coral .contact-stat-icon { color: #796537; background: #f0eadc; box-shadow: none; }
+.contact-section .contact-kicker { color: var(--jg-accent-deep); }
+.contact-stats { border-color: rgba(55,140,120,0.28); border-radius: 24px; background: rgba(255,255,255,0.92); backdrop-filter: blur(20px); }
+.contact-stat--blue .contact-stat-icon,.contact-stat--gold .contact-stat-icon,.contact-stat--teal .contact-stat-icon,.contact-stat--coral .contact-stat-icon { color: var(--jg-accent-deep); background: #e5f1ea; box-shadow: none; }
 .contact-stat strong,.contact-stat-value { font-weight: 600; }
 .contact-trust-badge--blue,.contact-trust-badge--green,.contact-trust-badge--gold,.contact-trust-badge--violet { border-color: rgba(11,25,48,0.09); background: rgba(255,255,255,0.56); box-shadow: none; }
-.contact-trust-badge--blue .contact-trust-badge-icon,.contact-trust-badge--green .contact-trust-badge-icon,.contact-trust-badge--gold .contact-trust-badge-icon,.contact-trust-badge--violet .contact-trust-badge-icon { color: #796537; background: #eee7d7; }
+.contact-trust-badge--blue .contact-trust-badge-icon,.contact-trust-badge--green .contact-trust-badge-icon,.contact-trust-badge--gold .contact-trust-badge-icon,.contact-trust-badge--violet .contact-trust-badge-icon { color: var(--jg-accent-deep); background: #e5f1ea; }
 .contact-trust-badge-check { display: none; }
 .contact-section { padding-block: clamp(70px,8vw,108px); }
-.contact-section--alt { background: #eeece5; }
+.contact-section--alt { background: #edf3ee; }
 .contact-section-head { max-width: 740px; margin-bottom: 52px; }
 .contact-section-head h2,.contact-visit-copy h2 { font-size: clamp(2rem,3.8vw,3.25rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.05em; }
-.contact-section-head h2::after { width: 36px; height: 1px; background: #c8b78a; }
+.contact-section-head h2::after { width: 36px; height: 1px; background: #9ddbc5; }
 .contact-channel { align-items: flex-start; padding: 30px 26px; border-color: rgba(11,25,48,0.09); border-radius: 22px; text-align: left; box-shadow: 0 18px 45px -35px rgba(11,25,48,0.35); transition: transform .4s cubic-bezier(.22,1,.36,1),border-color .3s,box-shadow .4s; }
-.contact-channel:hover { transform: translateY(-7px); border-color: rgba(200,183,138,0.55); box-shadow: 0 30px 60px -36px rgba(11,25,48,0.45); }
-.contact-channel--blue .contact-channel-icon,.contact-channel--green .contact-channel-icon,.contact-channel--gold .contact-channel-icon,.contact-channel--violet .contact-channel-icon { color: #796537; background: #f0eadc; }
-.contact-channel--blue .contact-channel-badge,.contact-channel--green .contact-channel-badge,.contact-channel--gold .contact-channel-badge,.contact-channel--violet .contact-channel-badge { color: #796537; background: #f5f0e5; }
+.contact-channel:hover { transform: translateY(-7px); border-color: rgba(55,140,120,0.55); box-shadow: 0 30px 60px -36px rgba(11,25,48,0.45); }
+.contact-channel--blue .contact-channel-icon,.contact-channel--green .contact-channel-icon,.contact-channel--gold .contact-channel-icon,.contact-channel--violet .contact-channel-icon { color: var(--jg-accent-deep); background: #e5f1ea; }
+.contact-channel--blue .contact-channel-badge,.contact-channel--green .contact-channel-badge,.contact-channel--gold .contact-channel-badge,.contact-channel--violet .contact-channel-badge { color: var(--jg-accent-deep); background: #e9f4ed; }
 .contact-channel--blue strong,.contact-channel--green strong,.contact-channel--gold strong,.contact-channel--violet strong { color: #0b1930; font-weight: 600; }
 .contact-form-card,.contact-map-card,.contact-hours-card,.contact-faq,.contact-visit-item { border-color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.68); box-shadow: 0 24px 55px -40px rgba(11,25,48,0.4); }
 .contact-form-icon { color: #111d2e; background: linear-gradient(135deg,#e6dcc1,#c4b080); }
 .contact-submit { border: 1px solid #b5a272; color: #111d2e; background: linear-gradient(135deg,#e6dcc1,#c4b080); }
-.contact-why-card { border: 1px solid rgba(200,183,138,0.22); background: radial-gradient(400px 280px at 100% 0%,rgba(62,107,148,0.3),transparent 65%),#071426; box-shadow: 0 35px 70px -40px rgba(7,20,38,0.75); }
+.contact-why-card { border: 1px solid rgba(55,140,120,0.22); background: radial-gradient(400px 280px at 100% 0%,rgba(62,107,148,0.3),transparent 65%),var(--jg-navy); box-shadow: 0 35px 70px -40px rgba(7,20,38,0.75); }
 .contact-why-card h3 { font-weight: 600; }
-.contact-faq.open { border-color: rgba(200,183,138,0.5); }
-.contact-faq.open .contact-faq-num { color: #111d2e; background: #c8b78a; }
+.contact-faq.open { border-color: rgba(55,140,120,0.5); }
+.contact-faq.open .contact-faq-num { color: #111d2e; background: #9ddbc5; }
 .contact-faq-q { font-weight: 600; }
 
-/* Channel cards: real WhatsApp green and mail red; the grey-beige tint is removed from every card. */
-.contact-channel--green .contact-channel-icon { background: #25d366; color: #fff; box-shadow: 0 12px 24px -12px rgba(37, 211, 102, 0.75); }
-.contact-channel--green .contact-channel-badge { color: #128c4a; background: rgba(37, 211, 102, 0.14); }
-.contact-channel--gold .contact-channel-icon { background: #ea4335; color: #fff; box-shadow: 0 12px 24px -12px rgba(234, 67, 53, 0.7); }
-.contact-channel--gold .contact-channel-badge { color: #c5221f; background: rgba(234, 67, 53, 0.12); }
-.contact-channel--blue .contact-channel-icon { background: #1a73e8; color: #fff; box-shadow: 0 12px 24px -12px rgba(26, 115, 232, 0.7); }
-.contact-channel--blue .contact-channel-badge { color: #1257b3; background: rgba(26, 115, 232, 0.12); }
-.contact-channel--violet .contact-channel-icon { background: #0f9d58; color: #fff; box-shadow: 0 12px 24px -12px rgba(15, 157, 88, 0.7); }
-.contact-channel--violet .contact-channel-badge { color: #0b7a44; background: rgba(15, 157, 88, 0.12); }
-/* Stats and trust badges: solid original colours, no grey-beige tint. */
-.contact-stat--blue .contact-stat-icon { background: #1a73e8; color: #fff; box-shadow: 0 12px 24px -12px rgba(26, 115, 232, 0.7); }
-.contact-stat--gold .contact-stat-icon { background: #f5a623; color: #1f2937; box-shadow: 0 12px 24px -12px rgba(245, 166, 35, 0.7); }
-.contact-stat--teal .contact-stat-icon { background: #0d9488; color: #fff; box-shadow: 0 12px 24px -12px rgba(13, 148, 136, 0.7); }
-.contact-stat--coral .contact-stat-icon { background: #ea4335; color: #fff; box-shadow: 0 12px 24px -12px rgba(234, 67, 53, 0.7); }
-.contact-trust-badge--blue .contact-trust-badge-icon { background: #1a73e8; color: #fff; }
-.contact-trust-badge--green .contact-trust-badge-icon { background: #8a1538; color: #fff; }
-.contact-trust-badge--gold .contact-trust-badge-icon { background: #f5a623; color: #1f2937; }
-.contact-trust-badge--violet .contact-trust-badge-icon { background: #0f9d58; color: #fff; }
-/* Trial: cool, clean page background instead of the warm beige. */
-.contact-page { background: linear-gradient(180deg, #eef4fb 0%, #ffffff 55%, #f4f8fc 100%); }
-/* Gradient boxes: each stat and trust box has its own soft colour gradient. */
-.contact-stat.contact-stat--blue { background: linear-gradient(160deg, #d9e8fd 0%, #ffffff 90%); }
-.contact-stat.contact-stat--gold { background: linear-gradient(160deg, #fdebc8 0%, #ffffff 90%); }
-.contact-stat.contact-stat--teal { background: linear-gradient(160deg, #d2f1ec 0%, #ffffff 90%); }
-.contact-stat.contact-stat--coral { background: linear-gradient(160deg, #fcdcd7 0%, #ffffff 90%); }
-.contact-trust-badge.contact-trust-badge--blue { background: linear-gradient(160deg, #d9e8fd 0%, #ffffff 90%); }
-.contact-trust-badge.contact-trust-badge--green { background: linear-gradient(160deg, #f5dbe2 0%, #ffffff 90%); }
-.contact-trust-badge.contact-trust-badge--gold { background: linear-gradient(160deg, #fdebc8 0%, #ffffff 90%); }
-.contact-trust-badge.contact-trust-badge--violet { background: linear-gradient(160deg, #d3f2de 0%, #ffffff 90%); }
-/* Gradient contact cards: each channel card has a soft gradient in its own colour. */
-.contact-channel.contact-channel--blue { background: linear-gradient(160deg, #d9e8fd 0%, #ffffff 90%); }
-.contact-channel.contact-channel--green { background: linear-gradient(160deg, #d3f2de 0%, #ffffff 90%); }
-.contact-channel.contact-channel--gold { background: linear-gradient(160deg, #fcdcd7 0%, #ffffff 90%); }
-.contact-channel.contact-channel--violet { background: linear-gradient(160deg, #d2f1ec 0%, #ffffff 90%); }
 
-/* Hero: richer brand gradient, navy to Jama Go blue. */
-.contact-hero-bg { background: rgba(11, 18, 32, 0.9); }
-
-/* Enquiry form: blue gradient card, brand-blue icon and button, blue focus ring. */
-.contact-form-card { background: linear-gradient(160deg, #fff2f2 0%, #ffffff 58%) !important; border-color: rgba(227, 20, 30, 0.16) !important; }
-.contact-form-icon { color: #ffffff !important; background: #e3141e !important; box-shadow: 0 12px 24px -12px rgba(227, 20, 30, 0.7); }
-.contact-submit { color: #ffffff !important; border: 0 !important; background: #e3141e !important; box-shadow: 0 16px 30px -14px rgba(227, 20, 30, 0.75); }
-.contact-submit:hover { filter: brightness(1.06); }
-.contact-form-card .field input:focus,
-.contact-form-card .field select:focus,
-.contact-form-card .field textarea:focus { border-color: #e3141e !important; box-shadow: 0 0 0 4px rgba(227, 20, 30, 0.14) !important; }
-
-/* No photos: the broken hero photo and the showroom photos are replaced with designed graphics. */
-.contact-hero-photo { display: none; }
-.contact-visit-photo img { display: none; }
-.contact-visit-photo { background: #0b1220; }
-.contact-visit-photo:nth-of-type(2) { background: linear-gradient(140deg, #0f9d58 0%, #0b5d3a 100%); }
-.contact-visit-photo:nth-of-type(3) { background: linear-gradient(140deg, #14213d 0%, #3b5b92 100%); }
-.contact-visit-photo figcaption { color: #ffffff; }
-/* Hero primary button in brand blue. */
-.contact-hero-btn--primary { color: #ffffff !important; background: #e3141e !important; box-shadow: 0 16px 30px -14px rgba(227, 20, 30, 0.8) !important; }
-/* Remaining beige sections (form and FAQ) become cool white. */
-.contact-section--alt, .contact-faq-section { background: transparent !important; }
-
-/* Showroom tiles: real images, cropped to fill; the second tile zooms in on the camera. */
-.contact-visit-photo { position: relative; overflow: hidden; }
-.contact-visit-photo img { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.contact-visit-photo:nth-of-type(2) img { transform: scale(2.1); transform-origin: 88% 45%; }
-.contact-visit-photo figcaption { z-index: 1; }
-
-/* Get Directions: white button with navy text, so it reads clearly on the navy hero. */
-.contact-hero-btn--ghost { color: #0b1930 !important; background: #ffffff !important; border-color: #ffffff !important; box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 0.5) !important; }
-.contact-hero-btn--ghost:hover { background: #eaf2fd !important; }
-
-/* Showroom info icons: same colours as the contact cards (address green, phone blue, email red). */
-.contact-visit-icon.contact-visit-icon--violet { color: #ffffff; background: linear-gradient(135deg, #0f9d58, #0b7a44); box-shadow: 0 12px 24px -12px rgba(15, 157, 88, 0.75); }
-.contact-visit-icon.contact-visit-icon--blue { color: #ffffff; background: linear-gradient(135deg, #1a73e8, #0b4fb3); box-shadow: 0 12px 24px -12px rgba(26, 115, 232, 0.75); }
-.contact-visit-icon.contact-visit-icon--gold { color: #ffffff; background: linear-gradient(135deg, #ea4335, #c5221f); box-shadow: 0 12px 24px -12px rgba(234, 67, 53, 0.7); }
-
-/* "Why Choose Us?" card: Jama Go blue gradient, white text, WhatsApp-green button. */
-.contact-why-card { background: #0b1220 !important; border-color: rgba(255, 255, 255, 0.2) !important; box-shadow: 0 30px 60px -30px rgba(227, 20, 30, 0.7) !important; }
-.contact-why-card .contact-why-icon { color: #ffffff !important; background: rgba(255, 255, 255, 0.18) !important; border-color: rgba(255, 255, 255, 0.3) !important; }
-.contact-why-card h3, .contact-why-card h2 { color: #ffffff !important; }
-.contact-why-card li { color: #ffffff !important; }
-.contact-why-card li::before, .contact-why-card .contact-why-check { color: #ffffff !important; }
-.contact-why-cta { color: #ffffff !important; background: linear-gradient(135deg, #e8242b, #a40f14) !important; border-color: transparent !important; box-shadow: 0 14px 28px -14px rgba(210, 19, 25, 0.8) !important; }
-.contact-why-cta:hover { filter: brightness(1.08); }
-.contact-why-card li > span[aria-hidden="true"] { color: #ffffff !important; }
-
-/* Office Hours card: brand colours. Blue gradient card, navy schedule block, red Friday holiday. */
-.contact-hours-card { background: linear-gradient(160deg, #fff2f2 0%, #ffffff 60%) !important; border-color: rgba(227, 20, 30, 0.16) !important; }
-.contact-hours-icon { color: #ffffff !important; background: #e3141e !important; box-shadow: 0 12px 24px -12px rgba(227, 20, 30, 0.7); }
-.contact-hours-hero { background: #e3141e !important; border-color: transparent !important; color: #ffffff !important; }
-.contact-hours-hero strong, .contact-hours-hero-main strong { color: #ffffff !important; }
-.contact-hours-hero-label, .contact-hours-hero-note { color: rgba(255, 255, 255, 0.85) !important; }
-.contact-hours-status { color: #ffffff !important; background: rgba(255, 255, 255, 0.16) !important; border-color: rgba(255, 255, 255, 0.35) !important; }
-.contact-hours-status-dot { background: #25d366 !important; }
-.contact-hours-day { background: #ffffff !important; border-color: rgba(227, 20, 30, 0.18) !important; }
-.contact-hours-day-short { color: #1257b3 !important; }
-.contact-hours-friday { background: #fdecea !important; border-color: rgba(210, 19, 25, 0.25) !important; }
-.contact-hours-friday-icon { color: #d21319 !important; }
-/* Each day box has its own gradient; Friday (holiday) stays red. */
-.contact-hours-day:nth-child(1) { background: linear-gradient(160deg, #d9e8fd 0%, #ffffff 90%) !important; }
-.contact-hours-day:nth-child(2) { background: linear-gradient(160deg, #d2f1ec 0%, #ffffff 90%) !important; }
-.contact-hours-day:nth-child(3) { background: linear-gradient(160deg, #d3f2de 0%, #ffffff 90%) !important; }
-.contact-hours-day:nth-child(4) { background: linear-gradient(160deg, #e2dcfb 0%, #ffffff 90%) !important; }
-.contact-hours-day:nth-child(5) { background: linear-gradient(160deg, #dbeefe 0%, #ffffff 90%) !important; }
-.contact-hours-day:nth-child(6) { background: linear-gradient(160deg, #fdebc8 0%, #ffffff 90%) !important; }
-.contact-hours-day:nth-child(7) { background: linear-gradient(160deg, #fdecea 0%, #ffffff 90%) !important; }
-
-/* Final polish: no gold left. Section labels and heading lines in brand blue, FAQ number in blue,
-   hero WhatsApp button in WhatsApp green. */
-.contact-section .contact-kicker { color: #e3141e !important; }
-.contact-section-head h2::after { width: 52px !important; height: 3px !important; border-radius: 999px; background: linear-gradient(90deg, #e3141e 0 100%, #e3141e 100% 100%) !important; }
-.contact-faq.open .contact-faq-num { color: #ffffff !important; background: #e3141e !important; }
-.contact-hero-btn--whatsapp { color: #ffffff !important; background: linear-gradient(135deg, #25d366, #128c7e) !important; border-color: transparent !important; box-shadow: 0 16px 30px -14px rgba(37, 211, 102, 0.7) !important; }
-
-/* Last gold traces, found by a colour scan: glows, hero badge, borders. All brand blue now. */
-.contact-page-glow--2 { background: rgba(227, 20, 30, 0.07) !important; }
-.contact-hero-glow--2 { background: rgba(227, 20, 30, 0.35) !important; }
-.contact-hours-glow, .contact-why-glow { background: rgba(227, 20, 30, 0.16) !important; }
-.contact-why-card .contact-why-glow { background: rgba(255, 255, 255, 0.12) !important; }
-.contact-hero-overlay { background-image: radial-gradient(circle at 20% 20%, rgba(227, 20, 30, 0.28), transparent 55%), radial-gradient(circle at 85% 80%, rgba(210, 19, 25, 0.16), transparent 50%) !important; }
-.contact-kicker--hero { color: #ffffff !important; background: rgba(255, 255, 255, 0.1) !important; border-color: rgba(255, 255, 255, 0.28) !important; }
-.contact-kicker--hero .contact-kicker-dot { color: #25d366 !important; }
-.contact-hero-btn--primary { border-color: transparent !important; }
-.contact-stats { border-color: rgba(227, 20, 30, 0.16) !important; }
-.contact-faq.open { border-color: rgba(227, 20, 30, 0.4) !important; }
-
-/* Office hours tiles: the time is the same every day and shown large above, so each open day gets a
-   green "open" dot instead of a cramped four-line time. Friday keeps "Holiday". */
+.contact-page { background: var(--jg-tint); }
+.contact-hero { margin: 0; padding: 0; }
+.contact-hero-photo { opacity: 1; filter: none; animation: none; transform: none; }
+.contact-hero-bg { background: rgba(7,29,36,.72); }
+.contact-hero-glow, .contact-hero-overlay, .contact-hero-grid, .contact-page-bg { display: none; }
+.contact-hero h1 { color: #fff; }
+.contact-hero-text { color: #e0e9e7; }
+.contact-hero-btn, .contact-submit, .contact-why-cta { border-radius: 8px; }
+.contact-hero-btn--primary { color: var(--jg-navy); background: var(--jg-mint); border-color: transparent; box-shadow: none; }
+.contact-hero-btn--whatsapp, .contact-hero-btn--ghost { background: #112e38; border-color: #678084; color: #fff; }
+.contact-form-card, .contact-hours-card, .contact-map-card, .contact-faq { background: #fff; border-color: var(--jg-line); }
+.contact-form-icon, .contact-submit, .contact-hours-hero, .contact-hours-icon, .contact-why-cta { background: var(--jg-accent); color: #fff; border-color: transparent; }
+.contact-submit:hover, .contact-why-cta:hover { background: var(--jg-accent-deep); }
+.contact-form-card .field :is(input,select,textarea):focus { border-color: var(--jg-accent); box-shadow: 0 0 0 3px var(--jg-accent-soft); }
 .contact-hours-day--open .contact-hours-day-hours { display: none; }
-.contact-hours-day--open::after { content: ""; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: #25d366; box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.18); }
-/* FAQ cards: visible white cards with a light blue edge. */
-.contact-faq { background: #ffffff !important; border: 1px solid rgba(227, 20, 30, 0.14) !important; box-shadow: 0 10px 28px -18px rgba(11, 25, 48, 0.35) !important; }
-.contact-why-cta { position: relative; z-index: 2; }
+.contact-hours-day--open::after { content: ""; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--jg-accent); }
+.contact-hours-icon, .contact-visit-icon, .contact-hours-friday-icon { color: var(--jg-accent); background: var(--jg-accent-soft); }
+.contact-hours-friday { background: var(--jg-tint); border-color: var(--jg-line); }
+.contact-visit-photo img { display: block; }
+.contact-visit-photo figcaption { background: linear-gradient(transparent, rgba(5,21,27,.90)); color: #fff; }
+.contact-chip:hover { background: var(--jg-accent); color: #fff; }
+.contact-why-card { background: var(--jg-navy); }
+@media (prefers-reduced-motion: reduce) {
+  .contact-page *, .contact-page *::before, .contact-page *::after { animation: none !important; transition: none !important; }
+}
 
-/* Phone and email chips: the same blue pill as the menu when the cursor is on them. */
-.contact-chip:hover { color: #ffffff; background: #e3141e; border-color: transparent; }
+#enquiry { scroll-margin-top: 88px; }
+.contact-channel--blue, .contact-stat--blue { --channel-ink: #2c547c; --channel-tint: #e3edf8; }
+.contact-channel--gold, .contact-stat--gold { --channel-ink: #774e18; --channel-tint: #f8ecd4; }
+.contact-channel--violet, .contact-stat--coral { --channel-ink: #5c4d7c; --channel-tint: #eee8f6; }
+.contact-page .contact-channel-icon, .contact-page .contact-channel-badge, .contact-page .contact-stat-icon {
+  color: var(--channel-ink, var(--jg-accent-deep));
+  background: var(--channel-tint, var(--jg-accent-soft));
+}

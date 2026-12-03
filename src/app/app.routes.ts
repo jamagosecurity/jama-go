@@ -187,6 +187,12 @@ export const routes: Routes = [
             children: createBoqRoutes('/admin/boq', '/admin/storage/calculator'),
           },
           {
+            // The Non-MOI & Villa quotation panel — see the staff mount.
+            path: 'project-quotes',
+            canActivate: [anyPermissionGuard(PERMISSIONS.boqManage, PERMISSIONS.boqApprove)],
+            children: createBoqRoutes('/admin/project-quotes', '/admin/storage/calculator', true),
+          },
+          {
             // The contract register, the same screen staff see.
             path: 'contracts',
             title: 'Contracts — Jama Go Admin',
@@ -207,6 +213,11 @@ export const routes: Routes = [
             path: 'cameras',
             canActivate: [permissionGuard(PERMISSIONS.cameraManage)],
             children: createCameraRoutes('/admin/cameras'),
+          },
+          {
+            path: 'project-inventory',
+            canActivate: [permissionGuard(PERMISSIONS.cameraManage)],
+            children: createCameraRoutes('/admin/project-inventory', 'Projects'),
           },
           {
             path: 'client-registrations',

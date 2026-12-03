@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="44" viewBox="0 0 260 44">
+  <title>Jama Go Security Equipment</title>
+  <defs>
+    <path id="blade" d="M53.14 9.33A31 31 0 0 1 62.62 36.85L43.05 26.37 33.51 19.69Z"/>
+    <g id="aperture">
+      <use href="#blade" fill="#abe7d1"/>
+      <use href="#blade" fill="#81cfba" transform="rotate(60 32 32)"/>
+      <use href="#blade" fill="#65b6a2" transform="rotate(120 32 32)"/>
+      <use href="#blade" fill="#88d2b9" transform="rotate(180 32 32)"/>
+      <use href="#blade" fill="#c1ecd5" transform="rotate(240 32 32)"/>
+      <use href="#blade" fill="#d4eedc" transform="rotate(300 32 32)"/>
+    </g>
+    <g id="wordmark">
+      <g fill="currentColor" fill-rule="evenodd">
+        <path d="M1 28.5H9.4C9.8 32.1 11.9 34.3 15.4 34.3C19.8 34.3 21.7 31.5 21.7 26.9V2H30.5V27.2C30.5 36.8 24.8 42 15.2 42C6.7 42 1.5 36.9 1 28.5Z"/>
+        <path id="letter-a" transform="translate(32)" d="M0 41.5 16.4 2H25L41.4 41.5H32L28.8 33H12.4L9.1 41.5ZM15.1 25.7H26L20.6 11.6Z"/>
+        <path transform="translate(77)" d="M0 41.5V2H8.6L21.1 22.4 33.6 2H42.2V41.5H33.8V16.7L23 34.1H19.2L8.4 16.7V41.5Z"/>
+        <use href="#letter-a" transform="translate(91)"/>
+        <path transform="translate(173)" d="M39 10.6 32.2 15.2C29.9 11.6 26.2 9.5 21.6 9.5C14.3 9.5 9.2 14.8 9.2 21.8C9.2 29.1 14.1 34.3 21.7 34.3C26.8 34.3 30.8 31.8 32.2 27.6H20L24.3 20.5H41.3V23.1C41.3 34.2 33.4 42 21.4 42C9.3 42 .3 33.5 .3 21.9C.3 10.4 9.4 1.5 21.5 1.5C29.4 1.5 35.4 4.9 39 10.6Z"/>
+      </g>
+      <use href="#aperture" transform="translate(217.5 1.5) scale(.645)"/>
+    </g>
+  </defs>
+  <use href="#wordmark" color="#102c32"/>
+</svg>

@@ -21,8 +21,8 @@
       <svg viewBox="0 0 24 24"><path d="M3 7h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3z" /><path d="m16 11 5-3v8l-5-3z" /><path d="M6 20h5" /></svg>
     </span>
     <div class="page-banner-text">
-      <p class="page-banner-eyebrow">Inventory</p>
-      <h1>Stock items</h1>
+      <p class="page-banner-eyebrow">{{ catalogue === 'Projects' ? 'Non-MOI & Villa inventory' : 'Inventory' }}</p>
+      <h1>{{ catalogue === 'Projects' ? 'Project stock items' : 'Stock items' }}</h1>
     </div>
     <div class="head-filters">
     

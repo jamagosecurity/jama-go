@@ -14,9 +14,8 @@
         <h1 id="mp-title" class="jg-h1">{{ page.title }} <span class="jg-accent">{{ page.accent }}</span></h1>
         <p class="jg-lead">{{ page.description }}</p>
         <div class="jg-btn-row">
-          <a routerLink="/contact" class="jg-btn jg-btn--red">
+          <a routerLink="/contact" fragment="enquiry" class="jg-btn jg-btn--primary">
             {{ language.text('Book a free site survey', 'احجز معاينة مجانية لموقعك') }}
-            <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
           </a>
           <a class="jg-btn jg-btn--wa" [href]="whatsappHref" target="_blank" rel="noopener noreferrer">
             <svg class="jg-ico jg-ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="whatsappPath" /></svg>
@@ -137,7 +136,6 @@
         @for (link of page.related; track link.href) {
           <a [routerLink]="link.href">
             <span><strong>{{ link.label }}</strong><small>{{ link.text }}</small></span>
-            <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
           </a>
         }
         <a routerLink="/contact">
@@ -158,7 +156,6 @@
         <div class="jg-btn-row">
           <a class="jg-btn jg-btn--ghost" routerLink="/contact">
             {{ language.text('Ask our team', 'اسأل فريقنا') }}
-            <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
           </a>
         </div>
       </div>
@@ -184,8 +181,7 @@
           <div class="jg-btn-row">
             <a class="jg-btn jg-btn--white" routerLink="/contact">
               {{ language.text('Request your free survey', 'اطلب معاينتك المجانية') }}
-              <svg class="jg-ico jg-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
-            </a>
+              </a>
             <a class="jg-btn jg-btn--wa" [href]="whatsappHref" target="_blank" rel="noopener noreferrer">
               <svg class="jg-ico jg-ico--fill" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="whatsappPath" /></svg>
               {{ language.text('Chat on WhatsApp', 'تحدث عبر واتساب') }}

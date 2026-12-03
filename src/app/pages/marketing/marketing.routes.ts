@@ -15,7 +15,12 @@ export const MARKETING_ROUTES: Routes = [
     path: 'about',
     children: [
       marketingPage('why-us', 'why-us', 'Why Jama Go'),
-      marketingPage('company', 'company', 'About Us'),
+      {
+        // Its own page (story, values and the whole team) rather than the shared marketing layout.
+        path: 'company',
+        title: 'About Us — Jama Go Security',
+        loadComponent: () => import('../about/about-us.component').then((m) => m.AboutUsComponent),
+      },
       marketingPage('results', 'results', 'Our Results'),
       marketingPage('engineers', 'engineers', 'Certified Engineers'),
       marketingPage('quotations', 'quotations', 'Our Quotations'),

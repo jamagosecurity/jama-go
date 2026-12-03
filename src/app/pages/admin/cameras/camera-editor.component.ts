@@ -30,7 +30,7 @@ import { AuthService } from '../../../services/auth.service';
 import { CameraService } from '../../../services/camera.service';
 import { getApiErrorMessage } from '../../../utils/api-error.util';
 import { fieldErrorMessage, shouldShowError } from '../../../utils/form-validators.util';
-import { CAMERAS_BASE_PATH } from './cameras-base-path';
+import { CAMERA_CATALOGUE, CAMERAS_BASE_PATH } from './cameras-base-path';
 
 /** Matches CameraFieldRules on the API, so the two reject the same values. */
 const ITEM_NAME_MAX_LENGTH = 200;
@@ -79,6 +79,7 @@ export class CameraEditorComponent implements OnInit {
 
   /** Portal this screen is mounted under — see CAMERAS_BASE_PATH. */
   protected readonly base = inject(CAMERAS_BASE_PATH);
+  protected readonly catalogue = inject(CAMERA_CATALOGUE);
 
   protected readonly typeMaxLength = TYPE_MAX_LENGTH;
   protected readonly categories = PRODUCT_CATEGORIES;
@@ -378,6 +379,7 @@ export class CameraEditorComponent implements OnInit {
       warrantyValue: raw.warrantyValue,
       warrantyUnit: raw.warrantyUnit,
       notes: raw.notes.trim() || null,
+      catalogue: this.catalogue,
     };
 
     const target = this.editing();

@@ -34,6 +34,8 @@ export class BoqService {
     if (query.search) params = params.set('search', query.search);
     if (query.status) params = params.set('status', query.status);
     if (query.mineOnly) params = params.set('mineOnly', true);
+    if (query.projects) params = params.set('projects', true);
+    if (query.kind) params = params.set('kind', query.kind);
 
     return this.http
       .get<ApiResult<PaginatedData<BoqListItem>>>(this.baseUrl, { params })

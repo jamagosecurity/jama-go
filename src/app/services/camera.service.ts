@@ -6,6 +6,7 @@ import { ApiResult, PaginatedData, unwrapApiResult } from '../models/api-result.
 import {
   Camera,
   CameraImage,
+  InventoryCatalogue,
   CameraListQuery,
   CameraBrandCount,
   CameraSummary,
@@ -37,6 +38,7 @@ export class CameraService {
     if (query.category) params = params.set('category', query.category);
     if (query.brand) params = params.set('brand', query.brand);
     if (query.lowStockOnly) params = params.set('lowStockOnly', true);
+    if (query.catalogue && query.catalogue !== 'Moi') params = params.set('catalogue', query.catalogue);
 
     return this.http
       .get<ApiResult<PaginatedData<Camera>>>(this.baseUrl, { params })
@@ -44,24 +46,24 @@ export class CameraService {
   }
 
   /** Totals across the whole inventory — the list response only ever covers a page. */
-  summary(): Observable<CameraSummary> {
+  summary(catalogue: InventoryCatalogue = 'Moi'): Observable<CameraSummary> {
     return this.http
-      .get<ApiResult<CameraSummary>>(`${this.baseUrl}/summary`)
+      .get<ApiResult<CameraSummary>>(`${this.baseUrl}/summary`, { params: catalogueParams(catalogue) })
       .pipe(map(unwrapApiResult));
   }
 
   /** Stock counts per type — drives the public catalogue's sections. */
-  typeCounts(): Observable<CameraTypeCount[]> {
+  typeCounts(catalogue: InventoryCatalogue = 'Moi'): Observable<CameraTypeCount[]> {
     return this.http
-      .get<ApiResult<CameraTypeCount[]>>(`${this.baseUrl}/types`)
+      .get<ApiResult<CameraTypeCount[]>>(`${this.baseUrl}/types`, { params: catalogueParams(catalogue) })
       .pipe(map(unwrapApiResult));
   }
 
   /** Brands present in the catalogue, with counts. Read from the data because
    *  brand is free text. */
-  brands(): Observable<CameraBrandCount[]> {
+  brands(catalogue: InventoryCatalogue = 'Moi'): Observable<CameraBrandCount[]> {
     return this.http
-      .get<ApiResult<CameraBrandCount[]>>(`${this.baseUrl}/brands`)
+      .get<ApiResult<CameraBrandCount[]>>(`${this.baseUrl}/brands`, { params: catalogueParams(catalogue) })
       .pipe(map(unwrapApiResult));
   }
 
@@ -99,4 +101,9 @@ export class CameraService {
       .delete<ApiResult<string>>(`${this.baseUrl}/images/${imageId}`)
       .pipe(map(unwrapApiResult));
   }
+}
+
+/** The MOI inventory is the API's default, so only the projects one is named. */
+function catalogueParams(catalogue: InventoryCatalogue): HttpParams {
+  return catalogue === 'Moi' ? new HttpParams() : new HttpParams().set('catalogue', catalogue);
 }

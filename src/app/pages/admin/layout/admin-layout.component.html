@@ -237,6 +237,48 @@
           }
         </div>
 
+        <!-- Non-MOI & Villa: its own quotations (JMP- numbers) and its own inventory. -->
+        <div class="nav-group">
+          <a routerLink="/admin/project-quotes" routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 11l9-7 9 7" />
+                <path d="M5 10v10h14V10" />
+                <path d="M10 20v-6h4v6" />
+              </svg>
+            </span>
+            <span>
+              <strong>Non-MOI &amp; Villa</strong>
+              <small>Project quotations</small>
+            </span>
+          </a>
+          <button type="button" class="nav-chevron" [class.is-open]="isOpen('projects')"
+            [attr.aria-expanded]="isOpen('projects')" aria-label="Show or hide Non-MOI and Villa links"
+            (click)="toggleGroup('projects')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+
+          @if (isOpen('projects')) {
+          <div class="nav-subs">
+            <a routerLink="/admin/project-quotes/decisions" [queryParams]="{ status: 'Approved' }"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', fragment: 'ignored', matrixParams: 'ignored' }">
+              <span class="nav-dot nav-dot--ok" aria-hidden="true"></span>
+              Approved
+            </a>
+            <a routerLink="/admin/project-quotes/decisions" [queryParams]="{ status: 'Rejected' }"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'exact', fragment: 'ignored', matrixParams: 'ignored' }">
+              <span class="nav-dot nav-dot--no" aria-hidden="true"></span>
+              Rejected
+            </a>
+            <a routerLink="/admin/project-inventory" routerLinkActive="active">
+              <span class="nav-dot" aria-hidden="true"></span>
+              Project inventory
+            </a>
+          </div>
+          }
+        </div>
+
         <!-- The contract register: every approved quotation, done and not done. -->
         <a routerLink="/admin/contracts" routerLinkActive="active">
           <span class="nav-icon" aria-hidden="true">

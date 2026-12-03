@@ -161,19 +161,6 @@ a { color: inherit; text-decoration: none; }
   padding-right: 8px;
   overflow: visible;
 }
-.brand-logo { display: block; width: auto; object-fit: contain; }
-.brand-logo--header {
-  height: clamp(58px, 5.5vw, 76px);
-  transform: scale(3.68);
-  transform-origin: left center;
-  /* A transform grows the painted box and its hit area but not the layout box,
-     so this mark spills roughly 90px below the header and 330px across — and
-     swallowed clicks on whatever the page put in its top-left corner. The
-     surrounding <a class="brand"> keeps its own untransformed box, so the home
-     link still works everywhere it looks like it should. */
-  pointer-events: none;
-}
-.brand-logo--footer { height: 50px; margin-bottom: 6px; }
 
 .main-nav {
   display: flex;
@@ -228,7 +215,7 @@ a { color: inherit; text-decoration: none; }
   position: relative;
 }
 
-/* Desktop: pure hover menus — open on cursor, close when cursor leaves */
+/* Desktop pointer targets and menu bridges. */
 @media (min-width: 901px) {
   .nav-dropdown:hover > .nav-link,
   .nav-dropdown:focus-within > .nav-link {
@@ -264,23 +251,7 @@ a { color: inherit; text-decoration: none; }
     transform: translateX(-50%);
   }
 
-  .nav-dropdown:hover .nav-mega,
-  .nav-dropdown:focus-within .nav-mega {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: translateX(-50%);
-  }
 
-  .nav-dropdown--columns:hover .nav-mega,
-  .nav-dropdown--columns:focus-within .nav-mega {
-    transform: translateX(-50%);
-  }
-
-  .nav-dropdown--stack:hover .nav-mega,
-  .nav-dropdown--stack:focus-within .nav-mega {
-    transform: none;
-  }
 }
 
 /* Mobile bridge — not needed; desktop bridge is in media query above */
@@ -427,7 +398,6 @@ a { color: inherit; text-decoration: none; }
 }
 /* The wordmark is a fully transparent PNG, so flattening it to white gives a
    clean silhouette on the dark stage. It returns to full colour on scroll. */
-.site-header--over-hero .brand-logo--header { filter: brightness(0) invert(1); }
 .site-header--over-hero .nav-link { color: rgba(255, 255, 255, .8); }
 .site-header--over-hero .nav-link:hover,
 .site-header--over-hero .nav-link.active,
@@ -841,7 +811,6 @@ a { color: inherit; text-decoration: none; }
 .site-footer { border-top: 1px solid var(--line); background: #f5f8fc; padding: 64px 0 28px; }
 .footer-top { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 36px; padding-bottom: 40px; border-bottom: 1px solid var(--line); }
 .footer-brand { display: grid; gap: 16px; align-content: start; }
-.footer-logo { width: 180px; height: auto; }
 .footer-brand p { color: var(--muted); font-size: 14.5px; line-height: 1.65; max-width: 360px; margin: 0; }
 .footer-moi { width: 200px; height: auto; border-radius: 10px; box-shadow: 0 8px 20px -12px rgba(11, 23, 48, 0.3); }
 .footer-col { display: grid; gap: 11px; align-content: start; }
@@ -865,7 +834,6 @@ a { color: inherit; text-decoration: none; }
   }
   .main-nav { gap: 10px; }
   .nav-link { font-size: 11px; letter-spacing: 0.04em; }
-  .brand-logo--header { height: 56px; transform: scale(3.5); }
   .nav-cta { padding: 10px 18px; }
 }
 
@@ -875,7 +843,6 @@ a { color: inherit; text-decoration: none; }
     min-height: 104px;
     gap: 56px;
   }
-  .brand-logo--header { height: 80px; transform: scale(3.85); }
   .main-nav { gap: 32px; }
   .nav-link { font-size: 14px; }
 }
@@ -905,7 +872,6 @@ a { color: inherit; text-decoration: none; }
     padding: 12px 24px;
     gap: 16px;
   }
-  .brand-logo--header { height: 52px; transform: scale(3.24); }
   .main-nav, .nav-cta { display: none; }
   .nav-toggle { display: flex; }
   .site-header.open .main-nav {
@@ -973,7 +939,6 @@ a { color: inherit; text-decoration: none; }
     padding: 10px 20px;
     gap: 12px;
   }
-  .brand-logo--header { height: 44px; transform: scale(3.06); }
   .site-header.open .main-nav { top: 80px; }
   .cards, .stats { grid-template-columns: 1fr; }
   .hero { padding: 60px 0; }
@@ -2280,317 +2245,6 @@ table thead { background: #14305f !important; }
   .admin-content .head-search > :is(svg, [class$="-search-icon"]) { position: absolute !important; left: 14px !important; top: 50% !important; transform: translateY(-50%) !important; margin: 0 !important; }
 }
 
-/* Header "Get a Quote" button: brand blue instead of beige (site-wide header). */
-.site-header .nav-cta.btn-primary { color: #ffffff !important; border: 0 !important; background: #e3141e !important; box-shadow: 0 12px 26px -14px rgba(227, 20, 30, 0.65) !important; }
-
-/* Language switch (العربية / English): premium pill with a globe icon, a thin blue-to-red brand border,
-   a soft shadow and a small lift on hover. A glass version on dark headers. Site-wide header. */
-header.site-header .nav-language {
-  gap: 7px;
-  color: #0b1930;
-  border: 1.5px solid transparent;
-  background: linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(#e3141e, #e3141e) border-box;
-  box-shadow: 0 8px 20px -12px rgba(227, 20, 30, 0.45);
-  font-weight: 800;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
-}
-header.site-header .nav-language::before {
-  content: "";
-  flex: none;
-  width: 14px;
-  height: 14px;
-  background: linear-gradient(#e3141e, #e3141e);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-header.site-header .nav-language:hover {
-  transform: translateY(-1px);
-  background: linear-gradient(#fff4f4, #fff4f4) padding-box, linear-gradient(#e3141e, #e3141e) border-box;
-  box-shadow: 0 12px 26px -12px rgba(227, 20, 30, 0.6);
-}
-header.site-header .nav-language:focus-visible { outline: 2px solid #e3141e; outline-offset: 3px; }
-header.site-header.site-header--over-hero .nav-language,
-header.site-header.site-header--clear .nav-language,
-header.site-header.open .nav-language {
-  color: #ffffff;
-  background: linear-gradient(rgba(11, 25, 48, 0.55), rgba(11, 25, 48, 0.55)) padding-box, linear-gradient(rgba(227, 20, 30, 0.95), rgba(227, 20, 30, 0.95)) border-box;
-}
-header.site-header.site-header--over-hero .nav-language::before,
-header.site-header.site-header--clear .nav-language::before,
-header.site-header.open .nav-language::before { background: #ffffff; }
-
-/* Top bar: solid white (no grey showing through, no warm beige). Not over the home hero, not the open phone menu. */
-header.site-header:not(.site-header--clear):not(.open) { background: #ffffff; }
-
-/* Footer column headings: light brand blue instead of gold (site-wide footer). */
-footer .footer-col h3 { color: #ff8a8f; }
-footer .footer-signature::before { background: #25d366; box-shadow: 0 0 14px rgba(37, 211, 102, 0.6); }
-
-/* ===== Header, style A ("floating capsule"). A thin blue-to-red accent line on top of the white bar; the
-   menu sits in a soft blue pill track and every item is a pill: white on hover, a blue gradient for the
-   current page. Over the home hero the same track turns to glass. Desktop only; the phone menu keeps
-   its own layout. ===== */
-
-@media (min-width: 901px) {
-  header.site-header .main-nav {
-    gap: 2px;
-    padding: 5px;
-    border-radius: 999px;
-    background: #ffffff;
-    border: 1px solid rgba(11, 18, 32, 0.1);
-    box-shadow: inset 0 1px 0 #ffffff, 0 10px 24px -18px rgba(11, 25, 48, 0.45);
-  }
-  header.site-header .nav-link {
-    padding: 9px 14px;
-    border-radius: 999px;
-    color: #1c2b45;
-    letter-spacing: 0.06em;
-    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-  }
-  header.site-header .nav-link::after { display: none; }
-  header.site-header .nav-link:hover,
-  header.site-header .nav-dropdown.open > .nav-link {
-    color: #b30d16;
-    background: #fff0f0;
-    box-shadow: inset 0 0 0 1.5px rgba(227, 20, 30, 0.45), 0 8px 18px -12px rgba(227, 20, 30, 0.45);
-  }
-  header.site-header .nav-link.active,
-  header.site-header .nav-dropdown.active > .nav-link {
-    color: #ffffff;
-    background: #e3141e;
-    box-shadow: 0 10px 22px -12px rgba(227, 20, 30, 0.7);
-  }
-
-  /* Over the home hero (clear header): the same track as glass, with white text. */
-  header.site-header.site-header--clear .main-nav {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.16);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  }
-  header.site-header.site-header--clear .nav-link { color: rgba(255, 255, 255, 0.86); }
-  header.site-header.site-header--clear .nav-link:hover,
-  header.site-header.site-header--clear .nav-dropdown.open > .nav-link {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.14);
-    box-shadow: none;
-  }
-  header.site-header.site-header--clear .nav-link.active,
-  header.site-header.site-header--clear .nav-dropdown.active > .nav-link {
-    color: #ffffff;
-    background: #e3141e;
-  }
-}
-@media (max-width: 1180px) and (min-width: 901px) {
-  header.site-header .nav-link { padding: 8px 9px; letter-spacing: 0.04em; }
-}
-
-/* No gold left in the shared header and footer: dropdown panels, phone-menu arrows, footer glow and
-   the text-selection colour all use brand blue. */
-@media (max-width: 900px) {
-  header.site-header .nav-mega { border-color: rgba(227, 20, 30, 0.35); }
-  header.site-header .nav-mega-link:hover,
-  header.site-header .nav-mega-link:active,
-  header.site-header .nav-mega-link.active {
-    color: #ffffff;
-    background: #e3141e;
-  }
-}
-header.site-header.open .nav-caret { color: #ff8a8f; }
-footer.site-footer {
-  background: #0b1220;
-}
-html ::selection { background: rgba(227, 20, 30, 0.2); color: #0b1930; }
-/* Phone menu "Get a Quote": brand blue like the desktop button (it was beige). */
-header.site-header.open .nav-mobile-cta {
-  color: #ffffff;
-  border-color: transparent;
-  background: #e3141e;
-  box-shadow: 0 14px 28px -14px rgba(227, 20, 30, 0.65);
-}
-
-/* ===== Dropdown menus (desktop): white panels that match the header. Every item is the same soft
-   blue-white tile with a small brand-blue dot (one colour family; a rainbow looked childish). Hover lifts
-   it with a blue edge; the current page is a blue gradient pill. The phone menu keeps its dark style. ===== */
-@media (min-width: 901px) {
-  /* An invisible strip across the whole top of each open panel. With the menu item's own bridge it covers
-     every path from the item into the panel, so About, Services and Projects no longer close when the
-     cursor moves sideways on its way down. */
-  header.site-header .nav-mega::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 100%;
-    height: 14px;
-  }
-  header.site-header .nav-mega {
-    padding: 14px;
-    border: 1px solid rgba(11, 18, 32, 0.1);
-    border-radius: 22px;
-    background: rgba(255, 255, 255, 0.98);
-    box-shadow: 0 30px 70px -28px rgba(11, 25, 48, 0.45);
-  }
-  header.site-header .nav-mega-col,
-  header.site-header .nav-mega-stack { gap: 6px; }
-  header.site-header .nav-mega-grid--2,
-  header.site-header .nav-mega-grid--3 { gap: 6px 10px; }
-
-  /* One calm colour family: every item is the same soft blue-white tile with a small brand-blue dot. */
-  header.site-header .nav-mega-link {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 11px 14px;
-    border: 1px solid rgba(11, 18, 32, 0.07);
-    border-radius: 12px;
-    color: #1c2b45;
-    background: #fafbfd;
-    font-family: "Inter", system-ui, sans-serif;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.055em;
-    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-  }
-  header.site-header .nav-mega-link::before {
-    content: "";
-    flex: none;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: rgba(227, 20, 30, 0.5);
-    transition: background 0.2s ease, transform 0.2s ease;
-  }
-  /* Under the cursor: a clear blue fill and outline (the faint tint was hard to see). */
-  header.site-header .nav-mega-link:hover,
-  header.site-header .nav-mega-link:focus-visible {
-    outline: none;
-    color: #b30d16;
-    border-color: rgba(227, 20, 30, 0.45);
-    background: #fff0f0;
-    box-shadow: 0 10px 22px -14px rgba(227, 20, 30, 0.55);
-    transform: translateX(3px);
-  }
-  header.site-header .nav-mega-link:hover::before,
-  header.site-header .nav-mega-link:focus-visible::before { background: #e3141e; transform: scale(1.4); }
-  /* While pressed: a quick solid-blue flash, so the click is felt. */
-  header.site-header .nav-mega-link:active {
-    color: #ffffff;
-    border-color: transparent;
-    background: #e3141e;
-    transform: translateX(3px) scale(0.99);
-  }
-  header.site-header .nav-mega-link:active::before { background: #ffffff; }
-  header.site-header .nav-mega-link.active {
-    color: #ffffff;
-    border-color: transparent;
-    background: #e3141e;
-    box-shadow: 0 10px 22px -14px rgba(227, 20, 30, 0.65);
-  }
-  header.site-header .nav-mega-link.active::before { background: #ffffff; }
-
-  /* The menu item whose panel is open stays a white pill with blue text (it turned grey-olive before). */
-  header.site-header .nav-dropdown:hover > .nav-link,
-  header.site-header .nav-dropdown:focus-within > .nav-link {
-    color: #b30d16;
-    background: #fff0f0;
-    box-shadow: inset 0 0 0 1.5px rgba(227, 20, 30, 0.45), 0 8px 18px -12px rgba(227, 20, 30, 0.45);
-  }
-  header.site-header .nav-dropdown.active:hover > .nav-link,
-  header.site-header .nav-dropdown.active:focus-within > .nav-link {
-    color: #ffffff;
-    background: #e3141e;
-  }
-  header.site-header.site-header--clear .nav-dropdown:hover > .nav-link,
-  header.site-header.site-header--clear .nav-dropdown:focus-within > .nav-link {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.14);
-    box-shadow: none;
-  }
-}
-
-/* ===== Wherever the cursor is, the item gets the same blue pill as the current page (Contact): menu
-   items, dropdown items, footer links. (Desktop menu here; the phone menu above.) ===== */
-@media (min-width: 901px) {
-  header.site-header .nav-link:hover,
-  header.site-header .nav-dropdown > .nav-link:hover,
-  header.site-header.site-header--clear .nav-link:hover,
-  header.site-header.site-header--clear .nav-dropdown > .nav-link:hover {
-    color: #ffffff;
-    background: #e3141e;
-    box-shadow: 0 10px 22px -12px rgba(227, 20, 30, 0.7);
-  }
-  header.site-header .nav-mega-link:hover,
-  header.site-header .nav-mega-link:focus-visible {
-    color: #ffffff;
-    border-color: transparent;
-    background: #e3141e;
-    box-shadow: 0 10px 22px -14px rgba(227, 20, 30, 0.65);
-  }
-  header.site-header .nav-mega-link:hover::before,
-  header.site-header .nav-mega-link:focus-visible::before { background: #ffffff; }
-  header.site-header .nav-mega-link:active { background: #b30d16; }
-}
-footer .footer-col a {
-  padding: 3px 10px;
-  margin: -3px -10px;
-  border-radius: 8px;
-  transition: color 0.2s ease, background 0.2s ease, transform 0.25s ease;
-}
-footer .footer-col a:hover {
-  color: #ffffff;
-  background: #e3141e;
-}
-
-/* ===== Footer: premium navy in the brand's own colours (the logo's sky blue and orange). A brand stripe on
-   top, the original logo, white headings with a small brand underline, clearer text, coloured icon tiles on
-   the contact lines (green pin, blue phone, red mail, like the contact page) and the blue pill on hover. ===== */
-footer.site-footer {
-  background: #0b1220;
-}
-footer.site-footer .footer-logo { width: 214px; filter: none; }
-footer.site-footer .footer-brand p { color: #c3cfe0; }
-footer.site-footer .footer-moi { border-color: rgba(255, 255, 255, 0.22); }
-footer .footer-col h3 { position: relative; padding-bottom: 12px; color: #ffffff; }
-footer .footer-col h3::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 28px;
-  height: 2px;
-  border-radius: 2px;
-  background: #e3141e;
-}
-html[dir="rtl"] footer .footer-col h3::after { left: auto; right: 0; }
-footer .footer-col a,
-footer .footer-col p { color: #c3cfe0; }
-footer .footer-contact p,
-footer .footer-contact a { display: flex; align-items: flex-start; gap: 10px; }
-footer .footer-contact p::before,
-footer .footer-contact a::before {
-  content: "";
-  flex: none;
-  width: 26px;
-  height: 26px;
-  margin-top: 1px;
-  border-radius: 8px;
-  background: var(--fc-icon) center / 14px 14px no-repeat, var(--fc-tile);
-  box-shadow: 0 8px 16px -10px rgba(0, 0, 0, 0.6);
-}
-footer .footer-contact p {
-  --fc-tile: linear-gradient(135deg, #0f9d58, #0b7a44);
-  --fc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E");
-}
-footer .footer-contact a[href^="tel:"] {
-  --fc-tile: #e3141e;
-  --fc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.8.7a2 2 0 0 1 1.7 2z'/%3E%3C/svg%3E");
-}
-footer .footer-contact a[href^="mailto:"] {
-  --fc-tile: linear-gradient(135deg, #ea4335, #c5221f);
-  --fc-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 7l9 6 9-6'/%3E%3C/svg%3E");
-}
-footer.site-footer .footer-bottom { color: #9aa6ba; border-top-color: rgba(255, 255, 255, 0.1); }
-
 /* ===== Big screens: public pages scale up in step (text, cards, header, footer) and the content area gets
    wider, so a 1920-2560px monitor is not mostly empty space. The admin panel is left alone: its popup menus
    position themselves from screen coordinates. ===== */
@@ -2619,15 +2273,4 @@ footer.site-footer .footer-bottom { color: #9aa6ba; border-top-color: rgba(255, 
   .app-shell:not(.app-shell--admin),
   .site-footer,
   .lux-quick-contact { zoom: 1.6; }
-}
-
-/* Only one solid blue pill at a time: while the cursor is on another menu item, the current page's pill
-   steps back to a light highlight. When the cursor leaves the menu it is solid blue again. */
-@media (min-width: 901px) {
-  header.site-header .main-nav:has(.nav-link:hover, .nav-dropdown:hover) .nav-link.active:not(:hover),
-  header.site-header .main-nav:has(.nav-link:hover, .nav-dropdown:hover) .nav-dropdown.active:not(:hover) > .nav-link {
-    color: #b30d16;
-    background: #fff0f0;
-    box-shadow: inset 0 0 0 1.5px rgba(227, 20, 30, 0.5);
-  }
 }

@@ -1,7 +1,10 @@
 <section class="admin-page boq-page boq-page--wide">
   <header class="page-banner">
     <div class="page-banner-text">
-      <h1>Quotations</h1>
+      @if (projects) {
+        <p class="page-banner-eyebrow">Non-MOI &amp; Villa projects</p>
+      }
+      <h1>{{ projects ? 'Project quotations' : 'Quotations' }}</h1>
     </div>
     <div class="head-filters">
     <label class="boq-field">
@@ -32,10 +35,24 @@
         placeholder="Search number, project, client…" />
     </label>
     <div class="page-banner-actions">
-      <a class="banner-gold" [routerLink]="[basePath, 'new']"><svg class="boq-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>New quotation</a>
+      <a class="banner-gold" [routerLink]="[basePath, 'new']" [queryParams]="kindTab() === 'Villa' ? { kind: 'Villa' } : null"><svg class="boq-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>New quotation</a>
     </div>
   </header>
 
+
+  @if (projects) {
+    <nav class="boq-kind-tabs" aria-label="Project type">
+      <button type="button" [class.is-on]="kindTab() === null" [attr.aria-pressed]="kindTab() === null" (click)="setKindTab(null)">
+        All @if (kindCounts(); as c) { <span class="boq-kind-count">{{ c.nonMoi + c.villa }}</span> }
+      </button>
+      <button type="button" [class.is-on]="kindTab() === 'NonMoi'" [attr.aria-pressed]="kindTab() === 'NonMoi'" (click)="setKindTab('NonMoi')">
+        Non-MOI @if (kindCounts(); as c) { <span class="boq-kind-count">{{ c.nonMoi }}</span> }
+      </button>
+      <button type="button" [class.is-on]="kindTab() === 'Villa'" [attr.aria-pressed]="kindTab() === 'Villa'" (click)="setKindTab('Villa')">
+        Villa @if (kindCounts(); as c) { <span class="boq-kind-count">{{ c.villa }}</span> }
+      </button>
+    </nav>
+  }
 
   <div class="admin-panel">
     @if (loading()) {
@@ -67,7 +84,7 @@
                   </td>
                   <td data-label="Project">
                     <span class="boq-projectcell">
-                      <strong>{{ boq.projectName }}</strong>
+                      <strong>{{ boq.projectName }}@if (projects && boq.kind) { <span class="boq-kind-badge" [attr.data-kind]="boq.kind">{{ kindLabel(boq.kind) }}</span> }</strong>
                       <small>
                         {{ boq.siteLocation || 'No site recorded' }}
                         @if (boq.preparedByName) { · {{ boq.preparedByName }} }

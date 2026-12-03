@@ -9,7 +9,7 @@ import { PaginatedData } from '../../../models/api-result.model';
 import { BoqListItem, BoqStatus } from '../../../models/boq.model';
 import { BoqService } from '../../../services/boq.service';
 import { getApiErrorMessage } from '../../../utils/api-error.util';
-import { BOQ_BASE_PATH } from './boq-base-path';
+import { BOQ_BASE_PATH, BOQ_PROJECTS } from './boq-base-path';
 
 const PAGE_SIZE = 20;
 
@@ -42,6 +42,7 @@ export class BoqDecisionsComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly basePath = inject(BOQ_BASE_PATH);
+  private readonly projects = inject(BOQ_PROJECTS);
 
   /** Which tab is open, from ?status= — approved unless asked otherwise. */
   protected readonly status = signal<BoqStatus>('Approved');
@@ -88,7 +89,7 @@ export class BoqDecisionsComponent implements OnInit {
     this.listError.set('');
 
     this.service
-      .list({ pageNumber: this.page(), pageSize: PAGE_SIZE, status: this.status() })
+      .list({ pageNumber: this.page(), pageSize: PAGE_SIZE, status: this.status(), projects: this.projects || undefined })
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.loading.set(false)))
       .subscribe({
         next: (result) => this.result.set(result),

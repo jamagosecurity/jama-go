@@ -63,6 +63,7 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit {
   private readonly groupRoutes: Record<string, RegExp> = {
     inventory: /^\/admin\/(cameras|non-moi)(\/|\?|$)/,
     quotation: /^\/admin\/boq(\/|\?|$)/,
+    projects: /^\/admin\/project-(quotes|inventory)(\/|\?|$)/,
     drawings: /^\/admin\/drawings(\/|\?|$)/,
   };
 
@@ -150,6 +151,8 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit {
       { label: 'Uber bills (approve & pay back)', group: 'Accounts', url: '/admin/uber-claims' },
       { label: 'Proforma Invoice (all quotations)', group: 'Administrator', url: '/admin/all-quotations' },
       { label: 'Quotation', group: 'Quotations & documents', url: '/admin/boq' },
+      { label: 'Non-MOI & Villa Quotations', group: 'Quotations & documents', url: '/admin/project-quotes' },
+      { label: 'Non-MOI & Villa Inventory', group: 'Quotations & documents', url: '/admin/project-inventory' },
       { label: 'Quotations approved', group: 'Quotations & documents', url: '/admin/boq/decisions', query: { status: 'Approved' } },
       { label: 'Quotations rejected', group: 'Quotations & documents', url: '/admin/boq/decisions', query: { status: 'Rejected' } },
       { label: 'Drawings', group: 'Quotations & documents', url: '/admin/drawings' },
