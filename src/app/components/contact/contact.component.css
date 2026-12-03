@@ -1699,3 +1699,30 @@
   color: var(--channel-ink, var(--jg-accent-deep));
   background: var(--channel-tint, var(--jg-accent-soft));
 }
+
+/* Stats + trust badges: white cards, a coloured gradient icon tile, coloured number */
+.contact-page .contact-stat:nth-child(1) { --p1: #ff4d5a; --p2: #e11d2b; }
+.contact-page .contact-stat:nth-child(2) { --p1: #ff9a3d; --p2: #ef6a0c; }
+.contact-page .contact-stat:nth-child(3) { --p1: #4b93ff; --p2: #1f6fe0; }
+.contact-page .contact-stat:nth-child(4) { --p1: #9a7bff; --p2: #6b45e6; }
+.contact-page .contact-trust-badge:nth-child(1) { --p1: #23b59d; --p2: #0f8a78; }
+.contact-page .contact-trust-badge:nth-child(2) { --p1: #c0284d; --p2: #8a1538; }
+.contact-page .contact-trust-badge:nth-child(3) { --p1: #ff9a3d; --p2: #ef6a0c; }
+.contact-page .contact-trust-badge:nth-child(4) { --p1: #4b93ff; --p2: #1f6fe0; }
+
+.contact-page .contact-stat .contact-stat-icon,
+.contact-page .contact-trust-badge .contact-trust-badge-icon {
+  color: #fff;
+  background: linear-gradient(140deg, var(--p1), var(--p2));
+  box-shadow: 0 10px 22px -12px var(--p2);
+}
+.contact-page .contact-stat .contact-stat-value { color: var(--p2); font-weight: 700; }
+.contact-page .contact-stat span:last-child { color: #4e6365; }
+
+.contact-page .contact-trust-badge {
+  background: #fff;
+  border: 1px solid #e3ebe8;
+  box-shadow: 0 14px 30px -26px rgba(11, 25, 48, .45);
+}
+.contact-page .contact-trust-badge:hover { border-color: #e3ebe8; box-shadow: 0 20px 36px -24px var(--p2); }
+.contact-page .contact-trust-badge-label { color: #10252b; }

@@ -2007,8 +2007,10 @@ table thead { background: #14305f !important; }
 .admin-content :is(.camera-filters, .nm-filters, .boq-filters, .dia-filters)::before,
 .admin-content :is(.camera-filters, .nm-filters, .boq-filters, .dia-filters)::after { display: none !important; }
 .admin-content :is(.camera-filters-group, .nm-filters-group) { display: flex !important; flex-wrap: wrap; align-items: center; gap: 10px !important; margin: 0 !important; padding: 0 !important; }
-.admin-content :is(.camera-field, .nm-field, .boq-field, .dia-status-filter) { display: block !important; margin: 0 !important; min-width: 190px; }
-.admin-content :is(.camera-field, .nm-field, .boq-field, .dia-status-filter) > span:first-child {
+.admin-content :is(.camera-filters, .nm-filters, .boq-filters, .dia-filters, .head-filters) :is(.camera-field, .nm-field, .boq-field),
+.admin-content .dia-status-filter { display: block !important; margin: 0 !important; min-width: 190px; }
+.admin-content :is(.camera-filters, .nm-filters, .boq-filters, .dia-filters, .head-filters) :is(.camera-field, .nm-field, .boq-field) > span:first-child,
+.admin-content .dia-status-filter > span:first-child {
   position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 .admin-content :is(.camera-filters, .boq-filters) select { min-height: 44px; }
