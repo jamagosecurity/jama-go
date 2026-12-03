@@ -167,11 +167,42 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   onDropdownEnter(label: string, event: PointerEvent): void {
-    if (this.isDesktopNav && event.pointerType === 'mouse') this.openDropdown = label;
+    if (this.isDesktopNav && event.pointerType === 'mouse') {
+      this.cancelHoverClose();
+      this.openDropdown = label;
+    }
   }
 
+  /** Moving inside the menu (button, bridge or panel) keeps it open. */
+  onDropdownOver(label: string, event: PointerEvent): void {
+    if (this.isDesktopNav && event.pointerType === 'mouse' && this.openDropdown === label) this.cancelHoverClose();
+  }
+
+  /**
+   * Closes a moment after the mouse really leaves. Chrome reports a "leave" when the pointer
+   * crosses from the button onto the invisible bridge below it (relatedTarget is the menu
+   * itself), which shut the menu before the mouse reached the links — so a leave into the
+   * menu is ignored, and a short delay lets the next pointerover cancel the rest.
+   */
   onDropdownLeave(event: PointerEvent): void {
-    if (this.isDesktopNav && event.pointerType === 'mouse') this.closeDropdown();
+    if (!this.isDesktopNav || event.pointerType !== 'mouse') return;
+    const menu = event.currentTarget as HTMLElement;
+    if (event.relatedTarget instanceof Node && menu.contains(event.relatedTarget)) return;
+    this.cancelHoverClose();
+    this.hoverCloseTimer = setTimeout(() => {
+      this.hoverCloseTimer = undefined;
+      this.closeDropdown();
+      this.cdr.markForCheck();
+    }, 160);
+  }
+
+  private hoverCloseTimer?: ReturnType<typeof setTimeout>;
+
+  private cancelHoverClose(): void {
+    if (this.hoverCloseTimer) {
+      clearTimeout(this.hoverCloseTimer);
+      this.hoverCloseTimer = undefined;
+    }
   }
 
   onDropdownFocusOut(event: FocusEvent): void {

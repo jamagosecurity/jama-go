@@ -17,6 +17,7 @@
             [class.open]="isDropdownOpen(item.label)"
             [class.active]="childIsActive(item)"
             (pointerenter)="onDropdownEnter(item.label, $event)"
+            (pointerover)="onDropdownOver(item.label, $event)"
             (pointerleave)="onDropdownLeave($event)"
             (focusout)="onDropdownFocusOut($event)"
           >

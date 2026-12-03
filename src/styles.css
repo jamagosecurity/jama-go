@@ -251,6 +251,12 @@ a { color: inherit; text-decoration: none; }
     transform: translateX(-50%);
   }
 
+  /* A wide bridge reaches under the neighbouring menus; while closed it would catch the
+     mouse on its way down from them and switch to this menu. Only the open menu has one. */
+  .nav-dropdown:not(.open)::before {
+    display: none;
+  }
+
 
 }
 
