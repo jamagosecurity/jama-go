@@ -2,39 +2,97 @@
   <section class="home-intro" aria-labelledby="home-title">
     <div class="jg-wrap home-intro-grid">
       <div class="intro-copy">
-        <a class="intro-credential" href="/moi">
-          <svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true">@for (d of icon.shield; track d) { <path [attr.d]="d" /> }</svg>
-          MOI-SSD approved contractor
+        <a class="intro-badge hero-in" href="/moi" style="--d: 0">
+          <img src="/moi-ssd-badge.jpg" width="300" height="109"
+            alt="MOI-SSD approved CCTV contractor — Ministry of Interior, State of Qatar" />
         </a>
-        <h1 id="home-title">Security for <em>life in Qatar.</em></h1>
-        <p class="intro-lead">CCTV, access control and smart security, designed, installed and maintained by our Doha engineering team.</p>
-        <div class="intro-actions">
+        <h1 id="home-title" class="hero-in" style="--d: 1">Qatar's MOI‑approved <em>security experts.</em></h1>
+        <p class="hero-terminal hero-in" style="--d: 2" aria-hidden="true">
+          <span class="t-prompt">&gt;</span><span class="t-key">Installing</span><b>{{ heroWord() }}</b><i class="t-caret"></i>
+        </p>
+        <p class="intro-lead hero-in" style="--d: 3">DSA design, installation and DIA inspection — handled end to end by our certified engineers in Doha.</p>
+        <div class="intro-actions hero-in" style="--d: 4">
           <a class="jg-btn intro-survey" routerLink="/contact" fragment="enquiry">Book a free site survey</a>
-          <a class="intro-explore" href="#services">Explore services</a>
+          <a class="intro-whatsapp" [href]="whatsappHref" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="whatsappPath" /></svg>
+            WhatsApp us
+          </a>
         </div>
       </div>
 
-      @let featured = featuredSystems[featuredIndex()];
-      <figure class="intro-showcase">
-        <img class="showcase-photo" [src]="img(featured.image).src" [attr.srcset]="img(featured.image).srcset"
-          sizes="(max-width: 740px) 100vw, 58vw"
-          width="1536" height="1024" [alt]="featured.alt" fetchpriority="high" />
-        <figcaption>
-          <div class="showcase-caption" aria-live="polite" aria-atomic="true">
-            <small>Featured system</small>
-            <a [routerLink]="featured.href">{{ featured.name }}</a>
+      <!-- Command centre: a big screen that opens on the DSA drawing being made, CAD style, then plays the other MOI
+           steps; live camera feeds float beside it. Decorative: every fact in it is also in the text. -->
+      <div class="cc-stage" #ccStage aria-hidden="true">
+        <div class="cc-tilt">
+          <div class="cc-hud">
+            <span class="cc-hud-live"><b></b>Live</span>
+            <span class="cc-hud-title">Jama Go security operations · Qatar</span>
+            @if (cameraClock()) { <span class="cc-hud-clock"><span>Doha</span> <b dir="ltr">{{ cameraClock() }}</b></span> }
           </div>
-          <div class="showcase-controls">
-            <button type="button" (click)="changeFeatured(-1)" aria-label="Previous system">
-              <svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
-            </button>
-            <button type="button" (click)="changeFeatured(1)" aria-label="Next system">
-              <svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
-            </button>
+
+          <!-- The big screen is a live 3D viewport (three.js) playing the step lit in the band below: the DSA plan is
+               drawn, walls rise and cameras mount, the DIA scan checks each one, MOI approves. -->
+          <div class="cc-feed cc-feed--main" (mouseenter)="heroPaused.set(true)" (mouseleave)="heroPaused.set(false)">
+            <app-hero-scene [stage]="heroScene()" (loaded)="heroReady.set(true)" />
+            <div class="cad-bar">
+              <span class="cad-file"><b></b>DSA_CCTV_LAYOUT.dwg</span>
+              <span class="cad-layers"><i class="l-wall"></i>Walls<i class="l-cam"></i>Cameras<i class="l-cover"></i>Coverage</span>
+            </div>
+            <span class="cad-view" dir="ltr">[-][Perspective][Realistic]</span>
+            <div class="cad-cmd">
+              <b>Command:</b>
+              @for (s of [heroScene()]; track s) { <span>{{ moiJourney[s].cmd }}</span> }
+            </div>
+            @if (heroScene() === moiJourney.length - 1) {
+              <span class="cam-stamp"><svg viewBox="0 0 24 24">@for (d of icon.shield; track d) { <path [attr.d]="d" /> }</svg>MOI approved</span>
+            }
           </div>
-        </figcaption>
-      </figure>
+
+          @for (feed of feeds; track feed.cam; let i = $index) {
+            <div class="cc-feed cc-feed--small" [class.cc-feed--b]="i === 1">
+              <img class="cc-feed-photo" [src]="img(feed.image).src" [attr.srcset]="img(feed.image).srcset" sizes="220px"
+                width="1600" height="1067" alt="" loading="lazy" />
+              <span class="cam-scan"></span>
+              <span class="cam-meta"><b dir="ltr">{{ feed.cam }}</b><span>{{ feed.place }}</span></span>
+              <span class="cc-feed-rec"></span>
+              <span class="cc-motion"><small>Motion</small></span>
+            </div>
+          }
+
+          <div class="hero-card hero-card--projects">
+            <span class="hero-card-icon"><svg viewBox="0 0 24 24">@for (d of icon.shield; track d) { <path [attr.d]="d" /> }</svg></span>
+            <span class="hero-card-text">
+              <strong dir="ltr"><span dir="ltr" [appCountUp]="500" countSuffix="+">500+</span></strong>
+              <small>MOI projects completed</small>
+            </span>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <div class="intro-journey">
+      <ol class="jg-wrap journey" [class.is-paused]="heroPaused() || !heroReady()" aria-label="Your MOI approval, step by step"
+        (mouseenter)="heroPaused.set(true)" (mouseleave)="heroPaused.set(false)">
+        @for (step of moiJourney; track step.title; let i = $index) {
+          <li class="hero-in" [style.--d]="4 + i * .6">
+            <button type="button" class="journey-step" [class]="'journey-step journey-step--' + step.tone" [style.--run]="step.run + 's'"
+              [class.is-on]="heroScene() === i" [class.is-done]="heroScene() > i"
+              [attr.aria-current]="heroScene() === i ? 'step' : null" (click)="showScene(i)">
+              <span class="journey-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">@for (d of step.icon; track d) { <path [attr.d]="d" /> }</svg>
+              </span>
+              <span class="journey-text">
+                <small>Step {{ i + 1 }}</small>
+                <strong>{{ step.title }}</strong>
+                <span>{{ step.text }}</span>
+              </span>
+              <span class="journey-bar" aria-hidden="true"><i (animationend)="heroScene() === i && nextScene()"></i></span>
+            </button>
+          </li>
+        }
+      </ol>
+    </div>
+
     <div class="intro-proof">
       <dl class="jg-wrap">
         <div class="proof-item">

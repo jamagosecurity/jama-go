@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { RevealDirective } from '../../directives/reveal.directive';
@@ -7,6 +7,7 @@ import { siteImage } from '../../utils/site-image';
 import { WHATSAPP_PATH } from '../../utils/whatsapp-icon';
 import { HOME_TEXT_AR } from './home.ar';
 import { CountUpDirective } from '../../directives/count-up.directive';
+import { HeroSceneComponent } from '../../components/hero-scene/hero-scene.component';
 
 /** Stroke paths of the 24×24 line icons used on the page. */
 const ICON = {
@@ -41,7 +42,7 @@ const ICON = {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, RevealDirective, I18nDirective, CountUpDirective],
+  imports: [RouterLink, RevealDirective, I18nDirective, CountUpDirective, HeroSceneComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
@@ -60,19 +61,110 @@ export class HomeComponent {
     'https://www.google.com/maps?q=25.244419707160755,51.46524245838021&z=15&output=embed',
   );
 
-  protected readonly featuredSystems = [
-    { name: 'CCTV surveillance', image: 'doha-security-camera', alt: 'Outdoor security camera overlooking the Doha waterfront', href: '/services/cctv-surveillance' },
-    { name: 'Access control', image: 'lobby-access-reader', alt: 'Contactless reader beside a glass entrance', href: '/services/access-control' },
-    { name: 'Smart home automation', image: 'villa-lighting-control', alt: 'Living room with integrated smart lighting', href: '/solutions/smart-home-automation' },
+
+  /**
+   * The MOI approval path under the hero, in the order a project goes through it. Each step is also a stage of the
+   * hero's 3D screen: `cmd` is the line its command bar shows, `run` how long (seconds) the step plays.
+   */
+  protected readonly moiJourney = [
+    { title: 'DSA design submission', text: 'CCTV drawings and storage calculation', icon: ICON.doc, tone: 'teal',
+      cmd: 'LINE · Drawing the DSA floor plan · 34.00 × 18.50', run: 6.5 },
+    { title: 'Installation', text: 'Fitted by our own certified team', icon: ICON.wrench, tone: 'blue',
+      cmd: 'EXTRUDE walls · INSERT CCTV_CAMERA × 7', run: 7.5 },
+    { title: 'DIA inspection', text: 'We attend and close every comment', icon: ICON.clipboard, tone: 'orange',
+      cmd: 'DIA · Coverage check, camera by camera', run: 6 },
+    { title: 'MOI approval', text: 'Approved system, handed over to you', icon: ICON.shield, tone: 'red',
+      cmd: 'QSAVE · Approved by MOI-SSD ✓', run: 6.5 },
   ];
-  protected readonly featuredIndex = signal(0);
+
+  /** Which journey step the hero's 3D screen is playing. It moves on when that step's progress bar fills. */
+  protected readonly heroScene = signal(0);
+  protected readonly heroPaused = signal(false);
+  /** The 3D screen has drawn its first frame (or cannot run); the steps only start playing then. */
+  protected readonly heroReady = signal(false);
+  /** Doha time for the status bar's clock; empty until the page is in a browser. */
+  protected readonly cameraClock = signal('');
+
+  protected showScene(index: number): void {
+    this.heroScene.set(index);
+  }
+
+  protected nextScene(): void {
+    this.showScene((this.heroScene() + 1) % this.moiJourney.length);
+  }
+
+  /** Small live camera feeds beside the big screen. */
+  protected readonly feeds = [
+    { cam: 'CAM 07', place: 'Lusail', image: 'lusail-boulevard' },
+    { cam: 'CAM 12', place: 'Al Wakrah', image: 'villa-night' },
+  ];
+
+  /** The systems the terminal line types out, one after another. */
+  private readonly heroWords = ['CCTV', 'Access control', 'Gate barriers', 'Intercom', 'Alarm systems', 'Smart home'];
+  protected readonly heroWord = signal(this.heroWords[0]);
+
+  private readonly stage = viewChild<ElementRef<HTMLElement>>('ccStage');
+
+  constructor() {
+    const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Qatar', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    const timers: ReturnType<typeof setInterval>[] = [];
+    let frame = 0;
+    const cleanups: (() => void)[] = [];
+    afterNextRender(() => {
+      const tick = () => this.cameraClock.set(clock.format(new Date()));
+      tick();
+      timers.push(setInterval(tick, 1000));
+
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Terminal line: the next system name "decodes" in, letter by letter.
+      let index = 0;
+      timers.push(setInterval(() => {
+        index = (index + 1) % this.heroWords.length;
+        const word = this.heroWords[index];
+        if (still || document.documentElement.dir === 'rtl') { this.heroWord.set(word); return; }
+        const glyphs = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#';
+        const start = performance.now();
+        const run = (now: number) => {
+          const shown = Math.min(word.length, Math.floor((now - start) / 45));
+          let text = word.slice(0, shown);
+          for (let i = shown; i < word.length; i++) text += word[i] === ' ' ? ' ' : glyphs[Math.floor(Math.random() * glyphs.length)];
+          this.heroWord.set(text);
+          if (shown < word.length) frame = requestAnimationFrame(run);
+        };
+        frame = requestAnimationFrame(run);
+      }, 2600));
+
+      // The stage tilts toward the pointer. Plain listener and CSS variables: no change detection per move.
+      const el = this.stage()?.nativeElement;
+      if (el && !still && window.matchMedia('(pointer: fine)').matches) {
+        let pending = 0;
+        const move = (e: PointerEvent) => {
+          const r = el.getBoundingClientRect();
+          const x = ((e.clientX - r.left) / r.width) * 2 - 1;
+          const y = ((e.clientY - r.top) / r.height) * 2 - 1;
+          cancelAnimationFrame(pending);
+          pending = requestAnimationFrame(() => {
+            el.style.setProperty('--tx', x.toFixed(3));
+            el.style.setProperty('--ty', y.toFixed(3));
+          });
+        };
+        const leave = () => { el.style.setProperty('--tx', '0'); el.style.setProperty('--ty', '0'); };
+        el.addEventListener('pointermove', move);
+        el.addEventListener('pointerleave', leave);
+        cleanups.push(() => { cancelAnimationFrame(pending); el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); });
+      }
+    });
+    inject(DestroyRef).onDestroy(() => {
+      timers.forEach(clearInterval);
+      if (frame) cancelAnimationFrame(frame); // only ever set in the browser; the server has no cancelAnimationFrame
+      cleanups.forEach((fn) => fn());
+    });
+  }
+
   protected readonly serviceCategories = ['All services', 'Security', 'Building systems', 'Project services'] as const;
   protected readonly selectedCategory = signal<typeof this.serviceCategories[number]>('All services');
 
-  protected changeFeatured(direction: number): void {
-    const count = this.featuredSystems.length;
-    this.featuredIndex.update(index => (index + direction + count) % count);
-  }
 
   protected readonly services = [
     {
@@ -257,6 +349,7 @@ export class HomeComponent {
       ['bosch', 'Bosch', 35],
       ['uniview', 'Uniview', 48],
       ['wisenet', 'Hanwha Wisenet', 27],
+      ['samsung', 'Samsung', 27],
       ['pelco', 'Pelco', 29],
       ['tiandy', 'Tiandy', 37],
       ['reolink', 'Reolink', 31],
@@ -264,6 +357,9 @@ export class HomeComponent {
       ['huawei', 'Huawei', 34],
       ['aruba', 'Aruba', 35],
       ['tp-link', 'TP-Link', 46],
+      ['netgear', 'Netgear', 27],
+      ['allied-telesis', 'Allied Telesis', 46],
+      ['zyxel', 'ZyXEL', 35],
       ['panduit', 'Panduit', 31],
       ['seagate', 'Seagate', 45],
       ['wd', 'Western Digital', 35],
@@ -281,6 +377,7 @@ export class HomeComponent {
       ['itc', 'ITC', 48],
       ['televes', 'Televes', 34],
       ['kstar', 'KSTAR', 29],
+      ['ultima', 'Ultima', 42],
       ['apsys', 'Apsys', 39],
       ['netcon', 'Netcon', 33],
       ['norden', 'Norden', 31],
@@ -289,6 +386,7 @@ export class HomeComponent {
       ['hubnetix', 'Hubnetix', 32],
       ['atnt', 'AT&T', 31],
       ['xgimi', 'XGIMI', 32],
+      ['alston', 'Alston', 27],
     ] as const
   ).map(([file, name, height]) => ({ src: `/brands/${file}.webp`, name, height }));
 
