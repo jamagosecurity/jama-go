@@ -175,7 +175,8 @@ export class BoqListComponent implements OnInit {
   }
 
   /** Copying needs the same permission as building a quotation; an approver-only account cannot. */
-  protected readonly canDuplicate = this.auth.can(PERMISSIONS.boqManage);
+  protected readonly canDuplicate =
+    this.auth.can(PERMISSIONS.boqManage) || (this.projects && this.auth.can(PERMISSIONS.projectBoqManage));
 
   /** Makes a separate Draft copy of this quotation and opens it, ready to be changed. The original is left exactly as it is. */
   protected duplicate(boq: BoqListItem): void {

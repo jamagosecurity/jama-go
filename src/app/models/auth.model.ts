@@ -29,6 +29,11 @@ export const PERMISSIONS = {
    *  status — not just their own plus the ones already Approved. Read-only —
    *  see Jama.Application.Common.Permissions. */
   boqViewAll: 'boq.viewAll',
+  /** Building and submitting quotations in the Non-MOI & Villa panel only; the MOI quotations stay closed —
+   *  see Jama.Application.Common.Permissions. */
+  projectBoqManage: 'projectboq.manage',
+  /** Changing the Non-MOI & Villa inventory only; the MOI stock stays closed. */
+  projectInventoryManage: 'projectinventory.manage',
   /** Drafting and submitting CAD drawings. Its own module, independent of
    *  quotations — see Jama.Application.Common.Permissions. */
   drawingManage: 'drawing.manage',

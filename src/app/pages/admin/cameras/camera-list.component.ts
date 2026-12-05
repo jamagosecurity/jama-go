@@ -56,7 +56,11 @@ export class CameraListComponent implements OnInit {
    * write either way; this only keeps a button from being offered that would
    * come back 403.
    */
-  protected readonly canEditStock = computed(() => this.auth.can(PERMISSIONS.cameraManage));
+  protected readonly canEditStock = computed(
+    () =>
+      this.auth.can(PERMISSIONS.cameraManage) ||
+      (this.catalogue === 'Projects' && this.auth.can(PERMISSIONS.projectInventoryManage)),
+  );
   private readonly destroyRef = inject(DestroyRef);
 
   /** Portal this screen is mounted under — see CAMERAS_BASE_PATH. */

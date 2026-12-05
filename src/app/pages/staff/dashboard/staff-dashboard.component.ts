@@ -73,6 +73,8 @@ export class StaffDashboardComponent {
     if (this.auth.can(PERMISSIONS.drawingManage) || this.auth.can(PERMISSIONS.drawingApprove)) a.push('Drawings');
     if (this.canDia) a.push('DIA inspections');
     if (this.auth.can(PERMISSIONS.cameraManage)) a.push('MOI inventory');
+    if (!this.canBoq && this.auth.can(PERMISSIONS.projectBoqManage)) a.push('Non-MOI & Villa quotations');
+    if (!this.auth.can(PERMISSIONS.cameraManage) && this.auth.can(PERMISSIONS.projectInventoryManage)) a.push('Non-MOI & Villa inventory');
     if (this.auth.can(PERMISSIONS.vipManage)) a.push('VIP clients');
     if (this.canMail) a.push('Company mail');
     return a;

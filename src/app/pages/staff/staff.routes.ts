@@ -62,7 +62,7 @@ export const STAFF_ROUTES: Routes = [
         // The Non-MOI & Villa quotation panel: the same screens, its own book
         // (JMP- numbers) and its own inventory below.
         path: 'project-quotes',
-        canActivate: [anyPermissionGuard(PERMISSIONS.boqManage, PERMISSIONS.boqApprove)],
+        canActivate: [anyPermissionGuard(PERMISSIONS.boqManage, PERMISSIONS.boqApprove, PERMISSIONS.projectBoqManage)],
         children: createBoqRoutes('/staff/project-quotes', '/staff/storage', true),
       },
       {
@@ -103,7 +103,7 @@ export const STAFF_ROUTES: Routes = [
       {
         // The Non-MOI & Villa inventory — separate from the MOI stock above.
         path: 'project-inventory',
-        canActivate: [permissionGuard(PERMISSIONS.cameraManage)],
+        canActivate: [anyPermissionGuard(PERMISSIONS.cameraManage, PERMISSIONS.projectInventoryManage)],
         children: createCameraRoutes('/staff/project-inventory', 'Projects'),
       },
       {

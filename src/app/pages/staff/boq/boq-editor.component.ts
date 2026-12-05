@@ -1829,7 +1829,10 @@ export class BoqEditorComponent implements OnInit {
   }
 
   protected readonly duplicating = signal(false);
-  protected readonly canDuplicate = this.auth.can(PERMISSIONS.boqManage);
+  protected readonly canDuplicate =
+    this.auth.can(PERMISSIONS.boqManage) || (this.projects && this.auth.can(PERMISSIONS.projectBoqManage));
+  /** The storage calculator is an MOI-quotation tool (boq.manage); the Non-MOI & Villa grant on its own does not open it. */
+  protected readonly canSizeStorage = this.auth.can(PERMISSIONS.boqManage);
 
   /** The quotation this one was just copied from, so the page can say so. Set from the address the copy was opened with. */
   protected readonly copiedFrom = signal<string | null>(null);

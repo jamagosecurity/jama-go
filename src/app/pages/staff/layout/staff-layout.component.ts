@@ -98,8 +98,8 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
     );
     if (this.canAdministrator()) list.push({ label: 'Proforma Invoice (all quotations)', group: 'Administrator', url: '/staff/all-quotations' });
     if (this.canSeeBoq()) list.push({ label: 'Quotation', group: 'Quotations & documents', url: '/staff/boq' });
-    if (this.canSeeBoq()) list.push({ label: 'Non-MOI & Villa Quotations', group: 'Quotations & documents', url: '/staff/project-quotes' });
-    if (this.canManageCameras()) list.push({ label: 'Non-MOI & Villa Inventory', group: 'Quotations & documents', url: '/staff/project-inventory' });
+    if (this.canSeeProjectQuotes()) list.push({ label: 'Non-MOI & Villa Quotations', group: 'Quotations & documents', url: '/staff/project-quotes' });
+    if (this.canManageProjectInventory()) list.push({ label: 'Non-MOI & Villa Inventory', group: 'Quotations & documents', url: '/staff/project-inventory' });
     if (this.canSeeDrawings()) list.push({ label: 'Drawings', group: 'Quotations & documents', url: '/staff/drawings' });
     if (this.canManageVip()) list.push({ label: 'VIP Clients', group: 'Quotations & documents', url: '/staff/vip' });
     if (this.canReadMail()) list.push({ label: 'Company mail', group: 'Communication', url: '/staff/mail' });
@@ -211,6 +211,13 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
   /** And for the stock inventory. Without this the permission was grantable but
    *  invisible: nothing in the staff portal led to the screens it unlocks. */
   readonly canManageCameras = computed(() => this.auth.can(PERMISSIONS.cameraManage));
+
+  /** The Non-MOI & Villa panel: the MOI quotation grants open it, and so does its own grant on its own. */
+  readonly canSeeProjectQuotes = computed(() => this.canSeeBoq() || this.auth.can(PERMISSIONS.projectBoqManage));
+  /** The Non-MOI & Villa inventory: camera.manage opens it, and so does its own grant on its own. */
+  readonly canManageProjectInventory = computed(
+    () => this.canManageCameras() || this.auth.can(PERMISSIONS.projectInventoryManage),
+  );
 
   /** Same shape as canManageCameras — vip.manage was grantable to a staff
    *  account with no staff-portal link leading to it. */

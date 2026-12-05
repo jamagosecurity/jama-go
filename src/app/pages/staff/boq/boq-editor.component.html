@@ -13,11 +13,13 @@
         <div class="boq-head-actions">
           <!-- Only once it is saved: the calculator reads the quotation back from
                the server, so an unsaved draft has nothing for it to read. -->
+          @if (canSizeStorage) {
           <a class="boq-action-link" [routerLink]="[storagePath]"
             [queryParams]="{ quotation: saved.id }">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
             Calculate storage
           </a>
+          }
 
           <!-- Cost is off by default and closes itself: a quotation gets built in
                front of customers and on shared screens. Only drawn for an account

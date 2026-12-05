@@ -58,6 +58,8 @@ export class StaffEditorComponent {
     { prefix: 'vip.', label: 'VIP clients' },
     { prefix: 'camera.', label: 'Stock inventory' },
     { prefix: 'boq.', label: 'Quotations & storage' },
+    // projectboq.manage and projectinventory.manage: the Non-MOI & Villa panel on its own.
+    { prefix: 'project', label: 'Non-MOI & Villa' },
     { prefix: 'drawing.', label: 'CAD drawings' },
     { prefix: 'maintenance.', label: 'Maintenance tickets' },
     { prefix: 'nonmoijob.', label: 'Non-MOI jobs' },
@@ -85,6 +87,9 @@ export class StaffEditorComponent {
     // An eye: oversight, not authorship — seeing every quotation without
     // building or deciding on any of them.
     'boq.viewAll': ['M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z', 'M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6Z'],
+    // A house: the Non-MOI & Villa panel's quotations; a box: its inventory.
+    'projectboq.manage': ['M3 11l9-7 9 7', 'M5 10v10h14V10', 'M10 20v-6h4v6'],
+    'projectinventory.manage': ['M3 7l9-4 9 4-9 4z', 'M3 7v10l9 4 9-4V7', 'M12 11v10'],
     // A ruled sheet: a drawing rather than a priced document.
     'drawing.manage': ['M3 3h18v18H3z', 'M9 3v18M15 3v18M3 9h18M3 15h18'],
     'drawing.approve': ['M3 3h18v18H3z', 'M9 3v18M15 3v18M3 9h18M3 15h18', 'm9 13 2 2 4-4'],

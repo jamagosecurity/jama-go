@@ -178,7 +178,7 @@
         </a>
       }
 
-      @if (canBuildBoq() || canSeeBoq() || canSeeDrawings() || canManageVip()) {
+      @if (canBuildBoq() || canSeeBoq() || canSeeProjectQuotes() || canManageProjectInventory() || canSeeDrawings() || canManageVip()) {
         <p class="nav-label">Quotations &amp; documents</p>
       }
       @if (canBuildBoq()) {
@@ -234,6 +234,8 @@
           </div>
           }
         </div>
+      }
+      @if (canSeeProjectQuotes()) {
         <!-- Non-MOI & Villa: its own quotations (JMP- numbers) and its own inventory. -->
         <div class="nav-group">
           <a routerLink="/staff/project-quotes" routerLinkActive="active"
@@ -268,7 +270,7 @@
               <span class="nav-dot nav-dot--no" aria-hidden="true"></span>
               Rejected
             </a>
-            @if (canManageCameras()) {
+            @if (canManageProjectInventory()) {
             <a routerLink="/staff/project-inventory" routerLinkActive="active">
               <span class="nav-dot" aria-hidden="true"></span>
               Project inventory
@@ -277,6 +279,21 @@
           </div>
           }
         </div>
+      } @else if (canManageProjectInventory()) {
+        <!-- Only the Non-MOI & Villa inventory grant: straight to the inventory. -->
+        <a routerLink="/staff/project-inventory" routerLinkActive="active">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 11l9-7 9 7" />
+              <path d="M5 10v10h14V10" />
+              <path d="M10 20v-6h4v6" />
+            </svg>
+          </span>
+          <span>
+            <strong>Non-MOI &amp; Villa</strong>
+            <small>Project inventory</small>
+          </span>
+        </a>
       }
       <!-- Every office account sees the contract register. -->
       <a routerLink="/staff/contracts" routerLinkActive="active">
