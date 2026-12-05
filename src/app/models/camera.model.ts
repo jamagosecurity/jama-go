@@ -201,6 +201,7 @@ export const CAMERA_BRANDS: readonly CameraBrand[] = [
   { name: 'Tiandy', logo: '/brands/tiandy.webp', aliases: ['tiandy'] },
 
   { name: 'ABB', logo: '/brands/abb.webp', aliases: ['abb'] },
+  { name: 'Allied Telesis', logo: '/brands/allied-telesis.webp', aliases: ['allied telesis', 'allied-telesis', 'alliedtelesis', 'allied telesyn'] },
   { name: 'APSYS', logo: '/brands/apsys.webp', aliases: ['apsys', 'apsys networks'] },
   { name: 'Aqara', logo: '/brands/aqara.webp', aliases: ['aqara'] },
   { name: 'Aruba', logo: '/brands/aruba.webp', aliases: ['aruba', 'aruba networks', 'hpe aruba'] },
@@ -220,12 +221,14 @@ export const CAMERA_BRANDS: readonly CameraBrand[] = [
   { name: 'Loxone', logo: '/brands/loxone.webp', aliases: ['loxone'] },
   { name: 'Lutron', logo: '/brands/lutron.webp', aliases: ['lutron'] },
   { name: 'NETCON', logo: '/brands/netcon.webp', aliases: ['netcon', 'net con'] },
+  { name: 'Netgear', logo: '/brands/netgear.webp', aliases: ['netgear', 'net gear'] },
   { name: 'Norden', logo: '/brands/norden.webp', aliases: ['norden'] },
   // "Orivibo" is how the artwork arrived and how it is often typed; both resolve.
   { name: 'ORVIBO', logo: '/brands/orvibo.webp', aliases: ['orvibo', 'orivibo'] },
   { name: 'Panduit', logo: '/brands/panduit.webp', aliases: ['panduit'] },
   { name: 'Pelco', logo: '/brands/pelco.webp', aliases: ['pelco'] },
   { name: 'Reolink', logo: '/brands/reolink.webp', aliases: ['reolink'] },
+  { name: 'Samsung', logo: '/brands/samsung.webp', aliases: ['samsung', 'samsung electronics'] },
   { name: 'Seagate', logo: '/brands/seagate.webp', aliases: ['seagate', 'seagete'] },
   { name: 'Sonos', logo: '/brands/sonos.webp', aliases: ['sonos'] },
   { name: 'Televes', logo: '/brands/televes.webp', aliases: ['televes', 'televés'] },
