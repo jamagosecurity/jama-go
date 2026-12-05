@@ -202,6 +202,7 @@ export const CAMERA_BRANDS: readonly CameraBrand[] = [
 
   { name: 'ABB', logo: '/brands/abb.webp', aliases: ['abb'] },
   { name: 'Allied Telesis', logo: '/brands/allied-telesis.webp', aliases: ['allied telesis', 'allied-telesis', 'alliedtelesis', 'allied telesyn'] },
+  { name: 'Alston', logo: '/brands/alston.webp', aliases: ['alston', 'alston systems', 'alston system'] },
   { name: 'APSYS', logo: '/brands/apsys.webp', aliases: ['apsys', 'apsys networks'] },
   { name: 'Aqara', logo: '/brands/aqara.webp', aliases: ['aqara'] },
   { name: 'Aruba', logo: '/brands/aruba.webp', aliases: ['aruba', 'aruba networks', 'hpe aruba'] },
@@ -240,6 +241,7 @@ export const CAMERA_BRANDS: readonly CameraBrand[] = [
   { name: 'Wisenet', logo: '/brands/wisenet.webp', aliases: ['wisenet', 'hanwha', 'hanwha vision'] },
   // Filed as GIMI in the artwork, printed XGIMI on the product.
   { name: 'XGIMI', logo: '/brands/xgimi.webp', aliases: ['xgimi', 'gimi'] },
+  { name: 'ZyXEL', logo: '/brands/zyxel.webp', aliases: ['zyxel', 'zy xel', 'zy-xel'] },
 ];
 
 const BRAND_BY_ALIAS = new Map<string, CameraBrand>(
