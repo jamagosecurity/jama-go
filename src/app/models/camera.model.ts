@@ -235,6 +235,7 @@ export const CAMERA_BRANDS: readonly CameraBrand[] = [
   { name: 'Televes', logo: '/brands/televes.webp', aliases: ['televes', 'televés'] },
   { name: 'Toshiba', logo: '/brands/toshiba.webp', aliases: ['toshiba'] },
   { name: 'TP-Link', logo: '/brands/tp-link.webp', aliases: ['tp-link', 'tplink', 'tp link'] },
+  { name: 'Ultima', logo: '/brands/ultima.webp', aliases: ['ultima'] },
   // The mark reads "WD / Western Digital", and a store room writes either.
   { name: 'Western Digital', logo: '/brands/wd.webp', aliases: ['wd', 'western digital'] },
   { name: 'Wi-Tek', logo: '/brands/wi-tek.webp', aliases: ['wi-tek', 'witek', 'wi tek'] },
