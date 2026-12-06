@@ -66,7 +66,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
       credentials: [t('Mandoob', 'مندوب')],
     },
     members: [
-      { name: 'Rufath Ahamad', role: t('Senior MOI Draftsman', 'رسام أول لمخططات وزارة الداخلية'), photo: '/img/team/rufath-ahamad.webp' },
+      { name: 'Rufath Ahamad', role: t('Senior MOI Draftsman', 'رسام أول لمخططات وزارة الداخلية'), photo: '/img/team/rufath-ahamad-v2.webp' },
       { name: 'Mohammad Nahan', role: t('MOI Department', 'قسم وزارة الداخلية'), photo: '/img/team/mohammad-nahan.webp' },
       { name: 'Sarahanachi', role: t('MOI Department', 'قسم وزارة الداخلية') },
     ],
@@ -78,7 +78,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
     icon: 'M9 4h6v3H9z|M7 5.5H5v15h14v-15h-2|m9 13.5 2 2 4-4',
     head: {
       name: 'Sifeddine Taghelabet',
-      photo: '/img/team/sifeddine-taghelabet.webp',
+      photo: '/img/team/sifeddine-taghelabet-v2.webp',
       role: t('MOI Project Manager', 'مدير مشاريع وزارة الداخلية'),
       email: 'sifeddine@jamago.qa',
       link: '/sifeddine',
