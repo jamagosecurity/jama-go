@@ -173,7 +173,12 @@ export const DEPARTMENTS: TeamDepartment[] = [
     members: [
       { name: 'Rukshan', role: t('Technician', 'فني') },
       { name: 'Simam', role: t('Technician', 'فني') },
-      { name: 'Farzad', role: t('Technician', 'فني') },
+      {
+        name: 'Farzad',
+        role: t('Specialist Technician', 'فني متخصص'),
+        credentials: [t('MOI projects', 'مشاريع وزارة الداخلية'), t('Non-MOI projects', 'مشاريع خارج الوزارة'), t('Villas', 'الفلل')],
+        photo: '/img/team/farzad.webp',
+      },
     ],
   },
 ];
