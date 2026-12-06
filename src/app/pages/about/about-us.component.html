@@ -121,65 +121,88 @@
         <p class="jg-lead">{{ language.text('Engineers, MOI specialists, sales, installers and office staff — one team, from the first call to the last service visit.', 'مهندسون ومتخصصو وزارة الداخلية ومبيعات وفنيون وموظفو مكتب — فريق واحد من أول اتصال إلى آخر زيارة صيانة.') }}</p>
       </div>
 
-      @if (leaders.length) {
-        <div class="au-leaders">
-          @for (m of leaders; track m.name; let i = $index) {
-            <article class="au-leader" appReveal [revealDelay]="i * 80">
-              <div class="au-leader-photo">
-                @if (m.photo) { <img [src]="m.photo" [alt]="m.name" loading="lazy" /> }
-                @else { <span class="au-initials au-initials--lg" aria-hidden="true">{{ initials(m) }}</span> }
-              </div>
-              <div class="au-leader-body">
-                <span class="au-chip">{{ groupLabel(m.team) }}</span>
-                <h3>{{ m.name }}</h3>
-                <p class="au-role">{{ m.role }}</p>
-                <div class="au-leader-links">
-                  @if (m.email) { <a [href]="'mailto:' + m.email" dir="ltr">{{ m.email }}</a> }
-                  @if (m.link) { <a [routerLink]="m.link" class="jg-link">{{ language.text('View profile', 'عرض الملف') }} <span class="jg-arrow" aria-hidden="true">→</span></a> }
-                </div>
-              </div>
-            </article>
+      <!-- CEO -->
+      <article class="tm-ceo" appReveal>
+        <div class="tm-ceo-photo">
+          @if (ceo.photo) { <img [src]="ceo.photo" [alt]="ceo.name" width="800" height="1000" loading="lazy" /> }
+          @else { <span class="tm-initials" aria-hidden="true">{{ initials(ceo) }}</span> }
+        </div>
+        <div class="tm-ceo-body">
+          <p class="tm-kicker">{{ language.text('Leadership', 'القيادة') }}</p>
+          <h3>{{ ceo.name }}</h3>
+          <p class="tm-ceo-role">{{ say(ceo.role) }} · Jama Go</p>
+          @if (ceo.credentials?.length) {
+            <ul class="tm-chips">@for (c of ceo.credentials; track c.en) { <li>{{ say(c) }}</li> }</ul>
+          }
+          @if (ceo.link) {
+            <a class="tm-ceo-link" [routerLink]="ceo.link">{{ language.text('View full profile', 'عرض الملف الكامل') }} <span class="jg-arrow" aria-hidden="true">→</span></a>
           }
         </div>
+        <span class="tm-ceo-mark" aria-hidden="true">JAMA GO</span>
+      </article>
+
+      <!-- Rows of large cards under the General Manager: senior management, then management -->
+      @for (row of leaderRows; track row.key) {
+        <ul class="tm-leaders">
+          @for (p of row.people; track p.name; let i = $index) {
+            <li class="tm-leader" [class]="'tm-leader tm-tone-' + p.dept.tone" appReveal [revealDelay]="i * 90">
+              <figure class="tm-leader-photo">
+                @if (p.photo) { <img [src]="p.photo" [alt]="p.name" width="800" height="1000" loading="lazy" /> }
+                @else { <span class="tm-initials" aria-hidden="true">{{ initials(p) }}</span> }
+                <span class="tm-dept-tag">
+                  <i><svg viewBox="0 0 24 24" aria-hidden="true">@for (d of paths(p.dept.icon); track d) { <path [attr.d]="d" /> }</svg></i>
+                  <b>{{ say(p.dept.name) }}</b>
+                </span>
+              </figure>
+              <div class="tm-leader-body">
+                @if (row.label; as label) { <small class="tm-leader-label">{{ say(label) }}</small> }
+                <h4>{{ p.name }}</h4>
+                <p class="tm-leader-role">{{ say(p.role) }}</p>
+                @if (p.credentials?.length) {
+                  <ul class="tm-chips">@for (c of p.credentials; track c.en) { <li>{{ say(c) }}</li> }</ul>
+                }
+                @if (p.email || p.link) {
+                  <div class="tm-links">
+                    @if (p.email) { <a [href]="'mailto:' + p.email" dir="ltr">{{ p.email }}</a> }
+                    @if (p.link) { <a [routerLink]="p.link">{{ language.text('View profile', 'عرض الملف') }} <span class="jg-arrow" aria-hidden="true">→</span></a> }
+                  </div>
+                }
+              </div>
+            </li>
+          }
+        </ul>
       }
 
-      <div class="au-tools">
-        <div class="au-filters" role="tablist" [attr.aria-label]="language.text('Filter by team', 'تصفية حسب القسم')">
-          <button type="button" role="tab" [attr.aria-selected]="filter() === 'all'" [class.on]="filter() === 'all'" (click)="filter.set('all')">
-            {{ language.text('Everyone', 'الجميع') }} <small>{{ teamSize }}</small>
-          </button>
-          @for (g of groups; track g.key) {
-            @if (counts().get(g.key)) {
-              <button type="button" role="tab" [attr.aria-selected]="filter() === g.key" [class.on]="filter() === g.key" (click)="filter.set(g.key)">
-                {{ language.text(g.en, g.ar) }} <small>{{ counts().get(g.key) }}</small>
-              </button>
-            }
-          }
-        </div>
-        <label class="au-search">
-          <svg class="jg-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-          <input type="search" [value]="query()" (input)="onSearch($event)" [placeholder]="language.text('Search a name or role', 'ابحث بالاسم أو الوظيفة')" [attr.aria-label]="language.text('Search the team', 'ابحث في الفريق')" />
-        </label>
+      <!-- Everyone else: one equal card each, in department order, the department shown on the card -->
+      <div class="tm-people-head">
+        <h3>{{ language.text('Our team', 'فريقنا') }}</h3>
+        <span>{{ language.text(departments.length + ' departments · ' + teamSize + ' people', departments.length + ' أقسام · ' + teamSize + ' شخصاً') }}</span>
       </div>
-
-      <ul class="au-grid">
-        @for (m of shown(); track $index) {
-          <li class="au-card" [class.au-card--empty]="!m.name">
-            <div class="au-photo">
-              @if (m.photo) { <img [src]="m.photo" [alt]="m.name" loading="lazy" /> }
-              @else if (m.name) { <span class="au-initials" aria-hidden="true">{{ initials(m) }}</span> }
-              @else {
-                <svg class="au-silhouette" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4" /><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" /></svg>
+      <ul class="tm-people">
+        @for (p of people; track p.name; let i = $index) {
+          <li class="tm-person" [class]="'tm-person tm-tone-' + p.dept.tone" appReveal [revealDelay]="(i % 4) * 70">
+            <div class="tm-person-photo">
+              @if (p.photo) { <img [src]="p.photo" [alt]="p.name" width="800" height="1000" loading="lazy" /> }
+              @else { <span class="tm-initials" aria-hidden="true">{{ initials(p) }}</span> }
+              <span class="tm-dept-tag">
+                <i><svg viewBox="0 0 24 24" aria-hidden="true">@for (d of paths(p.dept.icon); track d) { <path [attr.d]="d" /> }</svg></i>
+                <b>{{ say(p.dept.name) }}</b>
+              </span>
+            </div>
+            <div class="tm-person-body">
+              <h4>{{ p.name }}</h4>
+              <p>{{ say(p.role) }}</p>
+              @if (p.credentials?.length) {
+                <ul class="tm-chips">@for (c of p.credentials; track c.en) { <li>{{ say(c) }}</li> }</ul>
+              }
+              @if (p.email || p.link) {
+                <div class="tm-links">
+                  @if (p.email) { <a [href]="'mailto:' + p.email" dir="ltr">{{ p.email }}</a> }
+                  @if (p.link) { <a [routerLink]="p.link">{{ language.text('View profile', 'عرض الملف') }} <span class="jg-arrow" aria-hidden="true">→</span></a> }
+                </div>
               }
             </div>
-            <div class="au-card-body">
-              <h3>{{ m.name || language.text('Team member', 'عضو الفريق') }}</h3>
-              <p class="au-role">{{ m.role || language.text('Name & photo coming soon', 'الاسم والصورة قريباً') }}</p>
-              <span class="au-chip">{{ groupLabel(m.team) }}</span>
-            </div>
           </li>
-        } @empty {
-          <li class="au-none">{{ language.text('No one matches that search.', 'لا توجد نتائج مطابقة.') }}</li>
         }
       </ul>
     </div>

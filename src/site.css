@@ -1,21 +1,21 @@
 /* Shared design tokens and sections for the public website. */
 :root {
-  --jg-navy: #0b2028;
-  --jg-navy-2: #18343d;
-  --jg-ink: #112d32;
-  --jg-text: #324849;
-  --jg-muted: #4e6365;
-  --jg-blue: #226269;
-  --jg-blue-deep: #194a53;
-  --jg-blue-soft: #e4efed;
-  --jg-mint: #a9e4ce;
-  --jg-accent: #136b61;
+  --jg-navy: #0b2340;
+  --jg-navy-2: #143559;
+  --jg-ink: #0e2a47;
+  --jg-text: #34495e;
+  --jg-muted: #52667a;
+  --jg-blue: #2b8fd6;
+  --jg-blue-deep: #1b6fae;
+  --jg-blue-soft: #e7f2fb;
+  --jg-mint: #f6a54a;
+  --jg-accent: #1f7fc6;
   --jg-accent-bright: var(--jg-mint);
-  --jg-accent-deep: #0d504d;
-  --jg-accent-soft: #e7f3ed;
+  --jg-accent-deep: #155f99;
+  --jg-accent-soft: #e8f2fb;
   --jg-wa-1: #25d366;
   --jg-wa-2: #128c7e;
-  --jg-tint: #f5f7f3;
+  --jg-tint: #f5f8fc;
   --jg-line: rgba(11, 18, 32, 0.09);
   --jg-line-strong: rgba(11, 18, 32, 0.16);
   --jg-shadow: 0 24px 60px -34px rgba(11, 18, 32, 0.45);

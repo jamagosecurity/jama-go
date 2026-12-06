@@ -1,0 +1,187 @@
+<main class="jg-page gm">
+  <!-- ===== Hero ===== -->
+  <section class="gm-hero" aria-labelledby="gm-title">
+    <div class="jg-wrap gm-hero-grid">
+      <div class="gm-hero-copy">
+        <nav class="gm-crumbs" [attr.aria-label]="language.text('Breadcrumb', 'مسار التنقل')">
+          <a routerLink="/">{{ language.text('Home', 'الرئيسية') }}</a><span aria-hidden="true">/</span>
+          <a routerLink="/about/company" fragment="team">{{ language.text('Our team', 'فريقنا') }}</a><span aria-hidden="true">/</span>
+          <span>{{ language.text('General Manager', 'المدير العام') }}</span>
+        </nav>
+        <p class="gm-kicker gm-in" style="--d: 0">{{ language.text('General Manager & CEO · Jama Go', 'المدير العام والرئيس التنفيذي · جاما جو') }}</p>
+        <h1 id="gm-title" class="gm-in" style="--d: 1">Mohammad <em>Abdel Hakeem</em></h1>
+        <p class="gm-tagline gm-in" style="--d: 2">{{ language.text('The vision behind every Jama Go MOI project.', 'الرؤية وراء كل مشروع لجاما جو مع وزارة الداخلية.') }}</p>
+        <p class="gm-lead gm-in" style="--d: 3">{{ language.text(
+          'An MOI certified engineer who plans how Jama Go designs, installs and gets every MOI project approved — and an entrepreneur who has co-founded businesses beyond security.',
+          'مهندس معتمد من وزارة الداخلية يخطط لطريقة تصميم جاما جو لكل مشروع وتركيبه واعتماده — ورائد أعمال شارك في تأسيس مشاريع خارج مجال الأمن.') }}</p>
+        <ul class="gm-creds gm-in" style="--d: 4">
+          @for (c of credentials; track c.en) { <li>{{ language.text(c.en, c.ar) }}</li> }
+        </ul>
+        <div class="gm-actions gm-in" style="--d: 5">
+          <a class="jg-btn jg-btn--primary" routerLink="/contact" fragment="enquiry">{{ language.text('Plan your MOI project', 'خطط لمشروعك مع الوزارة') }}</a>
+          <a class="gm-wa" [href]="whatsappHref" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="whatsappPath" /></svg>
+            {{ language.text('WhatsApp Jama Go', 'واتساب جاما جو') }}
+          </a>
+        </div>
+      </div>
+
+      <figure class="gm-portrait gm-in" style="--d: 1">
+        <div class="gm-portrait-frame">
+          <img [src]="photo" alt="Mohammad Abdel Hakeem, General Manager and CEO of Jama Go" width="800" height="1000" fetchpriority="high" />
+        </div>
+        <span class="gm-sign" aria-hidden="true">GM · CEO</span>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===== At a glance ===== -->
+  <section class="gm-glance" [attr.aria-label]="language.text('At a glance', 'لمحة سريعة')">
+    <div class="jg-wrap gm-glance-grid">
+      <div class="gm-glance-item" appReveal>
+        <strong dir="ltr"><span dir="ltr" [appCountUp]="500" countSuffix="+">500+</span></strong>
+        <span>{{ language.text('MOI projects completed by Jama Go', 'مشروع لوزارة الداخلية أنجزته جاما جو') }}</span>
+      </div>
+      <div class="gm-glance-item" appReveal [revealDelay]="80">
+        <strong>MOI-SSD</strong>
+        <span>{{ language.text('Approved contractor he leads', 'مقاول معتمد يقوده') }}</span>
+      </div>
+      <div class="gm-glance-item" appReveal [revealDelay]="160">
+        <strong dir="ltr">3</strong>
+        <span>{{ language.text('Businesses he leads or co-founded', 'شركات يقودها أو شارك في تأسيسها') }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== About Mohammad + his message ===== -->
+  <section class="jg-section gm-about" aria-labelledby="gm-about-title">
+    <div class="jg-wrap gm-about-grid">
+      <div class="gm-about-bio" appReveal>
+        <p class="jg-kicker">{{ language.text('About', 'نبذة عن') }}</p>
+        <h2 id="gm-about-title" class="jg-h2">Mohammad <span class="jg-accent">Abdel Hakeem</span></h2>
+        <p>{{ language.text(
+          'Mohammad Abdel Hakeem is the General Manager & CEO of Jama Go Security and an MOI certified engineer. He leads the company\'s MOI-SSD work — planning how every project is designed, installed and approved — and the team of engineers, MOI specialists and installers who deliver it across Qatar.',
+          'محمد عبد الحكيم هو المدير العام والرئيس التنفيذي لجاما جو للأنظمة الأمنية ومهندس معتمد من وزارة الداخلية. يقود أعمال الشركة مع MOI-SSD — ويخطط لطريقة تصميم كل مشروع وتركيبه واعتماده — ويقود فريق المهندسين ومتخصصي الوزارة والفنيين الذين ينفذونها في جميع أنحاء قطر.') }}</p>
+        <p>{{ language.text(
+          'Beyond security, he is an entrepreneur: he co-founded Jama Q Glass, a glass and mirror company in Doha, and Ahla Haja, a North African restaurant in Doha.',
+          'وخارج مجال الأمن هو رائد أعمال: شارك في تأسيس جاما كيو جلاس للزجاج والمرايا في الدوحة، ومطعم أحلى حاجة لمأكولات شمال أفريقيا في الدوحة.') }}</p>
+      </div>
+
+      <figure class="gm-message" appReveal [revealDelay]="100">
+        <span class="gm-quote-mark" aria-hidden="true">“</span>
+        <p class="gm-message-kicker">{{ language.text('A message from Mohammad', 'كلمة من محمد') }}</p>
+        <blockquote>
+          <p>{{ language.text(
+            'Every building in Qatar deserves security that is planned properly, approved first time and looked after for years — not just installed.',
+            'كل مبنى في قطر يستحق نظاماً أمنياً مخططاً بشكل صحيح، يُعتمد من المرة الأولى ويُعتنى به لسنوات — لا مجرد تركيب.') }}</p>
+          <p>{{ language.text(
+            'That is the promise Jama Go was built on, and it is the promise we will keep as we grow: stronger teams, smarter systems and the trust of every client who calls us. Qatar is building its future, and we intend to help protect it — one well-done project at a time.',
+            'هذا هو الوعد الذي قامت عليه جاما جو، وهو الوعد الذي سنحافظ عليه ونحن ننمو: فرق أقوى وأنظمة أذكى وثقة كل عميل يتصل بنا. قطر تبني مستقبلها، ونحن عازمون على المساهمة في حمايته — مشروعاً متقناً بعد آخر.') }}</p>
+        </blockquote>
+        <figcaption>
+          <img [src]="photo" alt="" width="800" height="1000" loading="lazy" />
+          <span><strong>Mohammad Abdel Hakeem</strong><small>{{ language.text('General Manager & CEO, Jama Go', 'المدير العام والرئيس التنفيذي، جاما جو') }}</small></span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="jg-wrap">
+      <h3 class="gm-ahead-title" appReveal>{{ language.text('Looking ahead', 'نظرة إلى المستقبل') }}</h3>
+      <ul class="gm-ahead">
+        @for (a of ahead; track a.en; let i = $index) {
+          <li [class]="'gm-ahead-item gm-tone-' + a.tone" appReveal [revealDelay]="i * 90">
+            <span class="gm-pillar-ic" aria-hidden="true"><svg viewBox="0 0 24 24">@for (d of paths(a.icon); track d) { <path [attr.d]="d" /> }</svg></span>
+            <div><strong>{{ language.text(a.en, a.ar) }}</strong><p>{{ language.text(a.textEn, a.textAr) }}</p></div>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Vision ===== -->
+  <section class="jg-section gm-vision" aria-labelledby="gm-vision-title">
+    <div class="jg-wrap">
+      <div class="jg-head jg-head--center" appReveal>
+        <p class="jg-kicker">{{ language.text('His vision for MOI projects', 'رؤيته لمشاريع وزارة الداخلية') }}</p>
+        <h2 id="gm-vision-title" class="jg-h2">{{ language.text('Planned first. Approved first time.', 'تخطيط أولاً. اعتماد من المرة الأولى.') }}</h2>
+        <p class="jg-lead">{{ language.text(
+          'Mohammad sets the plan every Jama Go MOI project follows — so clients get a system that is designed right, installed neatly and approved without delays.',
+          'يضع محمد الخطة التي يتبعها كل مشروع لجاما جو مع وزارة الداخلية — ليحصل العميل على نظام مصمم بشكل صحيح ومركب بإتقان ومعتمد دون تأخير.') }}</p>
+      </div>
+      <ol class="gm-pillars">
+        @for (v of vision; track v.n; let i = $index) {
+          <li class="gm-pillar" [class]="'gm-pillar gm-tone-' + v.tone" appReveal [revealDelay]="i * 90">
+            <span class="gm-pillar-n" aria-hidden="true">{{ v.n }}</span>
+            <span class="gm-pillar-ic" aria-hidden="true"><svg viewBox="0 0 24 24">@for (d of paths(v.icon); track d) { <path [attr.d]="d" /> }</svg></span>
+            <h3>{{ language.text(v.en, v.ar) }}</h3>
+            <p>{{ language.text(v.textEn, v.textAr) }}</p>
+          </li>
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== Ventures ===== -->
+  <section class="jg-section jg-dark gm-ventures" aria-labelledby="gm-ventures-title">
+    <div class="jg-wrap">
+      <div class="jg-head jg-head--center" appReveal>
+        <p class="jg-kicker">{{ language.text('Entrepreneur', 'رائد أعمال') }}</p>
+        <h2 id="gm-ventures-title" class="jg-h2">{{ language.text('Building businesses in Qatar.', 'يبني الأعمال في قطر.') }}</h2>
+      </div>
+      <ul class="gm-venture-list">
+        @for (v of ventures; track v.nameEn; let i = $index) {
+          <li class="gm-venture" [class]="'gm-venture gm-tone-' + v.tone" appReveal [revealDelay]="i * 90">
+            <div class="gm-venture-img" [class]="'gm-venture-img gm-panel-' + v.panel">
+              <img class="gm-venture-logo" [src]="v.logo" [alt]="language.text(v.nameEn, v.nameAr) + ' logo'" loading="lazy" />
+              <span class="gm-venture-role">{{ language.text(v.roleEn, v.roleAr) }}</span>
+            </div>
+            <div class="gm-venture-body">
+              <h3>{{ language.text(v.nameEn, v.nameAr) }}</h3>
+              <p>{{ language.text(v.textEn, v.textAr) }}</p>
+              @if (v.link) { <a [routerLink]="v.link" class="gm-venture-link">{{ language.text('Visit Jama Go', 'زيارة جاما جو') }} <span class="jg-arrow" aria-hidden="true">→</span></a> }
+              @if (v.href) { <a [href]="v.href" target="_blank" rel="noopener" class="gm-venture-link">{{ language.text('Visit website', 'زيارة الموقع') }} <span class="jg-arrow" aria-hidden="true">↗</span></a> }
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Standards ===== -->
+  <section class="jg-section jg-section--tint gm-standards" aria-labelledby="gm-standards-title">
+    <div class="jg-wrap gm-standards-grid">
+      <div appReveal>
+        <p class="jg-kicker">{{ language.text('What he stands for', 'ما يؤمن به') }}</p>
+        <h2 id="gm-standards-title" class="jg-h2">{{ language.text('The standard he sets for every team.', 'المعيار الذي يضعه لكل فريق.') }}</h2>
+        <p class="jg-lead">{{ language.text(
+          'From the first site survey to the service visits years later, every Jama Go engineer, MOI specialist and installer works to the same standard.',
+          'من أول معاينة للموقع إلى زيارات الصيانة بعد سنوات، يعمل كل مهندس ومتخصص وفني في جاما جو بالمعيار نفسه.') }}</p>
+        <a class="jg-link gm-team-link" routerLink="/about/company" fragment="team">{{ language.text('Meet the team he leads', 'تعرّف على الفريق الذي يقوده') }} <span class="jg-arrow" aria-hidden="true">→</span></a>
+      </div>
+      <ul class="gm-values">
+        @for (v of values; track v.en; let i = $index) {
+          <li appReveal [revealDelay]="i * 80">
+            <span class="gm-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+            <div><strong>{{ language.text(v.en, v.ar) }}</strong><p>{{ language.text(v.textEn, v.textAr) }}</p></div>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== Call to action ===== -->
+  <section class="jg-section gm-cta" aria-labelledby="gm-cta-title">
+    <div class="jg-wrap">
+      <div class="gm-cta-panel" appReveal>
+        <div>
+          <h2 id="gm-cta-title">{{ language.text('Planning an MOI project?', 'تخطط لمشروع مع وزارة الداخلية؟') }}</h2>
+          <p>{{ language.text('Talk to the team Mohammad leads — free site survey and a clear, itemised quotation.', 'تحدث مع الفريق الذي يقوده محمد — معاينة مجانية للموقع وعرض سعر واضح ومفصل.') }}</p>
+        </div>
+        <div class="gm-cta-btns">
+          <a class="jg-btn jg-btn--white" routerLink="/contact" fragment="enquiry">{{ language.text('Book a free site survey', 'احجز معاينة مجانية') }}</a>
+          <a class="gm-wa gm-wa--light" [href]="phoneHref" dir="ltr">+974 3064 4006</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

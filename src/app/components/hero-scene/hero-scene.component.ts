@@ -14,11 +14,14 @@ import {
 import type { HeroSceneHandle } from './hero-scene.engine';
 
 /**
- * The hero's big screen as a real-time 3D viewport (three.js): the DSA plan draws itself, the walls rise, the
- * cameras mount and throw their coverage, a DIA scan sweeps through and the building is approved.
+ * The home hero's full-bleed 3D world (three.js): a night city around one building, where the DSA plan draws
+ * itself, the walls rise, the cameras mount and throw their coverage, a DIA scan sweeps through and the building
+ * is approved.
  *
- * three.js is loaded only in the browser, after the page is on screen, as its own chunk. Until it is ready — and
- * where WebGL is missing — the host shows its fallback background. Decorative: every fact is also in the text.
+ * Fills its positioned parent. `frame` is an element of the page's layout: the building is centred on it and
+ * sized to fit it, so the text keeps its side whatever the screen. three.js is loaded only in the browser, after
+ * the page is on screen, as its own chunk; until then (and where WebGL is missing) the host's night gradient
+ * shows. Decorative: every fact in it is also in the text.
  */
 @Component({
   selector: 'app-hero-scene',
@@ -27,10 +30,17 @@ import type { HeroSceneHandle } from './hero-scene.engine';
   host: { 'aria-hidden': 'true', '[class.is-ready]': 'ready()', '[class.no-webgl]': 'failed()' },
   template: `<canvas #canvas></canvas><div class="h3-labels" #labels></div>`,
   styles: `
-    :host { position: absolute; inset: 0; display: block; overflow: hidden; background: #0b161b; }
-    canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
+    :host {
+      position: absolute;
+      inset: 0;
+      display: block;
+      overflow: hidden;
+      background:
+        radial-gradient(60% 55% at 70% 62%, rgb(29 90 92 / 38%), transparent 70%),
+        linear-gradient(180deg, #020509 0%, #06121b 45%, #0b2340 100%);
+    }
+    canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; }
     :host(.is-ready) canvas { opacity: 1; }
-    :host(.no-webgl) { background: #0b161b url('/img/site/plans-desk-sm.webp') center / cover; }
     .h3-labels { position: absolute; inset: 0; pointer-events: none; }
     .h3-labels ::ng-deep .h3-chip {
       position: absolute;
@@ -56,6 +66,8 @@ import type { HeroSceneHandle } from './hero-scene.engine';
 export class HeroSceneComponent {
   /** Which MOI step to play: 0 DSA design, 1 installation, 2 DIA inspection, 3 MOI approval. */
   readonly stage = input(0);
+  /** The part of the page the building should fill. */
+  readonly frame = input<HTMLElement | null>(null);
   /** Fires once the first frame is on screen, or straight away if the scene cannot run. */
   readonly loaded = output<void>();
 
@@ -97,7 +109,6 @@ export class HeroSceneComponent {
         this.handle = engine.createHeroScene(canvas, this.labels().nativeElement, {
           still: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
           compact: window.matchMedia('(max-width: 740px)').matches,
-          background: '#0b161b',
           onReady: () => {
             this.ready.set(true);
             this.loaded.emit();
@@ -108,12 +119,38 @@ export class HeroSceneComponent {
         return;
       }
       const handle = this.handle;
+      const hostEl = this.host.nativeElement;
+
+      // Centre the building on the layout's frame element, and keep it there as the page reflows.
+      const fit = () => {
+        const frame = this.frame();
+        const h = hostEl.getBoundingClientRect();
+        if (!frame || !h.width || !h.height) return;
+        const f = frame.getBoundingClientRect();
+        handle.setFrame(
+          (f.left + f.width / 2 - h.left) / h.width,
+          (f.top + f.height / 2 - h.top) / h.height,
+          f.width / h.width,
+          f.height / h.height,
+        );
+      };
+      fit();
       handle.setStage(this.stage());
 
-      // Keep the drawing buffer the size of the screen it sits in.
-      const resize = new ResizeObserver(() => handle.resize());
-      resize.observe(this.host.nativeElement);
-      cleanups.push(() => resize.disconnect());
+      const resize = new ResizeObserver(() => {
+        handle.resize();
+        fit();
+      });
+      resize.observe(hostEl);
+      const frameEl = this.frame();
+      if (frameEl) resize.observe(frameEl);
+      // Fonts and the entrance animations settle after the first layout.
+      const late = setTimeout(fit, 1500);
+      document.fonts?.ready.then(() => !destroyed && fit());
+      cleanups.push(() => {
+        resize.disconnect();
+        clearTimeout(late);
+      });
 
       // Only render while the hero is on screen and the tab is visible.
       let onScreen = true;
@@ -122,7 +159,7 @@ export class HeroSceneComponent {
         onScreen = entry.isIntersecting;
         sync();
       });
-      seen.observe(this.host.nativeElement);
+      seen.observe(hostEl);
       document.addEventListener('visibilitychange', sync);
       cleanups.push(() => {
         seen.disconnect();
@@ -137,7 +174,7 @@ export class HeroSceneComponent {
         cleanups.push(() => window.removeEventListener('pointermove', move));
       }
 
-      // A lost GPU context (driver reset, too many tabs) leaves a black box: fall back to the still picture.
+      // A lost GPU context (driver reset, too many tabs) would leave a black box: fall back to the gradient.
       const lost = (e: Event) => {
         e.preventDefault();
         this.ready.set(false);

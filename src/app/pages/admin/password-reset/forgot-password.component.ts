@@ -11,7 +11,7 @@ import { getApiErrorMessage } from '../../../utils/api-error.util';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="rp">
-      <div class="rp-cover"><img src="/JamaGoLogo-navy.png" alt="Jama Go" /><p>Password help</p></div>
+      <div class="rp-cover"><img src="/JamaGoLogo-trim.png" alt="Jama Go" /><p>Password help</p></div>
       <form class="rp-body" (submit)="$event.preventDefault(); send()">
         <h1>Forgot your password?</h1>
         <p class="lead">Enter the email you sign in with. We will send you a link to set a new password.</p>

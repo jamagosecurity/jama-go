@@ -11,7 +11,7 @@ import { getApiErrorMessage } from '../../../utils/api-error.util';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="rp">
-      <div class="rp-cover"><img src="/JamaGoLogo-navy.png" alt="Jama Go" /><p>Password help</p></div>
+      <div class="rp-cover"><img src="/JamaGoLogo-trim.png" alt="Jama Go" /><p>Password help</p></div>
       @if (!email || !token) {
         <div class="rp-body">
           <h1>This link is incomplete</h1>

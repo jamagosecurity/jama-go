@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { RevealDirective } from '../../directives/reveal.directive';
@@ -6,7 +6,7 @@ import { CountUpDirective } from '../../directives/count-up.directive';
 import { LanguageService } from '../../services/language.service';
 import { siteImage } from '../../utils/site-image';
 import { WHATSAPP_PATH } from '../../utils/whatsapp-icon';
-import { TEAM, TEAM_GROUPS, TeamGroup, TeamMember } from './team.data';
+import { CEO, DEPARTMENTS, LEADERSHIP_ROWS, TEAM_SIZE, TeamDepartment, TeamMember, Text2 } from './team.data';
 
 /** About Us: the company story, what it stands for, and the whole team. */
 @Component({
@@ -23,27 +23,20 @@ export class AboutUsComponent {
   protected readonly whatsappPath = WHATSAPP_PATH;
   protected readonly whatsappHref = 'https://wa.me/97430644006?text=Hello%20Jama%20Go%2C%20I%20would%20like%20a%20free%20site%20survey.';
 
-  protected readonly groups = TEAM_GROUPS;
-  protected readonly leaders = TEAM.filter((m) => m.featured);
-  private readonly members = TEAM.filter((m) => !m.featured);
-  protected readonly teamSize = TEAM.length;
-
-  protected readonly filter = signal<TeamGroup | 'all'>('all');
-  protected readonly query = signal('');
-
-  protected readonly counts = computed(() => {
-    const c = new Map<string, number>();
-    for (const m of TEAM) c.set(m.team, (c.get(m.team) ?? 0) + 1);
-    return c;
-  });
-
-  protected readonly shown = computed(() => {
-    const f = this.filter();
-    const q = this.query().trim().toLowerCase();
-    return this.members.filter((m) =>
-      (f === 'all' || m.team === f) &&
-      (!q || `${m.name} ${m.role} ${this.groupLabel(m.team)}`.toLowerCase().includes(q)));
-  });
+  protected readonly ceo = CEO;
+  protected readonly departments = DEPARTMENTS;
+  /** Everyone after the General Manager, department by department, the head first. */
+  private readonly everyone: (TeamMember & { dept: TeamDepartment })[] = DEPARTMENTS.flatMap((dept) =>
+    [...(dept.head ? [dept.head] : []), ...dept.members].map((m) => ({ ...m, dept })));
+  /** The rows of large cards under the General Manager. */
+  protected readonly leaderRows = LEADERSHIP_ROWS.map((row) => ({
+    key: row.key,
+    label: row.label,
+    people: row.names.map((name) => this.everyone.find((p) => p.name === name)).filter((p) => p !== undefined),
+  }));
+  /** Everyone else: one equal card each. */
+  protected readonly people = this.everyone.filter((p) => !LEADERSHIP_ROWS.some((row) => row.names.includes(p.name)));
+  protected readonly teamSize = TEAM_SIZE;
 
   protected readonly values = [
     { en: 'Honest advice', ar: 'نصيحة صادقة', textEn: 'We recommend what the site needs, not the most expensive option on the shelf.', textAr: 'نوصي بما يحتاجه الموقع فعلاً، لا بالخيار الأغلى.', icon: 'M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7z|M9 12l2 2 4-4' },
@@ -66,9 +59,9 @@ export class AboutUsComponent {
     });
   }
 
-  protected groupLabel(key: TeamGroup): string {
-    const g = TEAM_GROUPS.find((x) => x.key === key)!;
-    return this.language.text(g.en, g.ar);
+  /** A two-language text in the current language. */
+  protected say(text: Text2): string {
+    return this.language.text(text.en, text.ar);
   }
 
   protected initials(m: TeamMember): string {
@@ -76,6 +69,4 @@ export class AboutUsComponent {
   }
 
   protected paths(d: string): string[] { return d.split('|'); }
-
-  protected onSearch(e: Event): void { this.query.set((e.target as HTMLInputElement).value); }
 }

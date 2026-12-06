@@ -86,6 +86,11 @@ export const routes: Routes = [
       import('./pages/sifeddine/sifeddine-landing.component').then((m) => m.SifeddineLandingComponent),
   },
   {
+    path: 'mohammad-abdel-hakeem',
+    title: 'Mohammad Abdel Hakeem — General Manager & CEO | Jama Go Security Qatar',
+    loadComponent: () => import('./pages/gm/gm-profile.component').then((m) => m.GmProfileComponent),
+  },
+  {
     path: 'register',
     canActivate: [guestGuard],
     title: 'Client Registration — Jama Go',

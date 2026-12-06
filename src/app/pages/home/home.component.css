@@ -35,7 +35,7 @@
 
 .intro-lead {
   max-width: 31rem;
-  color: #bfcecf;
+  color: #c3d1df;
   font-size: clamp(1rem, 1.27vw, 1.14rem);
   line-height: 1.7;
 }
@@ -54,7 +54,7 @@
 }
 
 .intro-survey:hover {
-  background: #ceefdf;
+  background: #ffbd73;
 }
 
 .intro-explore {
@@ -121,7 +121,7 @@
   white-space: nowrap;
   unicode-bidi: isolate;
 }
-.intro-proof dt { grid-area: label; margin-top: 2px; color: #4e6365; font-size: .8rem; font-weight: 500; line-height: 1.3; }
+.intro-proof dt { grid-area: label; margin-top: 2px; color: #52667a; font-size: .8rem; font-weight: 500; line-height: 1.3; }
 
 /* "Our services": a mint badge instead of a plain line label. */
 .services-badge {
@@ -174,17 +174,17 @@
   box-shadow: none;
 }
 #sectors .jg-tile-photo h3 { color: #fff !important; }
-#sectors .jg-tile-photo p { color: #e1e9e5; max-width: 42ch; }
+#sectors .jg-tile-photo p { color: #e1e9f1; max-width: 42ch; }
 #sectors .jg-tag { border-radius: 4px; margin-bottom: 7px; background: var(--tint); color: var(--c2); }
 #team .jg-roles li { background: transparent; border: 0; border-bottom: 1px solid var(--jg-line-strong); border-radius: 0; padding: 12px 0; }
 
 .process-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: clamp(28px,5vw,76px); }
 .project-process .jg-head { margin-bottom: 32px; }
-.process-photo { margin: 0; overflow: hidden; border-radius: 12px; background: #20383c; }
+.process-photo { margin: 0; overflow: hidden; border-radius: 12px; background: #1c3550; }
 .process-photo img { display: block; width: 100%; height: auto; aspect-ratio: 1.25; object-fit: cover; }
 .process-stages { list-style: none; margin: 0; padding: 0; }
-.process-stages > li { border-top: 1px solid #395157; }
-.process-stages > li:last-child { border-bottom: 1px solid #395157; }
+.process-stages > li { border-top: 1px solid #34506e; }
+.process-stages > li:last-child { border-bottom: 1px solid #34506e; }
 .process-stages button {
   display: flex;
   align-items: center;
@@ -201,9 +201,9 @@
 }
 .process-stages button[aria-expanded="true"] { color: var(--jg-mint); }
 .process-body { padding-bottom: 20px; }
-.process-body p { color: #c2d2d1; }
+.process-body p { color: #c3d1df; }
 .process-body ul { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; margin: 14px 0 0; padding: 0; }
-.process-body li { display: flex; align-items: center; gap: 7px; font-size: .84rem; color: #dfe9e5; }
+.process-body li { display: flex; align-items: center; gap: 7px; font-size: .84rem; color: #dfe8f1; }
 .process-body li::before { content: ""; width: 8px; height: 4px; border: solid #e3bb7e; border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg); }
 
 @media (min-width: 741px) {
@@ -332,7 +332,7 @@
 
 /* ===== Command-centre hero (2026-12-05): Qatar map with a radar beam out of Doha, data running to each city,
    live camera feeds floating over it; the whole stage tilts with the pointer. ===== */
-.home-intro { background: radial-gradient(55% 75% at 76% 50%, rgb(35 181 157 / 11%), transparent 70%), var(--jg-navy); }
+.home-intro { background: radial-gradient(55% 75% at 76% 50%, rgb(43 143 214 / 11%), transparent 70%), var(--jg-navy); }
 
 /* Terminal line under the headline: "> Installing CCTV_" — the system name decodes in, one after another. */
 .hero-terminal {
@@ -345,15 +345,15 @@
   font: 600 clamp(.98rem, 1.3vw, 1.18rem)/1.9 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 .t-prompt { color: #ff4d5a; font-weight: 800; }
-.t-key { color: #8fb0b1; }
+.t-key { color: #9fb3c8; }
 .hero-terminal b {
   padding: 0 10px;
   color: #fff;
   font-weight: 700;
   white-space: nowrap;
-  border: 1px solid rgb(169 228 206 / 30%);
+  border: 1px solid rgb(91 176 240 / 30%);
   border-radius: 6px;
-  background: rgb(169 228 206 / 10%);
+  background: rgb(91 176 240 / 10%);
 }
 .t-caret { width: .55em; height: 1.15em; background: var(--jg-mint); animation: t-caret 1s steps(1) infinite; }
 @keyframes t-caret { 50% { opacity: 0; } }
@@ -373,8 +373,8 @@
   position: absolute;
   inset: 4% -4% -6% -4%;
   background:
-    linear-gradient(rgb(169 228 206 / 7%) 1px, transparent 1px) 0 0 / 30px 30px,
-    linear-gradient(90deg, rgb(169 228 206 / 7%) 1px, transparent 1px) 0 0 / 30px 30px;
+    linear-gradient(rgb(91 176 240 / 7%) 1px, transparent 1px) 0 0 / 30px 30px,
+    linear-gradient(90deg, rgb(91 176 240 / 7%) 1px, transparent 1px) 0 0 / 30px 30px;
   -webkit-mask: radial-gradient(closest-side, #000 40%, transparent);
   mask: radial-gradient(closest-side, #000 40%, transparent);
   transform: translateZ(-40px);
@@ -390,11 +390,11 @@
   gap: 14px;
   height: 40px;
   padding: 0 14px;
-  color: #8fb0b1;
+  color: #9fb3c8;
   font: 600 .66rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   letter-spacing: .14em;
   text-transform: uppercase;
-  border: 1px solid rgb(169 228 206 / 16%);
+  border: 1px solid rgb(91 176 240 / 16%);
   border-radius: 10px;
   background: rgb(6 24 32 / 78%);
   transform: translateZ(30px);
@@ -416,7 +416,7 @@
   z-index: 2;
   overflow: hidden;
   aspect-ratio: 16 / 10;
-  border: 1px solid rgb(169 228 206 / 32%);
+  border: 1px solid rgb(91 176 240 / 32%);
   border-radius: 12px;
   background: #0b1f27;
   box-shadow: 0 30px 60px -26px rgb(0 0 0 / 85%);
@@ -440,7 +440,7 @@
 .cc-feed--small.cc-feed--b { top: 37cqw; animation-delay: 1.4s; }
 
 /* Main screen: a 3D viewport between a CAD title bar and command line. No scan lines over the render. */
-.cc-feed--main { --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: #0b161b; }
+.cc-feed--main { --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: #081a30; }
 .cc-feed--main::after { display: none; }
 .cc-feed--main app-hero-scene { inset: 24px 0; }
 /* Small feeds: the camera pans slowly side to side. */
@@ -454,7 +454,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 72%, rgb(169 228 206 / 14%) 97%, rgb(225 255 242 / 85%) 99.6%, transparent 100%);
+  background: linear-gradient(180deg, transparent 72%, rgb(91 176 240 / 14%) 97%, rgb(225 255 242 / 85%) 99.6%, transparent 100%);
   transform: translateY(-100%);
   animation: cam-scan 5s ease-in-out 1.6s infinite;
 }
@@ -471,7 +471,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #e6f4ef;
+  color: #e8f1fa;
   font-size: .58rem;
   font-weight: 700;
   letter-spacing: .12em;
@@ -507,20 +507,20 @@
   80% { left: 32%; top: 46%; }
 }
 /* The 3D screen's CAD chrome: file and layers on top, viewport name, the command line at the bottom. */
-.cad-bar, .cad-cmd { position: absolute; inset-inline: 0; z-index: 3; display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 10px; font: 600 .58rem/1 var(--mono); white-space: nowrap; background: #11232b; }
-.cad-bar { top: 0; justify-content: space-between; color: #e6f4ef; border-bottom: 1px solid rgb(169 228 206 / 14%); }
+.cad-bar, .cad-cmd { position: absolute; inset-inline: 0; z-index: 3; display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 10px; font: 600 .58rem/1 var(--mono); white-space: nowrap; background: #0f2540; }
+.cad-bar { top: 0; justify-content: space-between; color: #e8f1fa; border-bottom: 1px solid rgb(91 176 240 / 14%); }
 .cad-file { display: inline-flex; align-items: center; gap: 7px; }
 .cad-file b { width: 9px; height: 9px; border-radius: 2px; background: #e11d2b; }
-.cad-layers { display: inline-flex; align-items: center; color: #8fb0b1; }
+.cad-layers { display: inline-flex; align-items: center; color: #9fb3c8; }
 .cad-layers i { width: 7px; height: 7px; margin: 0 4px 0 10px; border-radius: 1px; }
 .l-wall { background: #fff; }
 .l-cam { background: #ff4d5a; }
 .l-cover { background: var(--jg-mint); }
-.cad-cmd { bottom: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); color: #e6f4ef; border-top: 1px solid rgb(169 228 206 / 14%); }
+.cad-cmd { bottom: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); color: #e8f1fa; border-top: 1px solid rgb(91 176 240 / 14%); }
 .cad-cmd b { color: var(--jg-mint); }
 .cad-cmd span { grid-area: 1 / 2; overflow: hidden; text-overflow: ellipsis; animation: cad-type 1.1s steps(40, end) .2s both; }
 @keyframes cad-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.cad-view { position: absolute; top: 32px; left: 10px; z-index: 3; color: #8fb0b1; font: 600 .56rem/1 var(--mono); pointer-events: none; }
+.cad-view { position: absolute; top: 32px; left: 10px; z-index: 3; color: #9fb3c8; font: 600 .56rem/1 var(--mono); pointer-events: none; }
 
 /* Last MOI step: the approval stamp lands on the main feed. */
 .cam-stamp {
@@ -584,7 +584,7 @@
 .hero-card-icon svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .hero-card-text { display: grid; gap: 1px; }
 .hero-card-text strong { justify-self: start; color: var(--p2); font: 700 1.35rem/1.15 var(--jg-head); unicode-bidi: isolate; }
-.hero-card-text small { color: #4e6365; font-size: .74rem; font-weight: 500; }
+.hero-card-text small { color: #52667a; font-size: .74rem; font-weight: 500; }
 
 @media (max-width: 740px) {
   .hero-terminal { margin-bottom: 10px; font-size: .92rem; }
@@ -665,7 +665,7 @@
 .journey-text { display: grid; gap: 3px; }
 .journey-text small { color: var(--jg-mint); font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .journey-text strong { color: #fff; font: 600 .98rem/1.3 var(--jg-head); }
-.journey-text > span { color: #a9bfc0; font-size: .82rem; line-height: 1.45; }
+.journey-text > span { color: #a9bccf; font-size: .82rem; line-height: 1.45; }
 :host-context([dir="rtl"]) .journey-text small { letter-spacing: 0; }
 .journey-bar { display: block; height: 3px; margin-top: 2px; overflow: hidden; border-radius: 3px; background: rgb(255 255 255 / 10%); }
 .journey-bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--p2), var(--p1)); }
@@ -696,3 +696,30 @@
   .cam-scan { display: none; }
   .journey-step.is-on .journey-bar i { width: 100%; }
 }
+
+/* ===== White hero (2026-12-06): the copy on white, the dark command-centre screens float on it ===== */
+.home-intro {
+  color: var(--jg-ink);
+  background:
+    radial-gradient(55% 75% at 76% 50%, rgb(43 143 214 / 10%), transparent 70%),
+    radial-gradient(40% 60% at 0% 0%, rgb(246 165 74 / 9%), transparent 70%),
+    #ffffff;
+}
+.home-intro h1 { color: var(--jg-ink); }
+.home-intro h1 em { color: #ef8a1f; }
+.intro-lead { color: var(--jg-text); }
+.hero-terminal { color: #1f7fc6; }
+.t-key { color: var(--jg-muted); }
+.hero-terminal b { color: var(--jg-ink); border-color: rgb(31 127 198 / 30%); background: rgb(31 127 198 / 8%); }
+.t-caret { background: #f6a54a; }
+.intro-whatsapp { color: var(--jg-ink); border-color: rgb(14 42 71 / 22%); }
+.intro-whatsapp:hover { color: #fff; }
+.intro-badge img { box-shadow: 0 14px 30px -18px rgb(14 42 71 / 45%); }
+.cc-feed, .cc-hud { box-shadow: 0 30px 60px -28px rgb(14 42 71 / 55%); }
+.intro-journey { border-top: 1px solid var(--jg-line); background: var(--jg-tint); }
+.journey-text small { color: #1f7fc6; }
+.journey-text strong { color: var(--jg-ink); }
+.journey-text > span { color: var(--jg-muted); }
+.journey-bar { background: rgb(14 42 71 / 10%); }
+.journey li:not(:last-child) .journey-step::after { background: rgb(14 42 71 / 12%); }
+.cc-hud { color: #c3d1df; border-color: rgb(14 42 71 / 18%); background: var(--jg-navy); }

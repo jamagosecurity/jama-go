@@ -1,91 +1,191 @@
 /**
- * The people shown on the About Us page (/about/company).
+ * The people shown on the About Us page (/about/company), in the order they appear.
  *
- * HOW TO ADD SOMEONE
- *   1. Put their photo in  public/img/team/  — a square or portrait JPG/WEBP, e.g. public/img/team/ahmed.webp
- *   2. Fill in one line below: name, role, team, and photo: '/img/team/ahmed.webp'
- *   No photo yet? Leave photo out — the card shows their initials instead.
- *   Lines with an empty name show as "coming soon" cards; delete the ones you do not need.
+ * HOW TO ADD OR CHANGE SOMEONE
+ *   1. Put their photo in  public/img/team/  — portrait 4:5 WEBP on a plain light background,
+ *      e.g. public/img/team/ahmed.webp
+ *   2. Add or edit their line below: name, role (English and Arabic), optional credentials, and
+ *      photo: '/img/team/ahmed.webp'. No photo yet? Leave photo out — the card shows their initials.
  *
- * `featured: true` puts the person in the large "Leadership" cards at the top of the team section.
- * The order here is the order on the page.
+ * The General Manager opens the section, then the rows of large cards in LEADERSHIP_ROWS (by name, in that
+ * order); then everyone else has their own card of the same size, department by department (the head first),
+ * with the department shown on the card.
  */
-export const TEAM_GROUPS = [
-  { key: 'management', en: 'Management', ar: 'الإدارة' },
-  { key: 'moi', en: 'MOI Projects', ar: 'مشاريع وزارة الداخلية' },
-  { key: 'sales', en: 'Sales & Quotations', ar: 'المبيعات وعروض الأسعار' },
-  { key: 'engineering', en: 'Engineering & Design', ar: 'الهندسة والتصميم' },
-  { key: 'installation', en: 'Installation & Service', ar: 'التركيب والصيانة' },
-  { key: 'office', en: 'Accounts & Office', ar: 'الحسابات والمكتب' },
-] as const;
 
-export type TeamGroup = (typeof TEAM_GROUPS)[number]['key'];
+export interface Text2 {
+  en: string;
+  ar: string;
+}
 
 export interface TeamMember {
   name: string;
-  role: string;
-  team: TeamGroup;
+  role: Text2;
+  /** Short qualifications shown as chips, e.g. "MOI Certified Engineer". */
+  credentials?: Text2[];
   /** e.g. '/img/team/ahmed.webp' */
   photo?: string;
-  featured?: boolean;
   email?: string;
   /** A page about this person, e.g. '/sifeddine'. */
   link?: string;
 }
 
-/** Empty slot for a person still to be added. */
-const slot = (team: TeamGroup): TeamMember => ({ name: '', role: '', team });
+export interface TeamDepartment {
+  key: string;
+  name: Text2;
+  /** Colour of the department's icon tile and initials. */
+  tone: 'red' | 'maroon' | 'indigo' | 'blue' | 'orange' | 'teal' | 'green' | 'cyan' | 'violet';
+  /** 24×24 stroke icon; several paths separated by "|". */
+  icon: string;
+  head?: TeamMember;
+  members: TeamMember[];
+}
 
-export const TEAM: TeamMember[] = [
-  // ----- Management -----
-  slot('management'),
-  slot('management'),
-  slot('management'),
+const t = (en: string, ar: string): Text2 => ({ en, ar });
 
-  // ----- MOI Projects -----
-  { name: 'Sifeddine', role: 'MOI Project Manager', team: 'moi', featured: true, email: 'sifeddine@jamago.qa', link: '/sifeddine' },
-  slot('moi'),
-  slot('moi'),
-  slot('moi'),
-  slot('moi'),
-  slot('moi'),
+const MOI_CERTIFIED = t('MOI Certified Engineer', 'مهندس معتمد من وزارة الداخلية');
+const QUOTATIONS = t('Quotations expert', 'خبير عروض الأسعار');
 
-  // ----- Sales & Quotations -----
-  slot('sales'),
-  slot('sales'),
-  slot('sales'),
-  slot('sales'),
-  slot('sales'),
-  slot('sales'),
+export const CEO: TeamMember = {
+  name: 'Mohammad Abdel Hakeem',
+  photo: '/img/team/mohammad-abdel-hakeem.webp',
+  link: '/mohammad-abdel-hakeem',
+  role: t('General Manager & CEO', 'المدير العام والرئيس التنفيذي'),
+  credentials: [MOI_CERTIFIED],
+};
 
-  // ----- Engineering & Design -----
-  slot('engineering'),
-  slot('engineering'),
-  slot('engineering'),
-  slot('engineering'),
-  slot('engineering'),
-  slot('engineering'),
-  slot('engineering'),
+export const DEPARTMENTS: TeamDepartment[] = [
+  {
+    key: 'moi',
+    name: t('MOI Department', 'قسم وزارة الداخلية'),
+    tone: 'red',
+    icon: 'M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z|M9 12l2 2 4-4',
+    head: {
+      name: 'Jalel Aouichaoui',
+      photo: '/img/team/jalel-aouichaoui.webp',
+      role: t('Head of MOI Department', 'رئيس قسم وزارة الداخلية'),
+      credentials: [t('Mandoob', 'مندوب')],
+    },
+    members: [
+      { name: 'Rufath Ahamad', role: t('Senior MOI Draftsman', 'رسام أول لمخططات وزارة الداخلية'), photo: '/img/team/rufath-ahamad.webp' },
+      { name: 'Mohammad Nahan', role: t('MOI Department', 'قسم وزارة الداخلية'), photo: '/img/team/mohammad-nahan.webp' },
+      { name: 'Sarahanachi', role: t('MOI Department', 'قسم وزارة الداخلية') },
+    ],
+  },
+  {
+    key: 'moi-projects',
+    name: t('MOI Projects', 'مشاريع وزارة الداخلية'),
+    tone: 'maroon',
+    icon: 'M9 4h6v3H9z|M7 5.5H5v15h14v-15h-2|m9 13.5 2 2 4-4',
+    head: {
+      name: 'Sifeddine Taghelabet',
+      photo: '/img/team/sifeddine-taghelabet.webp',
+      role: t('MOI Project Manager', 'مدير مشاريع وزارة الداخلية'),
+      email: 'sifeddine@jamago.qa',
+      link: '/sifeddine',
+    },
+    members: [],
+  },
+  {
+    key: 'projects',
+    name: t('Projects, R&D & Design', 'المشاريع والبحث والتطوير والتصميم'),
+    tone: 'indigo',
+    icon: 'M4 20h16|M6 16 16 6l2 2L8 18H6z|m14 8 2 2',
+    head: {
+      name: 'Shaik Hasan Ali',
+      photo: '/img/team/shaik-hasan-ali.webp',
+      role: t('Research & Development', 'البحث والتطوير'),
+      credentials: [MOI_CERTIFIED, t('Senior IT Developer', 'مطور تقنية معلومات أول'), t('IT Engineer', 'مهندس تقنية معلومات')],
+    },
+    members: [
+      { name: 'Mohammad Rizwan', role: t('Engineer & Designer', 'مهندس ومصمم') },
+      { name: 'Akbar Ali', role: t('Designer & Video Editor', 'مصمم ومحرر فيديو') },
+    ],
+  },
+  {
+    key: 'engineering',
+    name: t('Engineering', 'الهندسة'),
+    tone: 'blue',
+    icon: 'M7 7h10v10H7z|M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
+    head: {
+      name: 'Rahul K Balan',
+      role: t('Senior Engineer', 'مهندس أول'),
+      credentials: [
+        MOI_CERTIFIED,
+        t('ELV Engineer', 'مهندس أنظمة التيار المنخفض'),
+        t('Senior MOI Professional', 'خبير أول في مشاريع وزارة الداخلية'),
+      ],
+    },
+    members: [],
+  },
+  {
+    key: 'maintenance',
+    name: t('Maintenance', 'الصيانة'),
+    tone: 'orange',
+    icon: 'M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 1 5.4-5.4l-2.6 2.6-2-2z',
+    head: { name: 'Imane Faci', role: t('Head of Maintenance', 'رئيس قسم الصيانة') },
+    members: [],
+  },
+  {
+    key: 'presales',
+    name: t('Presales & Quotations', 'ما قبل البيع وعروض الأسعار'),
+    tone: 'teal',
+    icon: 'M7 3h7l5 5v13H7z|M14 3v5h5|M10 13h6M10 17h6',
+    head: {
+      name: 'Khemaies',
+      photo: '/img/team/khemaies.webp',
+      role: t('Head of Presales', 'رئيس قسم ما قبل البيع'),
+      credentials: [QUOTATIONS],
+    },
+    members: [
+      {
+        name: 'Abdelraheem Yousef Kotb',
+        photo: '/img/team/abdelraheem-yousef-kotb.webp',
+        role: t('Presales & Quotations Admin', 'مسؤول ما قبل البيع وعروض الأسعار'),
+        credentials: [QUOTATIONS],
+      },
+    ],
+  },
+  {
+    key: 'sales',
+    name: t('Sales', 'المبيعات'),
+    tone: 'green',
+    icon: 'M4 19h16|M6 16l4-5 3 3 5-7|M15 7h3v3',
+    head: { name: 'Newton', role: t('Sales Manager', 'مدير المبيعات') },
+    members: [],
+  },
+  {
+    key: 'office',
+    name: t('Administration & Accounts', 'الإدارة والحسابات'),
+    tone: 'cyan',
+    icon: 'M6 3h12v18H6z|M9 7h6|M9 11h.01M12 11h.01M15 11h.01M9 14h.01M12 14h.01M15 14v3M9 17h.01M12 17h.01',
+    head: {
+      name: 'Murshid Sulaman',
+      role: t('Administrator & Senior Accountant', 'مسؤول إداري ومحاسب أول'),
+      credentials: [t('MOI accounts expert', 'خبير حسابات مشاريع وزارة الداخلية')],
+    },
+    members: [{ name: 'Mahshooq Rahman', role: t('Accountant', 'محاسب'), photo: '/img/team/mahshooq-rahman.webp' }],
+  },
+  {
+    key: 'technicians',
+    name: t('Technicians · Non-MOI Projects', 'الفنيون · المشاريع غير التابعة للوزارة'),
+    tone: 'violet',
+    icon: 'M3 8.5 14.5 5l2.4 6.2L5.4 14.7Z|M16.9 11.2 20 10l1 3-3.2 1.2|M7 14.5V19H3',
+    members: [
+      { name: 'Rukshan', role: t('Technician', 'فني') },
+      { name: 'Simam', role: t('Technician', 'فني') },
+      { name: 'Farzad', role: t('Technician', 'فني') },
+    ],
+  },
+];
 
-  // ----- Installation & Service -----
-  slot('installation'),
-  slot('installation'),
-  slot('installation'),
-  slot('installation'),
-  slot('installation'),
-  slot('installation'),
-  slot('installation'),
-  slot('installation'),
-  slot('installation'),
-  slot('installation'),
-  slot('installation'),
-  slot('installation'),
-  slot('installation'),
-  slot('installation'),
+/** Everyone on the page: the CEO, every head and every member. */
+export const TEAM_SIZE = 1 + DEPARTMENTS.reduce((n, d) => n + (d.head ? 1 : 0) + d.members.length, 0);
 
-  // ----- Accounts & Office -----
-  slot('office'),
-  slot('office'),
-  slot('office'),
-  slot('office'),
+/**
+ * The large cards under the General Manager: one row each, people named exactly as above, in this order.
+ * A row without a label shows no label chip on its cards.
+ */
+export const LEADERSHIP_ROWS: { key: string; label?: Text2; names: string[] }[] = [
+  { key: 'senior', label: t('Senior management', 'الإدارة العليا'), names: ['Sifeddine Taghelabet', 'Newton', 'Murshid Sulaman'] },
+  { key: 'second', names: ['Rahul K Balan', 'Jalel Aouichaoui', 'Shaik Hasan Ali'] },
 ];

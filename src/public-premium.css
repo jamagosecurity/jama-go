@@ -1,10 +1,10 @@
 /* Public website finish. Portal screens keep their own denser workspace system. */
 :root {
-  --lux-night: #0b2028;
-  --lux-night-soft: #18343d;
+  --lux-night: #0b2340;
+  --lux-night-soft: #143559;
   --lux-ink: #102c32;
-  --lux-paper: #f5f7f3;
-  --lux-gold: #a9e4ce;
+  --lux-paper: #f5f8fc;
+  --lux-gold: #f6a54a;
   --lux-gold-light: #e1f4e9;
   --lux-crimson: #14675e;
   --lux-ease: cubic-bezier(0.22, 1, 0.36, 1);
