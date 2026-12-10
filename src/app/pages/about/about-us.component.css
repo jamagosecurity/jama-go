@@ -263,6 +263,12 @@
   max-width: 640px;
 }
 
+/* The team uses more of a wide screen than the rest of the page (1480px instead of 1240px),
+   so big monitors show five people per row instead of leaving wide empty margins. */
+.au-team > .jg-wrap {
+  max-width: calc(1480px + 2 * var(--jg-gutter));
+}
+
 /* Department colours, the same family as the icon tiles elsewhere on the site. */
 .tm-tone-red { --p1: #ff7a7f; --p2: #e11d2b; }
 .tm-tone-maroon { --p1: #e0708f; --p2: #a3174a; }
@@ -722,6 +728,18 @@
 /* Arabic letters must join: no letter spacing on the small labels. */
 :host-context([dir="rtl"]) :is(.tm-kicker, .tm-ceo-mark, .tm-leader-label) {
   letter-spacing: 0;
+}
+
+/* Wide screens: five people per row, and slightly shorter leader photos so the wider leader cards
+   keep the same proportions they have on a laptop. */
+@media (min-width: 1440px) {
+  .tm-people {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .tm-leader-photo {
+    aspect-ratio: 10 / 9;
+  }
 }
 
 @media (max-width: 1100px) {
