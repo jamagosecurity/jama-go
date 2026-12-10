@@ -124,6 +124,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
     head: {
       name: 'Rahul K Balan',
       role: t('Senior Engineer', 'مهندس أول'),
+      photo: '/img/team/rahul-k-balan.webp',
       credentials: [
         MOI_CERTIFIED,
         t('ELV Engineer', 'مهندس أنظمة التيار المنخفض'),
