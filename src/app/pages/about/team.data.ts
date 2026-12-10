@@ -127,6 +127,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
       photo: '/img/team/rahul-k-balan.webp',
       credentials: [
         MOI_CERTIFIED,
+        t('UPDA Licensed Engineer', 'مهندس مرخّص من UPDA'),
         t('ELV Engineer', 'مهندس أنظمة التيار المنخفض'),
         t('Senior MOI Professional', 'خبير أول في مشاريع وزارة الداخلية'),
       ],
