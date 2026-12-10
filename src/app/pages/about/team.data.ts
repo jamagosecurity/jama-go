@@ -195,6 +195,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
       { name: 'Gurvan', role: NO_TITLE_YET, photo: '/img/team/gurvan.webp' },
       { name: 'Jhonny', role: NO_TITLE_YET, photo: '/img/team/jhonny.webp' },
       { name: 'Mohammed Kamal', role: NO_TITLE_YET, photo: '/img/team/mohammed-kamal.webp' },
+      { name: 'Mohammed Samani', role: NO_TITLE_YET, photo: '/img/team/mohammed-samani.webp' },
       { name: 'Farhan', role: NO_TITLE_YET, photo: '/img/team/farhan.webp' },
       { name: 'Jittu Das', role: NO_TITLE_YET, photo: '/img/team/jittu-das.webp' },
       { name: 'Abdulla Bin Mohamed Mohamed Rasool', role: NO_TITLE_YET, photo: '/img/team/abdulla-bin-mohamed-mohamed-rasool.webp' },
