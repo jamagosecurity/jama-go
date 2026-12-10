@@ -323,8 +323,9 @@ export const PEOPLE_ORDER: string[] = [
   'Zohur',
   'Mohammad Rizwan',
   'Akbar Ali',
+  'Abdul Rahman',
+  'Abdulla Bin Mohamed Mohamed Rasool',
+  'Jitu Das',
   'Jhonny',
   'Farzad',
-  'Jitu Das',
-  'Abdulla Bin Mohamed Mohamed Rasool',
 ];
