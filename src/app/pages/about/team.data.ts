@@ -46,6 +46,10 @@ const MOI_CERTIFIED = t('MOI Certified Engineer', 'مهندس معتمد من و
 const QUOTATIONS = t('Quotations expert', 'خبير عروض الأسعار');
 /** Designation not given yet: the card shows the name and department only. */
 const NO_TITLE_YET = t('', '');
+/** Works on MOI and Non-MOI projects alike. */
+const SENIOR_PRESALES = t('Senior Presales Admin', 'مسؤول أول ما قبل البيع');
+const SENIOR_SALES = t('Senior Sales Executive', 'تنفيذي مبيعات أول');
+const MOI_TECHNICIAN = t('MOI & Non-MOI Technician', 'فني مشاريع الوزارة وخارجها');
 
 export const CEO: TeamMember = {
   name: 'Mohammad Abdel Hakeem',
@@ -68,9 +72,18 @@ export const DEPARTMENTS: TeamDepartment[] = [
       credentials: [t('Mandoob', 'مندوب')],
     },
     members: [
-      { name: 'Rufath Ahamad', role: t('Senior MOI Draftsman', 'رسام أول لمخططات وزارة الداخلية'), photo: '/img/team/rufath-ahamad-v2.webp' },
-      { name: 'Mohammad Nahan', role: t('MOI Department', 'قسم وزارة الداخلية'), photo: '/img/team/mohammad-nahan.webp' },
-      { name: 'Sarahanachi', role: t('MOI Department', 'قسم وزارة الداخلية') },
+      {
+        name: 'Rufath Ahamad',
+        role: t('Senior Draftsman', 'رسام أول'),
+        credentials: [t('MOI Project Specialist', 'أخصائي مشاريع وزارة الداخلية'), t('DSA drawings', 'مخططات DSA'), t('AutoCAD', 'أوتوكاد')],
+        photo: '/img/team/rufath-ahamad-v2.webp',
+      },
+      {
+        name: 'Mohammad Nahan',
+        role: t('Draftsman · Intern', 'رسام · متدرب'),
+        credentials: [t('DSA drawings', 'مخططات DSA'), t('AutoCAD', 'أوتوكاد')],
+        photo: '/img/team/mohammad-nahan.webp',
+      },
     ],
   },
   {
@@ -117,7 +130,14 @@ export const DEPARTMENTS: TeamDepartment[] = [
         t('Senior MOI Professional', 'خبير أول في مشاريع وزارة الداخلية'),
       ],
     },
-    members: [],
+    members: [
+      {
+        name: 'Zohur',
+        role: t('Engineer · Non-MOI Projects Admin', 'مهندسة · مسؤولة المشاريع خارج الوزارة'),
+        credentials: [t('Non-MOI project coordination', 'تنسيق المشاريع خارج الوزارة'), t('Client handover', 'تسليم المشاريع للعملاء')],
+        photo: '/img/team/zohur.webp',
+      },
+    ],
   },
   {
     key: 'maintenance',
@@ -145,6 +165,18 @@ export const DEPARTMENTS: TeamDepartment[] = [
         role: t('Presales & Quotations Admin', 'مسؤول ما قبل البيع وعروض الأسعار'),
         credentials: [QUOTATIONS],
       },
+      {
+        name: 'Farhan',
+        role: SENIOR_PRESALES,
+        credentials: [t('Quotations & BOQs', 'عروض الأسعار وجداول الكميات'), t('Client follow-ups', 'متابعة العملاء')],
+        photo: '/img/team/farhan.webp',
+      },
+      {
+        name: 'SM Mohamed Ansath',
+        role: SENIOR_PRESALES,
+        credentials: [t('Quotations & BOQs', 'عروض الأسعار وجداول الكميات'), t('Technical proposals', 'العروض الفنية')],
+        photo: '/img/team/sm-mohamed-ansath.webp',
+      },
     ],
   },
   {
@@ -152,8 +184,30 @@ export const DEPARTMENTS: TeamDepartment[] = [
     name: t('Sales', 'المبيعات'),
     tone: 'green',
     icon: 'M4 19h16|M6 16l4-5 3 3 5-7|M15 7h3v3',
-    head: { name: 'Newton Shil', role: t('Sales Manager', 'مدير المبيعات'), photo: '/img/team/newton-shil.webp' },
-    members: [],
+    head: {
+      name: 'Newton Shil',
+      role: t('Sales Manager', 'مدير المبيعات'),
+      photo: '/img/team/newton-shil.webp',
+      credentials: [
+        t('Sales leadership', 'قيادة المبيعات'),
+        t('Key client relationships', 'علاقات كبار العملاء'),
+        t('MOI & commercial projects', 'مشاريع الوزارة والمشاريع التجارية'),
+      ],
+    },
+    members: [
+      {
+        name: 'Jittu Das',
+        role: SENIOR_SALES,
+        credentials: [t('Client consultations', 'استشارات العملاء'), t('Site visits & proposals', 'الزيارات الميدانية والعروض')],
+        photo: '/img/team/jittu-das.webp',
+      },
+      {
+        name: 'Abdulla Bin Mohamed Mohamed Rasool',
+        role: SENIOR_SALES,
+        credentials: [t('Villa & residential projects', 'مشاريع الفلل والسكن'), t('Client relationships', 'علاقات العملاء')],
+        photo: '/img/team/abdulla-bin-mohamed-mohamed-rasool.webp',
+      },
+    ],
   },
   {
     key: 'office',
@@ -163,9 +217,20 @@ export const DEPARTMENTS: TeamDepartment[] = [
     head: {
       name: 'Murshid Sulaman',
       role: t('Administrator & Senior Accountant', 'مسؤول إداري ومحاسب أول'),
-      credentials: [t('MOI accounts expert', 'خبير حسابات مشاريع وزارة الداخلية')],
+      credentials: [
+        t('MOI accounts expert', 'خبير حسابات مشاريع وزارة الداخلية'),
+        t('Finance & administration', 'المالية والإدارة'),
+        t('Company operations', 'عمليات الشركة'),
+      ],
     },
-    members: [{ name: 'Mahshooq Rahman', role: t('Accountant', 'محاسب'), photo: '/img/team/mahshooq-rahman.webp' }],
+    members: [
+      {
+        name: 'Mahshooq Rahman',
+        role: t('Accountant · Internal Accounts', 'محاسب · الحسابات الداخلية'),
+        credentials: [t('All internal accounts', 'جميع الحسابات الداخلية'), t('Invoices & payments', 'الفواتير والمدفوعات')],
+        photo: '/img/team/mahshooq-rahman.webp',
+      },
+    ],
   },
   {
     key: 'technicians',
@@ -173,14 +238,50 @@ export const DEPARTMENTS: TeamDepartment[] = [
     tone: 'violet',
     icon: 'M3 8.5 14.5 5l2.4 6.2L5.4 14.7Z|M16.9 11.2 20 10l1 3-3.2 1.2|M7 14.5V19H3',
     members: [
-      { name: 'Rukshan', role: t('Technician', 'فني') },
-      { name: 'Simam', role: t('Technician', 'فني') },
       {
         name: 'Farzad',
         role: t('Specialist Technician', 'فني متخصص'),
         credentials: [t('MOI projects', 'مشاريع وزارة الداخلية'), t('Non-MOI projects', 'مشاريع خارج الوزارة'), t('Villas', 'الفلل')],
         photo: '/img/team/farzad.webp',
       },
+      {
+        name: 'Gajan',
+        role: MOI_TECHNICIAN,
+        credentials: [t('CCTV & NVR systems', 'أنظمة الكاميرات والمسجلات'), t('MOI-SSD installations', 'تركيبات معتمدة من MOI-SSD')],
+        photo: '/img/team/gajan.webp',
+      },
+      {
+        name: 'Gurvan',
+        role: MOI_TECHNICIAN,
+        credentials: [t('IP camera networks', 'شبكات كاميرات IP'), t('Structured cabling', 'التمديدات الهيكلية')],
+        photo: '/img/team/gurvan.webp',
+      },
+      {
+        name: 'Jhonny',
+        role: MOI_TECHNICIAN,
+        credentials: [t('Access control', 'التحكم بالدخول'), t('Video intercoms', 'الإنتركم المرئي')],
+        photo: '/img/team/jhonny.webp',
+      },
+      {
+        name: 'Mohammed Kamal',
+        role: MOI_TECHNICIAN,
+        credentials: [t('PTZ & long-range cameras', 'كاميرات PTZ وبعيدة المدى'), t('Large sites', 'المواقع الكبيرة')],
+        photo: '/img/team/mohammed-kamal.webp',
+      },
+      {
+        name: 'Mohammed Samani',
+        role: MOI_TECHNICIAN,
+        credentials: [t('Cable routing & termination', 'تمديد الكابلات وإنهاؤها'), t('DIA inspection ready', 'الجاهزية لمعاينة DIA')],
+        photo: '/img/team/mohammed-samani.webp',
+      },
+      {
+        name: 'Vikram',
+        role: MOI_TECHNICIAN,
+        credentials: [t('Network racks & switches', 'خزائن الشبكات والمحولات'), t('Camera setup & testing', 'إعداد الكاميرات واختبارها')],
+        photo: '/img/team/vikram.webp',
+      },
+      { name: 'Rukshan', role: t('Technician', 'فني') },
+      { name: 'Simam', role: t('Technician', 'فني') },
     ],
   },
   {
@@ -191,17 +292,6 @@ export const DEPARTMENTS: TeamDepartment[] = [
     icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z|M2.5 20a6.5 6.5 0 0 1 13 0|M16 4.5a3.5 3.5 0 0 1 0 6.5|M18 14a6 6 0 0 1 3.5 6',
     members: [
       { name: 'Abdul Rahman', role: NO_TITLE_YET, photo: '/img/team/abdul-rahman.webp' },
-      { name: 'Gajan', role: NO_TITLE_YET, photo: '/img/team/gajan.webp' },
-      { name: 'Gurvan', role: NO_TITLE_YET, photo: '/img/team/gurvan.webp' },
-      { name: 'Jhonny', role: NO_TITLE_YET, photo: '/img/team/jhonny.webp' },
-      { name: 'Mohammed Kamal', role: NO_TITLE_YET, photo: '/img/team/mohammed-kamal.webp' },
-      { name: 'Mohammed Samani', role: NO_TITLE_YET, photo: '/img/team/mohammed-samani.webp' },
-      { name: 'Farhan', role: NO_TITLE_YET, photo: '/img/team/farhan.webp' },
-      { name: 'Jittu Das', role: NO_TITLE_YET, photo: '/img/team/jittu-das.webp' },
-      { name: 'Abdulla Bin Mohamed Mohamed Rasool', role: NO_TITLE_YET, photo: '/img/team/abdulla-bin-mohamed-mohamed-rasool.webp' },
-      { name: 'Zohur', role: NO_TITLE_YET, photo: '/img/team/zohur.webp' },
-      { name: 'SM Mohamed Ansath', role: NO_TITLE_YET, photo: '/img/team/sm-mohamed-ansath.webp' },
-      { name: 'Vikram', role: NO_TITLE_YET, photo: '/img/team/vikram.webp' },
     ],
   },
 ];
