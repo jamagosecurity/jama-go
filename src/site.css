@@ -192,7 +192,7 @@
 .jg-btn--primary {
   background: var(--jg-accent);
   color: #fff;
-  box-shadow: 0 14px 30px -18px rgba(21, 106, 94, 0.7);
+  box-shadow: 0 14px 30px -18px rgba(31, 127, 198, 0.7);
 }
 
 .jg-btn--primary:hover {
@@ -205,14 +205,15 @@
   box-shadow: 0 16px 34px -18px rgba(11, 18, 32, 0.8);
 }
 
+/* WhatsApp buttons use the logo's orange (same as Get a Quote), not green. */
 .jg-btn--wa {
-  background: #126552;
-  color: #fff;
-
+  background: var(--jg-mint);
+  color: var(--jg-navy);
+  box-shadow: 0 14px 30px -18px rgba(214, 120, 20, 0.75);
 }
 
 .jg-btn--wa:hover {
-  background: #0d5142;
+  background: #ffb768;
 }
 
 .jg-btn--ghost {
@@ -1044,9 +1045,12 @@ html[dir="rtl"] .jg-card-body > .jg-tile {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   overflow: hidden;
   border-radius: 16px;
-  background: #134841;
+  background:
+    radial-gradient(70% 110% at 0% 100%, rgba(246, 165, 74, 0.16), transparent 62%),
+    radial-gradient(60% 90% at 100% 0%, rgba(43, 143, 214, 0.22), transparent 60%),
+    var(--jg-navy);
   color: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 40px 80px -40px rgba(10, 57, 53, 0.7);
+  box-shadow: 0 40px 80px -40px rgba(11, 35, 64, 0.75);
 }
 
 .jg-cta-copy {
