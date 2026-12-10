@@ -6,7 +6,7 @@ import { CountUpDirective } from '../../directives/count-up.directive';
 import { LanguageService } from '../../services/language.service';
 import { siteImage } from '../../utils/site-image';
 import { WHATSAPP_PATH } from '../../utils/whatsapp-icon';
-import { CEO, DEPARTMENTS, LEADERSHIP_ROWS, TEAM_SIZE, TeamDepartment, TeamMember, Text2 } from './team.data';
+import { CEO, DEPARTMENTS, LEADERSHIP_ROWS, PEOPLE_ORDER, TEAM_SIZE, TeamDepartment, TeamMember, Text2 } from './team.data';
 
 /** About Us: the company story, what it stands for, and the whole team. */
 @Component({
@@ -35,7 +35,11 @@ export class AboutUsComponent {
     people: row.names.map((name) => this.everyone.find((p) => p.name === name)).filter((p) => p !== undefined),
   }));
   /** Everyone else: one equal card each. */
-  protected readonly people = this.everyone.filter((p) => !LEADERSHIP_ROWS.some((row) => row.names.includes(p.name)));
+  protected readonly people = this.everyone
+    .filter((p) => !LEADERSHIP_ROWS.some((row) => row.names.includes(p.name)))
+    .map((p, i) => ({ p, rank: PEOPLE_ORDER.includes(p.name) ? PEOPLE_ORDER.indexOf(p.name) : PEOPLE_ORDER.length + i }))
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ p }) => p);
   protected readonly teamSize = TEAM_SIZE;
 
   protected readonly values = [

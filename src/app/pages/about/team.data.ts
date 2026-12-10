@@ -196,7 +196,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
     },
     members: [
       {
-        name: 'Jittu Das',
+        name: 'Jitu Das',
         role: SENIOR_SALES,
         credentials: [t('Client consultations', 'استشارات العملاء'), t('Site visits & proposals', 'الزيارات الميدانية والعروض')],
         photo: '/img/team/jittu-das.webp',
@@ -306,4 +306,25 @@ export const TEAM_SIZE = 1 + DEPARTMENTS.reduce((n, d) => n + (d.head ? 1 : 0) +
 export const LEADERSHIP_ROWS: { key: string; label?: Text2; names: string[] }[] = [
   { key: 'senior', label: t('Senior management', 'الإدارة العليا'), names: ['Sifeddine Taghelabet', 'Newton Shil', 'Murshid Sulaman'] },
   { key: 'second', names: ['Rahul K Balan', 'Jalel Aouichaoui', 'Shaik Hasan Ali'] },
+];
+
+/**
+ * Order of the equal cards under the large ones: these people first, in this order, then everyone else in
+ * department order. Names exactly as above.
+ */
+export const PEOPLE_ORDER: string[] = [
+  'Mahshooq Rahman',
+  'Rufath Ahamad',
+  'Abdelraheem Yousef Kotb',
+  'Farhan',
+  'SM Mohamed Ansath',
+  'Khemaies',
+  'Imane Faci',
+  'Zohur',
+  'Mohammad Rizwan',
+  'Akbar Ali',
+  'Jhonny',
+  'Farzad',
+  'Jitu Das',
+  'Abdulla Bin Mohamed Mohamed Rasool',
 ];
