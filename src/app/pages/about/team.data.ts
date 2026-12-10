@@ -33,7 +33,7 @@ export interface TeamDepartment {
   key: string;
   name: Text2;
   /** Colour of the department's icon tile and initials. */
-  tone: 'red' | 'maroon' | 'indigo' | 'blue' | 'orange' | 'teal' | 'green' | 'cyan' | 'violet';
+  tone: 'red' | 'maroon' | 'indigo' | 'blue' | 'orange' | 'teal' | 'green' | 'cyan' | 'violet' | 'navy';
   /** 24×24 stroke icon; several paths separated by "|". */
   icon: string;
   head?: TeamMember;
@@ -44,6 +44,8 @@ const t = (en: string, ar: string): Text2 => ({ en, ar });
 
 const MOI_CERTIFIED = t('MOI Certified Engineer', 'مهندس معتمد من وزارة الداخلية');
 const QUOTATIONS = t('Quotations expert', 'خبير عروض الأسعار');
+/** Designation not given yet: the card shows the name and department only. */
+const NO_TITLE_YET = t('', '');
 
 export const CEO: TeamMember = {
   name: 'Mohammad Abdel Hakeem',
@@ -122,7 +124,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
     name: t('Maintenance', 'الصيانة'),
     tone: 'orange',
     icon: 'M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 1 5.4-5.4l-2.6 2.6-2-2z',
-    head: { name: 'Imane Faci', role: t('Head of Maintenance', 'رئيس قسم الصيانة') },
+    head: { name: 'Imane Faci', role: t('Head of Maintenance', 'رئيس قسم الصيانة'), photo: '/img/team/imane-faci.webp' },
     members: [],
   },
   {
@@ -150,7 +152,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
     name: t('Sales', 'المبيعات'),
     tone: 'green',
     icon: 'M4 19h16|M6 16l4-5 3 3 5-7|M15 7h3v3',
-    head: { name: 'Newton', role: t('Sales Manager', 'مدير المبيعات') },
+    head: { name: 'Newton Shil', role: t('Sales Manager', 'مدير المبيعات'), photo: '/img/team/newton-shil.webp' },
     members: [],
   },
   {
@@ -167,7 +169,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
   },
   {
     key: 'technicians',
-    name: t('Technicians · Non-MOI Projects', 'الفنيون · المشاريع غير التابعة للوزارة'),
+    name: t('Technicians', 'الفنيون'),
     tone: 'violet',
     icon: 'M3 8.5 14.5 5l2.4 6.2L5.4 14.7Z|M16.9 11.2 20 10l1 3-3.2 1.2|M7 14.5V19H3',
     members: [
@@ -181,6 +183,26 @@ export const DEPARTMENTS: TeamDepartment[] = [
       },
     ],
   },
+  {
+    // People whose designations are still to come: each moves to their own department once it is known.
+    key: 'team',
+    name: t('Jama Go team', 'فريق جاما جو'),
+    tone: 'navy',
+    icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z|M2.5 20a6.5 6.5 0 0 1 13 0|M16 4.5a3.5 3.5 0 0 1 0 6.5|M18 14a6 6 0 0 1 3.5 6',
+    members: [
+      { name: 'Abdul Rahman', role: NO_TITLE_YET, photo: '/img/team/abdul-rahman.webp' },
+      { name: 'Gajan', role: NO_TITLE_YET, photo: '/img/team/gajan.webp' },
+      { name: 'Gurvan', role: NO_TITLE_YET, photo: '/img/team/gurvan.webp' },
+      { name: 'Jhonny', role: NO_TITLE_YET, photo: '/img/team/jhonny.webp' },
+      { name: 'Mohammed Kamal', role: NO_TITLE_YET, photo: '/img/team/mohammed-kamal.webp' },
+      { name: 'Farhan', role: NO_TITLE_YET, photo: '/img/team/farhan.webp' },
+      { name: 'Jittu Das', role: NO_TITLE_YET, photo: '/img/team/jittu-das.webp' },
+      { name: 'Abdulla Bin Mohamed Mohamed Rasool', role: NO_TITLE_YET, photo: '/img/team/abdulla-bin-mohamed-mohamed-rasool.webp' },
+      { name: 'Zohur', role: NO_TITLE_YET, photo: '/img/team/zohur.webp' },
+      { name: 'SM Mohamed Ansath', role: NO_TITLE_YET, photo: '/img/team/sm-mohamed-ansath.webp' },
+      { name: 'Vikram', role: NO_TITLE_YET, photo: '/img/team/vikram.webp' },
+    ],
+  },
 ];
 
 /** Everyone on the page: the CEO, every head and every member. */
@@ -191,6 +213,6 @@ export const TEAM_SIZE = 1 + DEPARTMENTS.reduce((n, d) => n + (d.head ? 1 : 0) +
  * A row without a label shows no label chip on its cards.
  */
 export const LEADERSHIP_ROWS: { key: string; label?: Text2; names: string[] }[] = [
-  { key: 'senior', label: t('Senior management', 'الإدارة العليا'), names: ['Sifeddine Taghelabet', 'Newton', 'Murshid Sulaman'] },
+  { key: 'senior', label: t('Senior management', 'الإدارة العليا'), names: ['Sifeddine Taghelabet', 'Newton Shil', 'Murshid Sulaman'] },
   { key: 'second', names: ['Rahul K Balan', 'Jalel Aouichaoui', 'Shaik Hasan Ali'] },
 ];

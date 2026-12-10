@@ -191,7 +191,7 @@
             </div>
             <div class="tm-person-body">
               <h4>{{ p.name }}</h4>
-              <p>{{ say(p.role) }}</p>
+              @if (p.role.en) { <p>{{ say(p.role) }}</p> }
               @if (p.credentials?.length) {
                 <ul class="tm-chips">@for (c of p.credentials; track c.en) { <li>{{ say(c) }}</li> }</ul>
               }

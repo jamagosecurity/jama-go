@@ -273,6 +273,7 @@
 .tm-tone-green { --p1: #6fdc8c; --p2: #1a9e4b; }
 .tm-tone-cyan { --p1: #5fd3f0; --p2: #0e8fb3; }
 .tm-tone-violet { --p1: #d68cff; --p2: #9b3fd6; }
+.tm-tone-navy { --p1: #5ab4f2; --p2: #0b2340; }
 
 .tm-initials {
   display: grid;
