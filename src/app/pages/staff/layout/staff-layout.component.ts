@@ -97,7 +97,6 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
       { label: 'Uber bills (approve & pay back)', group: 'Accounts', url: '/staff/uber-claims' },
     );
     if (this.canAdministrator()) list.push({ label: 'Proforma Invoice (all quotations)', group: 'Administrator', url: '/staff/all-quotations' });
-    if (this.canArchive()) list.push({ label: 'EyeOnTask archive (old invoices & quotations)', group: 'Administrator', url: '/staff/eyeontask-archive' });
     if (this.canSeeBoq()) list.push({ label: 'Quotation', group: 'Quotations & documents', url: '/staff/boq' });
     if (this.canSeeProjectQuotes()) list.push({ label: 'Non-MOI & Villa Quotations', group: 'Quotations & documents', url: '/staff/project-quotes' });
     if (this.canManageProjectInventory()) list.push({ label: 'Non-MOI & Villa Inventory', group: 'Quotations & documents', url: '/staff/project-inventory' });
@@ -240,10 +239,6 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
   readonly canMoiJobs = computed(() => this.auth.can(PERMISSIONS.moiJobManage));
   readonly canAccounts = computed(() => this.auth.can(PERMISSIONS.accountsManage));
   readonly canAdministrator = computed(() => this.auth.can(PERMISSIONS.proformaManage));
-  /** The EyeOnTask archive (old invoices and quotations, read-only). */
-  readonly canArchive = computed(() =>
-    this.auth.can(PERMISSIONS.proformaManage) || this.auth.can(PERMISSIONS.accountsManage) || this.auth.can(PERMISSIONS.boqViewAll),
-  );
 
   /** The Company mail link — read-only for staff. */
   readonly canReadMail = computed(() => this.auth.can(PERMISSIONS.mailRead));

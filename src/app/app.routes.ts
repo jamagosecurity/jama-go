@@ -314,30 +314,6 @@ export const routes: Routes = [
               import('./pages/staff/accounts/uber-claims.component').then((m) => m.UberClaimsComponent),
           },
           {
-            // The EyeOnTask archive: the old system's invoices and quotations, read-only.
-            path: 'eyeontask-archive',
-            canActivate: [anyPermissionGuard(PERMISSIONS.proformaManage, PERMISSIONS.accountsManage, PERMISSIONS.boqViewAll)],
-            title: 'EyeOnTask archive — Jama Go',
-            loadComponent: () =>
-              import('./pages/staff/archive/archive-list.component').then((m) => m.ArchiveListComponent),
-          },
-          {
-            path: 'eyeontask-archive/invoices/:id',
-            canActivate: [anyPermissionGuard(PERMISSIONS.proformaManage, PERMISSIONS.accountsManage, PERMISSIONS.boqViewAll)],
-            title: 'EyeOnTask invoice — Jama Go',
-            data: { kind: 'invoice' },
-            loadComponent: () =>
-              import('./pages/staff/archive/archive-document.component').then((m) => m.ArchiveDocumentComponent),
-          },
-          {
-            path: 'eyeontask-archive/quotations/:id',
-            canActivate: [anyPermissionGuard(PERMISSIONS.proformaManage, PERMISSIONS.accountsManage, PERMISSIONS.boqViewAll)],
-            title: 'EyeOnTask quotation — Jama Go',
-            data: { kind: 'quotation' },
-            loadComponent: () =>
-              import('./pages/staff/archive/archive-document.component').then((m) => m.ArchiveDocumentComponent),
-          },
-          {
             // Every quotation in any status, and its proforma invoice.
             path: 'all-quotations',
             canActivate: [permissionGuard(PERMISSIONS.proformaManage)],
