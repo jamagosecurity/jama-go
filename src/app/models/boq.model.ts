@@ -47,8 +47,20 @@ export const BOQ_SECTION_TITLES: readonly string[] = [
   'Automatic Number Plate Recognition (ANPR)',
   'Passive Components & Cables',
   'Access Control System',
+  'Sound System',
+  'TV & Satellite',
+  'Smart Home',
+  'Telephone & PBX',
   'Service',
 ];
+
+/** Villa and project systems beyond CCTV: offered in the Non-MOI & Villa panel only. */
+export const PROJECT_ONLY_SECTION_TITLES: readonly string[] = ['Sound System', 'TV & Satellite', 'Smart Home', 'Telephone & PBX'];
+
+/** The headings a quotation panel offers. An MOI quotation never shows the project-only ones. */
+export function sectionTitlesFor(projects: boolean): readonly string[] {
+  return projects ? BOQ_SECTION_TITLES : BOQ_SECTION_TITLES.filter((title) => !PROJECT_ONLY_SECTION_TITLES.includes(title));
+}
 
 export interface BoqLine {
   id: string;

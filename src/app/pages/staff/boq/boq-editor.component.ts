@@ -10,8 +10,9 @@ import { AbstractControl, FormBuilder, FormControl, ReactiveFormsModule, Validat
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
 import {
-  BOQ_SECTION_TITLES,
   BOQ_TERMS_LANGUAGES,
+  PROJECT_ONLY_SECTION_TITLES,
+  sectionTitlesFor,
   Boq,
   BoqLine,
   BoqTermsLanguage,
@@ -22,8 +23,8 @@ import {
   Camera,
   CameraBrandCount,
   CameraType,
-  PRODUCT_CATEGORIES,
   ProductCategory,
+  productCategoriesFor,
   cameraTypeLabel,
   matchCameraBrand,
   unitLabel,
@@ -159,7 +160,8 @@ export class BoqEditorComponent implements OnInit {
   protected readonly kind = signal<BoqKind>(
     this.projects ? (this.route.snapshot.queryParamMap.get('kind') === 'Villa' ? 'Villa' : 'NonMoi') : 'Moi');
 
-  protected readonly sectionTitles = BOQ_SECTION_TITLES;
+  /** The headings this panel offers: MOI quotations never show the project-only ones. */
+  protected readonly sectionTitles = sectionTitlesFor(this.projects);
 
   /** In the order the document prints them, so browsing follows the quotation. */
   /**
@@ -176,7 +178,7 @@ export class BoqEditorComponent implements OnInit {
    * and be told apart by its free-text type — which held only for as long as
    * everyone spelled that type the same way.
    */
-  protected readonly pickerGroups: readonly PickerGroup[] = [
+  protected readonly pickerGroups: readonly PickerGroup[] = ([
     { title: 'Main CCTV System', categories: ['Cctv'] },
     { title: 'Camera Accessories', categories: ['Accessory'] },
     { title: 'Primary Storage', categories: ['Storage'] },
@@ -192,8 +194,12 @@ export class BoqEditorComponent implements OnInit {
     { title: 'Automatic Number Plate Recognition (ANPR)', categories: ['Anpr'] },
     { title: 'Passive Components & Cables', categories: ['Cable'] },
     { title: 'Access Control System', categories: ['AccessControl'] },
+    { title: 'Sound System', categories: ['Sound'] },
+    { title: 'TV & Satellite', categories: ['TvSatellite'] },
+    { title: 'Smart Home', categories: ['SmartHome'] },
+    { title: 'Telephone & PBX', categories: ['Telephone'] },
     { title: 'Service', categories: ['Service'] },
-  ];
+  ] satisfies PickerGroup[]).filter((group) => this.projects || !PROJECT_ONLY_SECTION_TITLES.includes(group.title));
 
   /**
    * The whole catalogue, read once and partitioned per section here.
@@ -371,7 +377,7 @@ export class BoqEditorComponent implements OnInit {
   private staffOptionsLoaded = false;
 
   protected readonly sections = signal<DraftSection[]>(
-    BOQ_SECTION_TITLES.map((title, index) => ({
+    this.sectionTitles.map((title, index) => ({
       key: `section-${index}`,
       title,
       lines: [],
@@ -391,7 +397,7 @@ export class BoqEditorComponent implements OnInit {
   protected readonly brandControl = new FormControl('', { nonNullable: true });
   protected readonly typeControl = new FormControl<CameraType | ''>('', { nonNullable: true });
 
-  protected readonly categories = PRODUCT_CATEGORIES;
+  protected readonly categories = productCategoriesFor(this.catalogue);
   protected readonly typeLabel = cameraTypeLabel;
   /** Read from the catalogue, since brand is free text. */
   protected readonly brandOptions = signal<CameraBrandCount[]>([]);
@@ -742,7 +748,7 @@ export class BoqEditorComponent implements OnInit {
     const used = new Set(boq.sections.map((section) => section.title));
     const ordered: { title: string; lines: BoqLine[] }[] = [
       ...boq.sections,
-      ...BOQ_SECTION_TITLES.filter((title) => !used.has(title)).map((title) => ({
+      ...this.sectionTitles.filter((title) => !used.has(title)).map((title) => ({
         title,
         lines: [] as BoqLine[],
       })),
@@ -1176,7 +1182,7 @@ export class BoqEditorComponent implements OnInit {
    *  order needs no picking. Falls back to the first once all four are used. */
   private nextUnusedTitle(): string {
     const used = new Set(this.sections().map((s) => s.title));
-    return BOQ_SECTION_TITLES.find((t) => !used.has(t)) ?? BOQ_SECTION_TITLES[0];
+    return this.sectionTitles.find((t) => !used.has(t)) ?? this.sectionTitles[0];
   }
 
   protected renameSection(index: number, event: Event): void {

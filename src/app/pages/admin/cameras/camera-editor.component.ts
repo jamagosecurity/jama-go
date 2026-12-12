@@ -15,7 +15,7 @@ import {
   CameraResolution,
   ITEM_TYPES,
   ItemType,
-  PRODUCT_CATEGORIES,
+  productCategoriesFor,
   ProductCategory,
   SUGGESTED_BITRATE_MBPS,
   SaveCameraRequest,
@@ -82,7 +82,7 @@ export class CameraEditorComponent implements OnInit {
   protected readonly catalogue = inject(CAMERA_CATALOGUE);
 
   protected readonly typeMaxLength = TYPE_MAX_LENGTH;
-  protected readonly categories = PRODUCT_CATEGORIES;
+  protected readonly categories = productCategoriesFor(this.catalogue);
   protected readonly units = UNITS_OF_MEASUREMENT;
   protected readonly itemTypes = ITEM_TYPES;
   protected readonly resolutions = CAMERA_RESOLUTIONS;

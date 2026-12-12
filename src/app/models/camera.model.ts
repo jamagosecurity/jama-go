@@ -40,6 +40,10 @@ export type ProductCategory =
   | 'Anpr'
   | 'Cable'
   | 'AccessControl'
+  | 'Sound'
+  | 'TvSatellite'
+  | 'SmartHome'
+  | 'Telephone'
   | 'Service';
 
 export type UnitOfMeasurement = 'Piece' | 'Box' | 'Set' | 'Metre' | 'Roll' | 'Lot' | 'Point';
@@ -81,8 +85,22 @@ export const PRODUCT_CATEGORIES: readonly Option<ProductCategory>[] = [
   { value: 'Anpr', label: 'Automatic Number Plate Recognition (ANPR)' },
   { value: 'Cable', label: 'Passive Components & Cables' },
   { value: 'AccessControl', label: 'Access Control System' },
+  { value: 'Sound', label: 'Sound System' },
+  { value: 'TvSatellite', label: 'TV & Satellite' },
+  { value: 'SmartHome', label: 'Smart Home' },
+  { value: 'Telephone', label: 'Telephone & PBX' },
   { value: 'Service', label: 'Service' },
 ];
+
+/** Stocked in the Non-MOI & Villa inventory only, like their quotation sections. */
+export const PROJECT_ONLY_CATEGORIES: readonly ProductCategory[] = ['Sound', 'TvSatellite', 'SmartHome', 'Telephone'];
+
+/** The categories an inventory offers. The MOI inventory never shows the project-only ones. */
+export function productCategoriesFor(catalogue: InventoryCatalogue): readonly Option<ProductCategory>[] {
+  return catalogue === 'Projects'
+    ? PRODUCT_CATEGORIES
+    : PRODUCT_CATEGORIES.filter((category) => !PROJECT_ONLY_CATEGORIES.includes(category.value));
+}
 
 /**
  * Mirrors Jama.Domain.Enums.UnitOfMeasurement.

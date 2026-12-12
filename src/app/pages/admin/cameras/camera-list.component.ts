@@ -19,7 +19,7 @@ import {
   Camera,
   CameraSummary,
   CameraType,
-  PRODUCT_CATEGORIES,
+  productCategoriesFor,
   ProductCategory,
   brandInitials,
   cameraTypeLabel,
@@ -71,7 +71,7 @@ export class CameraListComponent implements OnInit {
   /** Filter options from the data, since type is free text and has no fixed
    *  list to offer. Loaded alongside the summary. */
   protected readonly cameraTypes = signal<string[]>([]);
-  protected readonly categories = PRODUCT_CATEGORIES;
+  protected readonly categories = productCategoriesFor(this.catalogue);
   protected readonly brandLogo = matchCameraBrand;
   protected readonly brandInitials = brandInitials;
   protected readonly typeLabel = cameraTypeLabel;
