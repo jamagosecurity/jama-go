@@ -1,0 +1,109 @@
+<section class="admin-page">
+  <header class="page-banner">
+    <div class="page-banner-text">
+      <h1>EyeOnTask archive</h1>
+      <p class="page-banner-sub">Invoices and quotations from the old system (2021 – 2026) — read-only, kept for reference</p>
+    </div>
+  </header>
+
+  @if (error()) { <p class="admin-error" role="alert">{{ error() }}</p> }
+
+  <div class="admin-panel">
+    <div class="ar-tabs" role="tablist" aria-label="Archive">
+      <button type="button" role="tab" class="ar-tab" [class.is-on]="tab() === 'invoices'" [attr.aria-selected]="tab() === 'invoices'" (click)="setTab('invoices')">Invoices</button>
+      <button type="button" role="tab" class="ar-tab" [class.is-on]="tab() === 'quotations'" [attr.aria-selected]="tab() === 'quotations'" (click)="setTab('quotations')">Quotations</button>
+    </div>
+
+    <div class="ar-tools">
+      <input type="search" class="ar-search"
+        [placeholder]="tab() === 'invoices' ? 'Search invoice no., client, phone, quote no., P.O., item, brand, model…' : 'Search quote no., customer, phone, site, made by, item, brand, model…'"
+        [ngModel]="search()" (ngModelChange)="setSearch($event)" aria-label="Search the archive" />
+      <div class="ar-row">
+        <div class="ar-chips" role="group" aria-label="Status">
+          @for (s of (tab() === 'invoices' ? invoiceStatuses : quotationStatuses); track s) {
+            <button type="button" class="ar-chip" [class.is-on]="status() === s" (click)="setStatus(s)">{{ statusLabel(s) }}</button>
+          }
+        </div>
+        <div class="ar-right">
+          <select class="ar-select" [ngModel]="year() ?? ''" (ngModelChange)="setYear($event)" aria-label="Year">
+            <option value="">All years</option>
+            @for (y of years; track y) { <option [value]="y">{{ y }}</option> }
+          </select>
+          <button type="button" class="ar-chip" (click)="toggleOrder()">{{ oldest() ? 'Oldest first ↑' : 'Newest first ↓' }}</button>
+        </div>
+      </div>
+    </div>
+
+    @if (tab() === 'invoices') {
+      @let p = invoices();
+      @if (loading() && !p) {
+        <p class="ar-empty">Loading…</p>
+      } @else if (!p?.items?.length) {
+        <p class="ar-empty">No invoices match.</p>
+      } @else {
+        <div class="ar-sum">
+          <div><small>Invoices</small><b>{{ p!.totalCount | number }}</b></div>
+          <div><small>Invoiced</small><b>{{ p!.totals.total | number: '1.2-2' }} <i>QAR</i></b></div>
+          <div><small>Paid</small><b class="is-paid">{{ p!.totals.paid | number: '1.2-2' }} <i>QAR</i></b></div>
+          <div><small>Balance due</small><b class="is-due">{{ p!.totals.balanceDue | number: '1.2-2' }} <i>QAR</i></b></div>
+        </div>
+        <div class="ar-list">
+          <div class="ar-item ar-row--head ar-inv" aria-hidden="true">
+            <span>Invoice no.</span><span>Client</span><span>Quote no.</span><span class="ar-num">Net total</span><span class="ar-num">Balance</span><span>Status</span>
+          </div>
+          @for (i of p!.items; track i.id) {
+            <a class="ar-item ar-inv" [routerLink]="['invoices', i.id]" [attr.aria-label]="'Open invoice ' + i.number">
+              <span class="ar-no"><b>{{ i.number }}</b><small>{{ i.invoiceDate | date: 'd MMM y' }}</small></span>
+              <span class="ar-what"><b>{{ i.clientName }}</b><small>{{ i.contactNumber || '—' }}@if (i.location) { · {{ i.location }} }</small></span>
+              <span class="ar-ref">{{ i.quoteNumber || '—' }}</span>
+              <span class="ar-num ar-total">{{ i.netTotal | number: '1.2-2' }}</span>
+              <span class="ar-num ar-bal" [class.is-zero]="i.balanceDue <= 0">{{ i.balanceDue | number: '1.2-2' }}</span>
+              <span><i class="ar-status" [attr.data-status]="i.paymentStatus">{{ i.paymentStatus }}</i></span>
+            </a>
+          }
+        </div>
+        @if (p!.totalPages > 1) {
+          <nav class="ar-pager" aria-label="Pages">
+            <button type="button" class="btn-admin btn-admin-ghost" [disabled]="p!.pageNumber <= 1 || loading()" (click)="goTo(p!.pageNumber - 1)">‹ Previous</button>
+            <span>Page {{ p!.pageNumber }} of {{ p!.totalPages }}</span>
+            <button type="button" class="btn-admin btn-admin-ghost" [disabled]="p!.pageNumber >= p!.totalPages || loading()" (click)="goTo(p!.pageNumber + 1)">Next ›</button>
+          </nav>
+        }
+      }
+    } @else {
+      @let p = quotations();
+      @if (loading() && !p) {
+        <p class="ar-empty">Loading…</p>
+      } @else if (!p?.items?.length) {
+        <p class="ar-empty">No quotations match.</p>
+      } @else {
+        <div class="ar-sum">
+          <div><small>Quotations</small><b>{{ p!.totalCount | number }}</b></div>
+          <div><small>Quoted in total</small><b>{{ p!.totals.total | number: '1.2-2' }} <i>QAR</i></b></div>
+        </div>
+        <div class="ar-list">
+          <div class="ar-item ar-row--head ar-quo" aria-hidden="true">
+            <span>Quote no.</span><span>Customer</span><span>Made by</span><span class="ar-num">Lines</span><span class="ar-num">Grand total</span><span>Status</span>
+          </div>
+          @for (q of p!.items; track q.id) {
+            <a class="ar-item ar-quo" [routerLink]="['quotations', q.id]" [attr.aria-label]="'Open quotation ' + q.quoteNumber">
+              <span class="ar-no"><b>{{ q.quoteNumber }}</b><small>{{ q.issueDate | date: 'd MMM y' }}</small></span>
+              <span class="ar-what"><b>{{ q.customerName }}</b><small>{{ q.customerPhone || '—' }}@if (q.siteLocation) { · {{ q.siteLocation }} }</small></span>
+              <span class="ar-ref">{{ q.preparedByName || '—' }}</span>
+              <span class="ar-num">{{ q.lineCount }}</span>
+              <span class="ar-num ar-total">{{ q.grandTotal | number: '1.2-2' }}</span>
+              <span><i class="ar-status" [attr.data-status]="q.status">{{ q.status }}</i></span>
+            </a>
+          }
+        </div>
+        @if (p!.totalPages > 1) {
+          <nav class="ar-pager" aria-label="Pages">
+            <button type="button" class="btn-admin btn-admin-ghost" [disabled]="p!.pageNumber <= 1 || loading()" (click)="goTo(p!.pageNumber - 1)">‹ Previous</button>
+            <span>Page {{ p!.pageNumber }} of {{ p!.totalPages }}</span>
+            <button type="button" class="btn-admin btn-admin-ghost" [disabled]="p!.pageNumber >= p!.totalPages || loading()" (click)="goTo(p!.pageNumber + 1)">Next ›</button>
+          </nav>
+        }
+      }
+    }
+  </div>
+</section>

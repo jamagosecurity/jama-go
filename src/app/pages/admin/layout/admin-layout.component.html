@@ -190,6 +190,16 @@
           </span>
         </a>
         }
+        @if (canArchive()) {
+        @if (!canAdministrator()) { <p class="nav-label">Administrator</p> }
+        <a routerLink="/admin/eyeontask-archive" routerLinkActive="active">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 5.5h17v4h-17z" /><path d="M5 9.5v10h14v-10" /><path d="M10 13h4" /></svg></span>
+          <span>
+            <strong>EyeOnTask archive</strong>
+            <small>Old invoices &amp; quotations</small>
+          </span>
+        </a>
+        }
 
         <p class="nav-label">Quotations &amp; documents</p>
         <!-- Quotation and what has been decided on one, as a parent and its

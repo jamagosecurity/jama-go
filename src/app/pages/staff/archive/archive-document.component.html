@@ -1,0 +1,182 @@
+<section class="admin-page">
+  <a class="ar-back" [routerLink]="['../..']" [queryParams]="backQuery()">‹ EyeOnTask archive</a>
+
+  @if (error()) { <p class="admin-error" role="alert">{{ error() }}</p> }
+  @if (loading() && !invoice() && !quotation()) { <p class="ar-empty">Loading…</p> }
+
+  @if (kind() === 'invoice') {
+    @if (invoice(); as d) {
+      <article class="ar-doc">
+        <header class="ar-doc-head">
+          <div>
+            <p class="ar-kicker">Invoice · from EyeOnTask</p>
+            <h1>{{ d.number }}</h1>
+          </div>
+          <i class="ar-status ar-status--big" [attr.data-status]="d.paymentStatus">{{ d.paymentStatus }}</i>
+        </header>
+
+        <div class="ar-boxes">
+          <dl class="ar-box">
+            <dt>Name</dt><dd>{{ d.clientName }}</dd>
+            <dt>Contact person</dt><dd>{{ d.contactPerson || '—' }}</dd>
+            <dt>Contact number</dt><dd>{{ d.contactNumber || '—' }}</dd>
+            <dt>Email</dt><dd>{{ d.email || '—' }}</dd>
+            <dt>Location</dt><dd>{{ d.location || '—' }}</dd>
+          </dl>
+          <dl class="ar-box">
+            <dt>Date</dt><dd>{{ d.invoiceDate | date: 'dd-MM-yyyy' }}</dd>
+            <dt>Due date</dt><dd>{{ d.dueDate ? (d.dueDate | date: 'dd-MM-yyyy') : '—' }}</dd>
+            <dt>Quote no.</dt><dd>{{ d.quoteNumber || '—' }}</dd>
+            <dt>P.O. no.</dt><dd>{{ d.poNumber || '—' }}</dd>
+            <dt>Issued by</dt><dd>{{ d.issuedByName || '—' }}</dd>
+          </dl>
+        </div>
+
+        <div class="ar-table-wrap">
+          <table class="ar-table">
+            <thead>
+              <tr><th>SNO</th><th class="ar-desc">Description</th><th>Brand</th><th>Model / Part no.</th><th class="ar-num">Qty</th><th class="ar-num">Unit price</th><th class="ar-num">Total amount</th></tr>
+            </thead>
+            <tbody>
+              @for (l of d.lines; track l.number) {
+                <tr>
+                  <td>{{ l.number }}</td>
+                  <td class="ar-desc">{{ l.description }}@if (l.discountPercent) { <em> (discount {{ l.discountPercent | number: '1.0-2' }}%)</em> }</td>
+                  <td>{{ l.brand || '' }}</td>
+                  <td>{{ l.model || '' }}</td>
+                  <td class="ar-num">{{ l.quantity | number: '1.0-4' }}</td>
+                  <td class="ar-num">{{ l.unitPrice | number: '1.2-4' }}</td>
+                  <td class="ar-num">{{ l.total | number: '1.2-2' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="7" class="ar-none">This invoice has no item lines in EyeOnTask.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ar-foot">
+          <div class="ar-notes">
+            @if (d.notes) { <p><b>Notes:</b> {{ d.notes }}</p> }
+            @if (d.contract) { <p><b>Contract:</b> {{ d.contract }}</p> }
+            <p class="ar-meta">EyeOnTask ID {{ d.sourceId }} · created {{ d.sourceCreatedAt ? (d.sourceCreatedAt | date: 'd MMM y, HH:mm') : '—' }}@if (d.mailSentAt) { · emailed {{ d.mailSentAt | date: 'd MMM y' }} }</p>
+          </div>
+          <dl class="ar-totals">
+            <dt>Subtotal</dt><dd>{{ d.subtotal | number: '1.2-2' }}</dd>
+            <dt>Discount</dt><dd>{{ d.discount | number: '1.2-2' }}</dd>
+            @if (d.tax) { <dt>Tax</dt><dd>{{ d.tax | number: '1.2-2' }}</dd> }
+            @if (d.roundOff) { <dt>Round off</dt><dd>{{ d.roundOff | number: '1.2-2' }}</dd> }
+            <dt class="is-strong">Net total (QAR)</dt><dd class="is-strong">{{ d.netTotal | number: '1.2-2' }}</dd>
+            <dt>Paid</dt><dd class="is-paid">{{ d.paid | number: '1.2-2' }}</dd>
+            <dt class="is-strong">Balance due</dt><dd class="is-strong is-due">{{ d.balanceDue | number: '1.2-2' }}</dd>
+          </dl>
+        </div>
+      </article>
+    }
+  } @else {
+    @if (quotation(); as d) {
+      <article class="ar-doc">
+        <header class="ar-doc-head">
+          <div>
+            <p class="ar-kicker">Quotation · from EyeOnTask</p>
+            <h1>{{ d.quoteNumber }}</h1>
+          </div>
+          <i class="ar-status ar-status--big" [attr.data-status]="d.status">{{ d.status }}</i>
+        </header>
+
+        <div class="ar-boxes">
+          <dl class="ar-box">
+            <dt>Customer</dt><dd>{{ d.customerName }}</dd>
+            <dt>Contact person</dt><dd>{{ d.contactPerson || '—' }}</dd>
+            <dt>Phone</dt><dd>{{ d.customerPhone || '—' }}@if (d.customerPhone2) { · {{ d.customerPhone2 }} }</dd>
+            <dt>Email</dt><dd>{{ d.customerEmail || '—' }}</dd>
+            <dt>Site</dt><dd>{{ d.siteLocation || '—' }}</dd>
+            <dt>Address</dt><dd>{{ d.customerAddress || '—' }}</dd>
+          </dl>
+          <dl class="ar-box">
+            <dt>Issue date</dt><dd>{{ d.issueDate | date: 'dd-MM-yyyy' }}</dd>
+            <dt>Valid until</dt><dd>{{ d.validUntil ? (d.validUntil | date: 'dd-MM-yyyy') : '—' }}</dd>
+            <dt>Prepared by</dt><dd>{{ d.preparedByName || '—' }}</dd>
+            <dt>P.O. no.</dt><dd>{{ d.poNumber || '—' }}</dd>
+            <dt>EyeOnTask status</dt><dd>{{ d.sourceStatus || '—' }}</dd>
+            <dt>Attachments</dt><dd>{{ d.attachmentCount }}</dd>
+          </dl>
+        </div>
+
+        <div class="ar-table-wrap">
+          <table class="ar-table">
+            <thead>
+              <tr><th>SNO</th><th class="ar-desc">Item</th><th>Brand</th><th>Model no.</th><th class="ar-num">Qty</th><th class="ar-num">Unit rate</th><th class="ar-num">Disc %</th><th class="ar-num">Line total</th></tr>
+            </thead>
+            <tbody>
+              @for (l of d.lines; track l.sortOrder) {
+                <tr>
+                  <td>{{ l.sortOrder }}</td>
+                  <td class="ar-desc"><b>{{ l.itemName }}</b>@if (l.isOptional) { <em> (optional)</em> }
+                    @if (l.description && l.description !== l.itemName) { <span class="ar-long">{{ l.description }}</span> }</td>
+                  <td>{{ l.brand || '' }}</td>
+                  <td>{{ l.modelNo || '' }}</td>
+                  <td class="ar-num">{{ l.quantity | number: '1.0-4' }}</td>
+                  <td class="ar-num">{{ l.unitRate | number: '1.2-4' }}</td>
+                  <td class="ar-num">{{ l.discountPercent ? (l.discountPercent | number: '1.0-2') : '' }}</td>
+                  <td class="ar-num">{{ l.lineTotal | number: '1.2-2' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="8" class="ar-none">This quotation has no lines in EyeOnTask.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ar-foot">
+          <div class="ar-notes">
+            @if (d.description) { <p><b>Description:</b> {{ d.description }}</p> }
+            @if (d.instruction) { <p><b>Instruction:</b> {{ d.instruction }}</p> }
+            @if (d.notes) { <p><b>Notes:</b> {{ d.notes }}</p> }
+            @if (d.comments) { <p><b>Comments:</b> {{ d.comments }}</p> }
+          </div>
+          <dl class="ar-totals">
+            <dt>Subtotal</dt><dd>{{ d.subtotal | number: '1.2-2' }}</dd>
+            @if (d.discountTotal) { <dt>Line discounts</dt><dd>{{ d.discountTotal | number: '1.2-2' }}</dd> }
+            @if (d.taxTotal) { <dt>Tax</dt><dd>{{ d.taxTotal | number: '1.2-2' }}</dd> }
+            <dt>Total before discount</dt><dd>{{ d.totalBeforeDiscount | number: '1.2-2' }}</dd>
+            <dt>Special discount</dt><dd>{{ d.specialDiscount | number: '1.2-2' }}</dd>
+            <dt class="is-strong">Grand total (QAR)</dt><dd class="is-strong">{{ d.grandTotal | number: '1.2-2' }}</dd>
+            @if (d.advancePaid) { <dt>Advance paid</dt><dd class="is-paid">{{ d.advancePaid | number: '1.2-2' }}</dd> }
+          </dl>
+        </div>
+
+        @if (d.invoices.length) {
+          <h2 class="ar-h2">Invoices made from this quotation</h2>
+          <div class="ar-list">
+            @for (i of d.invoices; track i.id) {
+              <a class="ar-item ar-inv" [routerLink]="['../../invoices', i.id]">
+                <span class="ar-no"><b>{{ i.number }}</b><small>{{ i.invoiceDate | date: 'd MMM y' }}</small></span>
+                <span class="ar-what"><b>{{ i.clientName }}</b><small>{{ i.lineCount }} lines</small></span>
+                <span class="ar-ref">{{ i.quoteNumber }}</span>
+                <span class="ar-num ar-total">{{ i.netTotal | number: '1.2-2' }}</span>
+                <span class="ar-num ar-bal" [class.is-zero]="i.balanceDue <= 0">{{ i.balanceDue | number: '1.2-2' }}</span>
+                <span><i class="ar-status" [attr.data-status]="i.paymentStatus">{{ i.paymentStatus }}</i></span>
+              </a>
+            }
+          </div>
+        }
+
+        @if (d.terms) {
+          <h2 class="ar-h2">Terms &amp; conditions</h2>
+          <p class="ar-terms">{{ d.terms }}</p>
+        }
+
+        @if (d.history.length) {
+          <h2 class="ar-h2">Status history</h2>
+          <ol class="ar-history">
+            @for (h of d.history; track $index) {
+              <li><b>{{ h.status || '—' }}</b> <span>{{ h.at ? (h.at | date: 'd MMM y, HH:mm') : '' }}@if (h.byName) { · {{ h.byName }} }</span>@if (h.comment) { <em>{{ h.comment }}</em> }</li>
+            }
+          </ol>
+        }
+        <p class="ar-meta">EyeOnTask ID {{ d.sourceId }} · created {{ d.sourceCreatedAt ? (d.sourceCreatedAt | date: 'd MMM y, HH:mm') : '—' }}</p>
+      </article>
+    }
+  }
+</section>
