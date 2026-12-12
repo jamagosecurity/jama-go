@@ -217,8 +217,9 @@ export const DEPARTMENTS: TeamDepartment[] = [
     tone: 'cyan',
     icon: 'M6 3h12v18H6z|M9 7h6|M9 11h.01M12 11h.01M15 11h.01M9 14h.01M12 14h.01M15 14v3M9 17h.01M12 17h.01',
     head: {
-      name: 'Murshid Sulaman',
+      name: 'Murshid Sulaiman',
       role: t('Administrator & Senior Accountant', 'مسؤول إداري ومحاسب أول'),
+      photo: '/img/team/murshid-sulaiman.webp',
       credentials: [
         t('MOI accounts expert', 'خبير حسابات مشاريع وزارة الداخلية'),
         t('Finance & administration', 'المالية والإدارة'),
@@ -306,7 +307,7 @@ export const TEAM_SIZE = 1 + DEPARTMENTS.reduce((n, d) => n + (d.head ? 1 : 0) +
  * A row without a label shows no label chip on its cards.
  */
 export const LEADERSHIP_ROWS: { key: string; label?: Text2; names: string[] }[] = [
-  { key: 'senior', label: t('Senior management', 'الإدارة العليا'), names: ['Sifeddine Taghelabet', 'Newton Shil', 'Murshid Sulaman'] },
+  { key: 'senior', label: t('Senior management', 'الإدارة العليا'), names: ['Sifeddine Taghelabet', 'Newton Shil', 'Murshid Sulaiman'] },
   { key: 'second', names: ['Rahul K Balan', 'Jalel Aouichaoui', 'Shaik Hasan Ali'] },
 ];
 
