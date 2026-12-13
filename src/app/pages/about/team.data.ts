@@ -139,6 +139,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
         credentials: [t('Non-MOI project coordination', 'تنسيق المشاريع خارج الوزارة'), t('Client handover', 'تسليم المشاريع للعملاء')],
         photo: '/img/team/zohur.webp',
       },
+      { name: 'Belal Ahamad', role: t('Engineer', 'مهندس') },
     ],
   },
   {
@@ -233,6 +234,8 @@ export const DEPARTMENTS: TeamDepartment[] = [
         credentials: [t('All internal accounts', 'جميع الحسابات الداخلية'), t('Invoices & payments', 'الفواتير والمدفوعات')],
         photo: '/img/team/mahshooq-rahman.webp',
       },
+      { name: 'Gulab', role: t('Transport & Logistics Officer', 'مسؤول النقل والخدمات اللوجستية') },
+      { name: 'Sujina', role: t('Office Hospitality Executive', 'مسؤولة الضيافة المكتبية') },
     ],
   },
   {
@@ -285,6 +288,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
       },
       { name: 'Rukshan', role: t('Technician', 'فني') },
       { name: 'Simam', role: t('Technician', 'فني') },
+      { name: 'Dino Masangya', role: t('Technician', 'فني') },
     ],
   },
   {
@@ -324,6 +328,7 @@ export const PEOPLE_ORDER: string[] = [
   'Khemaies',
   'Imane Faci',
   'Zohur',
+  'Belal Ahamad',
   'Mohammad Rizwan',
   'Akbar Ali',
   'Abdul Rahman',
