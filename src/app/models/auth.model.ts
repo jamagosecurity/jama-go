@@ -59,6 +59,10 @@ export const PERMISSIONS = {
   accountsManage: 'accounts.manage',
   /** The office administrator: every quotation in any status, and its proforma invoice. */
   proformaManage: 'proforma.manage',
+  /** Technicians: fill in Site Visit Reports on the phone — their own only, never the PDF. */
+  siteVisitWork: 'sitevisit.work',
+  /** Office: every Site Visit Report, its photos and voice notes, the PDF, send back and delete. */
+  siteVisitManage: 'sitevisit.manage',
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

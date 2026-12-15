@@ -295,6 +295,18 @@
           </span>
         </a>
       }
+      @if (canSeeSiteVisits()) {
+        <!-- Site Visit Reports the technicians send in: photos, voice notes, the PDF. -->
+        <a routerLink="/staff/site-visits" routerLinkActive="active">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z" /><circle cx="12" cy="13.5" r="3.4" /></svg>
+          </span>
+          <span>
+            <strong>Site visits</strong>
+            <small>Surveys &amp; PDF</small>
+          </span>
+        </a>
+      }
       <!-- Every office account sees the contract register. -->
       <a routerLink="/staff/contracts" routerLinkActive="active">
         <span class="nav-icon" aria-hidden="true">

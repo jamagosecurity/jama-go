@@ -126,6 +126,7 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit {
 
   /** VIP nav is permission-gated; admins hold vip.manage implicitly. */
   readonly canManageVip = computed(() => this.auth.can(PERMISSIONS.vipManage));
+  readonly canSeeSiteVisits = computed(() => this.auth.isAdmin() || this.auth.can(PERMISSIONS.siteVisitManage));
 
   // ===== Search screens (Ctrl K) =====
   /** Every screen the sidebar offers, so any of them can be reached by typing its name. */
@@ -160,6 +161,7 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit {
       { label: 'Drawings rejected', group: 'Quotations & documents', url: '/admin/drawings/decisions', query: { status: 'Rejected' } },
     );
     if (this.canManageVip()) list.push({ label: 'VIP Clients', group: 'Quotations & documents', url: '/admin/vip' });
+    if (this.canSeeSiteVisits()) list.push({ label: 'Site visits (survey reports)', group: 'Quotations & documents', url: '/admin/site-visits' });
     list.push({ label: 'My profile', group: 'Account', url: '/admin/profile' }, { label: 'Public site', group: 'Account', url: '/' });
     return list;
   });

@@ -51,6 +51,10 @@ export class TechnicianLayoutComponent {
   );
   protected readonly canDoJobs = computed(() => this.auth.can(PERMISSIONS.nonMoiJobWork));
   protected readonly canDoMoiJobs = computed(() => this.auth.can(PERMISSIONS.moiJobWork));
+  /** Site surveys: every technician (the API allows the role), or anyone granted them. */
+  protected readonly canSurvey = computed(
+    () => this.auth.isTechnician() || this.auth.can(PERMISSIONS.siteVisitWork) || this.auth.can(PERMISSIONS.siteVisitManage),
+  );
   protected readonly isProfile = toSignal(
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd), map(() => this.router.url.startsWith('/technician/profile'))),
     { initialValue: this.router.url.startsWith('/technician/profile') },
@@ -66,7 +70,8 @@ export class TechnicianLayoutComponent {
     this.menuOpen.set(false);
   }
 
-  private tabFor(url: string): 'dia' | 'jobs' | 'moi' | 'uber' | 'inventory' {
+  private tabFor(url: string): 'dia' | 'jobs' | 'moi' | 'uber' | 'inventory' | 'survey' {
+    if (url.startsWith('/technician/site-visits')) return 'survey';
     if (url.startsWith(JOBS_PREFIX)) return 'jobs';
     if (url.startsWith('/technician/non-moi')) return 'inventory';
     if (url.startsWith('/technician/moi-jobs')) return 'moi';

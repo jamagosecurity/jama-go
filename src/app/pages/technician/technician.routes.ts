@@ -10,7 +10,14 @@ const landingGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   if (auth.can(PERMISSIONS.diaInspect) || auth.can(PERMISSIONS.diaView)) return true;
   return inject(Router).parseUrl(auth.can(PERMISSIONS.nonMoiJobWork) ? '/technician/non-moi-jobs'
-    : auth.can(PERMISSIONS.moiJobWork) ? '/technician/moi-jobs' : '/technician/no-access');
+    : auth.can(PERMISSIONS.moiJobWork) ? '/technician/moi-jobs' : '/technician/site-visits');
+};
+
+/** Every technician surveys sites (the API allows the Technician role too), so this only stops an odd account. */
+const siteVisitGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  return auth.isTechnician() || auth.can(PERMISSIONS.siteVisitWork) || auth.can(PERMISSIONS.siteVisitManage)
+    || inject(Router).parseUrl('/technician/no-access');
 };
 
 const inspectionGuard: CanActivateFn = () => {
@@ -109,6 +116,16 @@ export const TECHNICIAN_ROUTES: Routes = [
         title: 'MOI Jobs — Jama Go',
         loadComponent: () =>
           import('./moi-jobs/technician-moi-jobs.component').then((m) => m.TechnicianMoiJobsComponent),
+      },
+      {
+        // Site Visit Reports: the survey of an existing system, floor by floor, with photos and voice notes.
+        // The technician fills it in; only the office gets the PDF.
+        path: 'site-visits',
+        canActivate: [siteVisitGuard],
+        children: [
+          { path: '', title: 'Site visits — Jama Go', loadComponent: () => import('../site-visits/site-visit-list.component').then((m) => m.SiteVisitListComponent) },
+          { path: ':id', title: 'Site visit — Jama Go', loadComponent: () => import('../site-visits/site-visit-editor.component').then((m) => m.SiteVisitEditorComponent) },
+        ],
       },
       {
         // Technicians claim back the Uber rides they paid themselves, like every staff member.

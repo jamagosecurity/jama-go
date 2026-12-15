@@ -66,6 +66,16 @@ export const STAFF_ROUTES: Routes = [
         children: createBoqRoutes('/staff/project-quotes', '/staff/storage', true),
       },
       {
+        // Site Visit Reports from the technicians: read, photos and voice, the PDF, send back. Internal only.
+        path: 'site-visits',
+        canActivate: [permissionGuard(PERMISSIONS.siteVisitManage)],
+        data: { office: true },
+        children: [
+          { path: '', title: 'Site visits — Jama Go', data: { office: true }, loadComponent: () => import('../site-visits/site-visit-list.component').then((m) => m.SiteVisitListComponent) },
+          { path: ':id', title: 'Site visit — Jama Go', loadComponent: () => import('../site-visits/site-visit-editor.component').then((m) => m.SiteVisitEditorComponent) },
+        ],
+      },
+      {
         // The contract register: every approved quotation and its contract — open to every office account, no
         // grant needed. Creating and editing still need the quotation grants (the page and the API both check).
         path: 'contracts',

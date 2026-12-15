@@ -197,6 +197,16 @@ export const routes: Routes = [
             canActivate: [anyPermissionGuard(PERMISSIONS.boqManage, PERMISSIONS.boqApprove)],
             children: createBoqRoutes('/admin/project-quotes', '/admin/storage/calculator', true),
           },
+        {
+          // Site Visit Reports from the technicians: read, photos and voice, the PDF, send back. Internal only.
+          path: 'site-visits',
+          canActivate: [permissionGuard(PERMISSIONS.siteVisitManage)],
+          data: { office: true },
+          children: [
+            { path: '', title: 'Site visits — Jama Go Admin', data: { office: true }, loadComponent: () => import('./pages/site-visits/site-visit-list.component').then((m) => m.SiteVisitListComponent) },
+            { path: ':id', title: 'Site visit — Jama Go Admin', loadComponent: () => import('./pages/site-visits/site-visit-editor.component').then((m) => m.SiteVisitEditorComponent) },
+          ],
+        },
           {
             // The contract register, the same screen staff see.
             path: 'contracts',

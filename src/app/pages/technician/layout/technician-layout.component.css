@@ -22,3 +22,9 @@
   /* Room for the bar, so the last card is never hidden behind it. */
   .tech-with-tabbar { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 }
+
+/* Six tabs (with Survey) on the narrowest phones: one line each, a little tighter. */
+@media (max-width: 400px) {
+  .tech-tabbar { gap: 2px; padding-left: 4px; padding-right: 4px; }
+  .tech-tabbar a { font-size: 0.66rem; letter-spacing: 0; white-space: nowrap; border-radius: 12px; }
+}

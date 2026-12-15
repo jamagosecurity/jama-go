@@ -1,0 +1,80 @@
+<section class="svl">
+  <header class="svl-head">
+    <div>
+      <p class="svl-eyebrow">{{ office ? 'Office · internal' : 'Technician' }}</p>
+      <h1>Site visits</h1>
+      <p class="svl-sub">{{ office ? 'Every survey the technicians send in — photos, voice notes and the PDF.' : 'Survey a site floor by floor: every camera, photo, voice note and condition.' }}</p>
+    </div>
+    @if (!creating()) {
+      <button type="button" class="svl-new" (click)="creating.set(true)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        New site visit
+      </button>
+    }
+  </header>
+
+  @if (creating()) {
+    <form class="svl-create" (ngSubmit)="start()">
+      <h2>New site visit</h2>
+      <label>
+        <span>Customer / building</span>
+        <input name="customer" [ngModel]="newCustomer()" (ngModelChange)="newCustomer.set($event)" autocomplete="off"
+          placeholder="e.g. Al Waab Tower" required />
+      </label>
+      <label>
+        <span>Site address <em>(optional)</em></span>
+        <input name="address" [ngModel]="newAddress()" (ngModelChange)="newAddress.set($event)" autocomplete="off"
+          placeholder="Street, zone, area" />
+      </label>
+      @if (createError()) { <p class="svl-err">{{ createError() }}</p> }
+      <div class="svl-create-actions">
+        <button type="button" class="svl-ghost" (click)="creating.set(false)">Cancel</button>
+        <button type="submit" class="svl-go" [disabled]="saving()">{{ saving() ? 'Starting…' : 'Start survey' }}</button>
+      </div>
+    </form>
+  }
+
+  <div class="svl-tools">
+    <div class="svl-tabs" role="tablist" aria-label="Status">
+      <button type="button" role="tab" [class.on]="status() === ''" (click)="status.set('')">All <b>{{ counts().all }}</b></button>
+      <button type="button" role="tab" [class.on]="status() === 'Draft'" (click)="status.set('Draft')">In progress <b>{{ counts().draft }}</b></button>
+      <button type="button" role="tab" [class.on]="status() === 'Submitted'" (click)="status.set('Submitted')">Submitted <b>{{ counts().submitted }}</b></button>
+    </div>
+    <input class="svl-search" type="search" [ngModel]="search()" (ngModelChange)="search.set($event)"
+      placeholder="Search number, customer, address{{ office ? ', technician' : '' }}" aria-label="Search site visits" />
+  </div>
+
+  @if (loading()) {
+    <p class="svl-empty">Loading…</p>
+  } @else if (error()) {
+    <div class="svl-empty"><p class="svl-err">{{ error() }}</p><button type="button" class="svl-ghost" (click)="load()">Try again</button></div>
+  } @else if (!shown().length) {
+    <p class="svl-empty">{{ visits().length ? 'Nothing matches.' : (office ? 'No site visits yet.' : 'No site visits yet — tap “New site visit” to start one.') }}</p>
+  } @else {
+    <ul class="svl-list">
+      @for (v of shown(); track v.id) {
+        <li>
+          <a class="svl-card" [routerLink]="[base, v.id]">
+            <div class="svl-card-top">
+              <span class="svl-no">{{ v.number }}</span>
+              <span class="svl-status" [class.is-sent]="v.status === 'Submitted'">{{ v.status === 'Submitted' ? 'Submitted' : 'In progress' }}</span>
+            </div>
+            <strong class="svl-customer">{{ v.customerName || 'No customer yet' }}</strong>
+            @if (v.siteAddress) { <span class="svl-addr">{{ v.siteAddress }}</span> }
+            <div class="svl-stats">
+              <span><b>{{ v.cameras }}</b> cameras</span>
+              @if (v.faulty) { <span class="is-bad"><b>{{ v.faulty }}</b> faulty</span> }
+              <span><b>{{ v.photos }}</b> photos</span>
+              @if (v.voiceNotes) { <span><b>{{ v.voiceNotes }}</b> voice</span> }
+            </div>
+            <small class="svl-meta">
+              {{ v.visitDate | date: 'd MMM yyyy' }}
+              @if (office) { · {{ personName(v.createdByName) }} }
+              @if (v.submittedAt) { · sent {{ v.submittedAt | date: 'd MMM, h:mm a' : '+0300' }} }
+            </small>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>

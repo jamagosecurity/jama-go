@@ -98,6 +98,7 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
     );
     if (this.canAdministrator()) list.push({ label: 'Proforma Invoice (all quotations)', group: 'Administrator', url: '/staff/all-quotations' });
     if (this.canSeeBoq()) list.push({ label: 'Quotation', group: 'Quotations & documents', url: '/staff/boq' });
+    if (this.canSeeSiteVisits()) list.push({ label: 'Site visits (survey reports)', group: 'Quotations & documents', url: '/staff/site-visits' });
     if (this.canSeeProjectQuotes()) list.push({ label: 'Non-MOI & Villa Quotations', group: 'Quotations & documents', url: '/staff/project-quotes' });
     if (this.canManageProjectInventory()) list.push({ label: 'Non-MOI & Villa Inventory', group: 'Quotations & documents', url: '/staff/project-inventory' });
     if (this.canSeeDrawings()) list.push({ label: 'Drawings', group: 'Quotations & documents', url: '/staff/drawings' });
@@ -189,6 +190,7 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
   /** Drives the DIA nav item. currentUser is a signal, so revoking the grant
    *  removes the link on the next session refresh without a reload. */
   readonly canUploadDia = computed(() => this.auth.can(PERMISSIONS.diaUpload));
+  readonly canSeeSiteVisits = computed(() => this.auth.can(PERMISSIONS.siteVisitManage));
 
   /**
    * Same for the BOQ screens. Hiding the link is a courtesy — the route guard

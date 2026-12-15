@@ -1,0 +1,454 @@
+import { AsyncPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Observable, finalize } from 'rxjs';
+import {
+  CAMERA_KINDS, CONDITIONS, FLOOR_SUGGESTIONS, SiteVisit, SiteVisitHeader, SiteVisitItem, SiteVisitItemSave, SiteVisitMedia,
+  SiteVisitNote, SiteVisitSection, personName,
+} from '../../models/site-visit.model';
+import { SiteVisitService } from '../../services/site-visit.service';
+import { getApiErrorMessage } from '../../utils/api-error.util';
+import { downloadBlob } from '../../utils/download.util';
+import { SiteVisitMediaPipe, compressPhoto } from './site-visit-media';
+import { SiteVisitSignatureComponent } from './site-visit-signature.component';
+import { SiteVisitVoiceComponent, VoiceNote } from './site-visit-voice.component';
+
+type Step = { id: string; no: number; label: string; done: boolean; optional?: boolean };
+type HeaderField = Exclude<keyof SiteVisitHeader, 'notes' | 'latitude' | 'longitude'>;
+
+const MATERIAL_CHIPS = ['CCTV Cameras', 'NVRs', 'Storage (HDD)', 'PoE Switch', 'UPS', 'Rack', 'Cat6 Cable', 'Monitor / TV', 'Conduit & trunking', 'Accessories'];
+const ROLE_CHIPS = ['CCTV Technician', 'Helper', 'Cable puller', 'Engineer', 'Supervisor', 'MOI Engineer'];
+const EQUIPMENT_CHIPS: { name: string; kind: string }[] = [
+  { name: 'Monitor', kind: 'Size' }, { name: 'Joystick / Keyboard', kind: 'Model' }, { name: 'Router', kind: 'Model' },
+  { name: 'Patch panel', kind: 'Ports' }, { name: 'Media converter', kind: 'Type' },
+];
+
+/**
+ * The Site Visit Report, filled in on site. Built for one hand on a phone: the steps of the printed form along the
+ * top, each with a tick when it is done; cameras floor by floor, each with photos, type, condition, a voice note
+ * (kept as audio, written down as text) and notes. Everything saves as it is entered.
+ *
+ * The same screen serves the office: read-only once submitted, with the PDF, Send back and Delete.
+ */
+@Component({
+  selector: 'app-site-visit-editor',
+  standalone: true,
+  imports: [AsyncPipe, DatePipe, NgTemplateOutlet, RouterLink, SiteVisitMediaPipe, SiteVisitVoiceComponent, SiteVisitSignatureComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './site-visit-editor.component.html',
+  styleUrl: './site-visit-editor.component.css',
+})
+export class SiteVisitEditorComponent implements OnInit {
+  private readonly service = inject(SiteVisitService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  protected readonly kinds = CAMERA_KINDS;
+  protected readonly conditions = CONDITIONS;
+  protected readonly materialChips = MATERIAL_CHIPS;
+  protected readonly roleChips = ROLE_CHIPS;
+  protected readonly equipmentChips = EQUIPMENT_CHIPS;
+  protected readonly personName = personName;
+  protected readonly listUrl = this.router.url.split('?')[0].replace(/\/[^/]+$/, '');
+
+  protected readonly visit = signal<SiteVisit | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly loadError = signal('');
+  /** One line at the bottom of the screen: "Saved", or what went wrong. */
+  protected readonly toast = signal<{ text: string; bad: boolean } | null>(null);
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Requests in flight — the header shows "Saving…" while any are. */
+  protected readonly pending = signal(0);
+  /** Which upload/record button is busy, by item id (or 'sig-Engineer'). */
+  protected readonly busy = signal<Record<string, boolean>>({});
+
+  protected readonly floorId = signal<string | null>(null);
+  protected readonly addingFloor = signal(false);
+  protected readonly customFloor = signal('');
+  protected readonly renaming = signal<string | null>(null);
+  protected readonly open = signal<Record<string, boolean>>({});
+  protected readonly viewer = signal<SiteVisitMedia | null>(null);
+  protected readonly confirmDelete = signal(false);
+
+  protected readonly editable = computed(() => this.visit()?.canEdit === true);
+  protected readonly areas = computed(() => [...(this.visit()?.areas ?? [])].sort((a, b) => a.sortOrder - b.sortOrder));
+  protected readonly items = computed(() => [...(this.visit()?.items ?? [])].sort((a, b) => a.sortOrder - b.sortOrder));
+  protected readonly cameras = computed(() => this.items().filter((i) => i.section === 'Camera'));
+  protected readonly equipment = computed(() => this.items().filter((i) => i.section === 'Equipment'));
+  protected readonly stock = computed(() => this.items().filter((i) => i.section === 'Stock'));
+  protected readonly materials = computed(() => this.items().filter((i) => i.section === 'Material'));
+  protected readonly manpower = computed(() => this.items().filter((i) => i.section === 'Manpower'));
+
+  /** CAM 01, 02… numbered floor by floor, as in the PDF. */
+  protected readonly camNo = computed(() => {
+    const map: Record<string, number> = {};
+    let n = 0;
+    for (const a of this.areas()) for (const c of this.cameras()) if (c.areaId === a.id) map[c.id] = ++n;
+    return map;
+  });
+  protected readonly floor = computed(() => this.areas().find((a) => a.id === this.floorId()) ?? this.areas()[0] ?? null);
+  protected readonly floorCameras = computed(() => this.cameras().filter((c) => c.areaId === this.floor()?.id));
+  protected readonly unusedFloors = computed(() => {
+    const have = new Set(this.areas().map((a) => a.name.toLowerCase()));
+    return FLOOR_SUGGESTIONS.filter((f) => !have.has(f.toLowerCase()));
+  });
+  protected readonly totals = computed(() => {
+    const c = this.cameras();
+    return { total: c.length, working: c.filter((x) => x.condition === 'Good' || x.condition === 'Fair').length, faulty: c.filter((x) => x.condition === 'Faulty').length };
+  });
+
+  protected readonly steps = computed<Step[]>(() => {
+    const v = this.visit();
+    if (!v) return [];
+    const cams = this.cameras();
+    return [
+      { id: 'sv-customer', no: 1, label: 'Customer', done: !!(v.customerName && v.siteAddress && (v.contactPerson || v.phone)) },
+      { id: 'sv-cameras', no: 2, label: 'Cameras', done: cams.length > 0 && cams.every((c) => this.cameraDone(c)) },
+      { id: 'sv-installed', no: 3, label: 'Installed items', done: this.equipment().length > 0 && this.equipment().every((e) => !!e.condition) },
+      { id: 'sv-stock', no: 4, label: 'Stock on site', done: this.stock().length > 0 && this.stock().every((s) => !!s.name && s.quantity != null), optional: true },
+      { id: 'sv-materials', no: 5, label: 'Materials needed', done: this.materials().some((m) => m.quantity != null && m.quantity > 0) },
+      { id: 'sv-manpower', no: 6, label: 'Manpower', done: this.manpower().some((m) => (m.quantity ?? 0) > 0 && (m.days ?? 0) > 0) },
+      { id: 'sv-sign', no: 7, label: 'Notes & sign', done: !!v.engineerSignature && !!v.engineerName },
+    ];
+  });
+  protected readonly doneCount = computed(() => this.steps().filter((s) => s.done).length);
+
+  ngOnInit(): void {
+    const id = this.route.snapshot.paramMap.get('id')!;
+    this.service.get(id).pipe(finalize(() => this.loading.set(false))).subscribe({
+      next: (v) => {
+        this.visit.set(v);
+        // A new camera list opens on its first floor; a fresh report starts with the camera of the first floor open.
+        this.floorId.set(this.areas()[0]?.id ?? null);
+      },
+      error: (e: unknown) => this.loadError.set(getApiErrorMessage(e, 'Could not open this site visit.')),
+    });
+  }
+
+  // ===== Ticks =====
+
+  protected cameraDone(c: SiteVisitItem): boolean {
+    return c.photos.length > 0 && !!c.kind && !!c.condition;
+  }
+
+  protected floorCount(areaId: string): { total: number; done: number } {
+    const list = this.cameras().filter((c) => c.areaId === areaId);
+    return { total: list.length, done: list.filter((c) => this.cameraDone(c)).length };
+  }
+
+  protected jump(id: string): void {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ===== Header (customer, notes, sign-off names) =====
+
+  protected setHeader(field: HeaderField, value: string): void {
+    const v = this.visit();
+    if (!v || (v[field] ?? '') === value) return;
+    this.saveHeader({ ...v, [field]: value || null });
+  }
+
+  protected useLocation(): void {
+    if (!navigator.geolocation) { this.say('This phone cannot share its location.', true); return; }
+    this.say('Finding your location…');
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        const v = this.visit();
+        if (!v) return;
+        const lat = +p.coords.latitude.toFixed(6), lng = +p.coords.longitude.toFixed(6);
+        this.saveHeader({ ...v, latitude: lat, longitude: lng, mapPin: `https://maps.google.com/?q=${lat},${lng}` });
+      },
+      () => this.say('Location was not allowed. Paste the map pin instead.', true),
+      { enableHighAccuracy: true, timeout: 15000 },
+    );
+  }
+
+  protected mapLink(v: SiteVisit): string | null {
+    if (v.latitude != null && v.longitude != null) return `https://maps.google.com/?q=${v.latitude},${v.longitude}`;
+    return v.mapPin?.startsWith('http') ? v.mapPin : null;
+  }
+
+  protected setNotes(notes: SiteVisitNote[]): void {
+    const v = this.visit();
+    if (v) this.saveHeader({ ...v, notes });
+  }
+
+  protected addNote(input: HTMLInputElement): void {
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    this.setNotes([...(this.visit()?.notes ?? []), { text, done: false }]);
+  }
+
+  protected toggleNote(i: number): void {
+    this.setNotes((this.visit()?.notes ?? []).map((n, k) => (k === i ? { ...n, done: !n.done } : n)));
+  }
+
+  protected editNote(i: number, text: string): void {
+    const notes = this.visit()?.notes ?? [];
+    if (notes[i]?.text === text.trim()) return;
+    this.setNotes(text.trim() ? notes.map((n, k) => (k === i ? { ...n, text: text.trim() } : n)) : notes.filter((_, k) => k !== i));
+  }
+
+  protected removeNote(i: number): void {
+    this.setNotes((this.visit()?.notes ?? []).filter((_, k) => k !== i));
+  }
+
+  private saveHeader(v: SiteVisit): void {
+    this.visit.set(v);
+    const body: SiteVisitHeader = {
+      visitDate: v.visitDate, customerName: v.customerName, contactPerson: v.contactPerson, phone: v.phone, email: v.email,
+      siteAddress: v.siteAddress, buildingFloor: v.buildingFloor, mapPin: v.mapPin, latitude: v.latitude, longitude: v.longitude,
+      notes: v.notes, engineerName: v.engineerName, customerRepName: v.customerRepName,
+    };
+    this.run(this.service.update(v.id, body), (fresh) => this.visit.set(fresh));
+  }
+
+  // ===== Floors =====
+
+  protected addFloor(name: string): void {
+    const v = this.visit();
+    const clean = name.trim();
+    if (!v || !clean) return;
+    this.run(this.service.addArea(v.id, clean), (fresh) => {
+      const before = new Set(v.areas.map((a) => a.id));
+      this.visit.set(fresh);
+      const added = fresh.areas.find((a) => !before.has(a.id));
+      if (added) this.floorId.set(added.id);
+      this.addingFloor.set(false);
+      this.customFloor.set('');
+    });
+  }
+
+  protected renameFloor(areaId: string, name: string): void {
+    const v = this.visit();
+    this.renaming.set(null);
+    const area = v?.areas.find((a) => a.id === areaId);
+    if (!v || !area || !name.trim() || name.trim() === area.name) return;
+    this.run(this.service.renameArea(v.id, areaId, name.trim()), (fresh) => this.visit.set(fresh));
+  }
+
+  protected removeFloor(areaId: string): void {
+    const v = this.visit();
+    const area = v?.areas.find((a) => a.id === areaId);
+    if (!v || !area) return;
+    const n = this.floorCount(areaId).total;
+    if (n && !confirm(`Remove “${area.name}” and its ${n} camera${n === 1 ? '' : 's'} with their photos and voice notes?`)) return;
+    this.run(this.service.removeArea(v.id, areaId), (fresh) => {
+      this.visit.set(fresh);
+      this.floorId.set(fresh.areas[0]?.id ?? null);
+    });
+  }
+
+  // ===== Items (cameras and every table row) =====
+
+  protected addCamera(): void {
+    const v = this.visit();
+    const area = this.floor();
+    if (!v || !area) return;
+    this.run(this.service.addItem(v.id, { section: 'Camera', areaId: area.id }), (item) => {
+      this.putItem(item);
+      this.open.update((o) => ({ ...o, [item.id]: true }));
+      setTimeout(() => document.getElementById(`cam-${item.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+    });
+  }
+
+  protected addRow(section: SiteVisitSection, name: string | null = null, kind: string | null = null): void {
+    const v = this.visit();
+    if (!v) return;
+    this.run(this.service.addItem(v.id, { section, name, kind }), (item) => this.putItem(item));
+  }
+
+  /** Change one field and save the row. Text fields call this on blur, chips on tap. */
+  protected patch(item: SiteVisitItem, change: SiteVisitItemSave): void {
+    const merged = { ...item, ...change } as SiteVisitItem;
+    const same = Object.keys(change).every((k) => (item as unknown as Record<string, unknown>)[k] === (merged as unknown as Record<string, unknown>)[k]);
+    if (same) return;
+    this.putItem(merged);
+    const body: SiteVisitItemSave = {
+      areaId: merged.areaId, name: merged.name, kind: merged.kind, condition: merged.condition, brandModel: merged.brandModel,
+      spec: merged.spec, quantity: merged.quantity, days: merged.days, storedAt: merged.storedAt, remarks: merged.remarks, notes: merged.notes,
+    };
+    this.run(this.service.saveItem(this.visit()!.id, item.id, body), (fresh) => this.putItem(fresh), () => this.putItem(item));
+  }
+
+  protected text(item: SiteVisitItem, field: 'name' | 'kind' | 'brandModel' | 'spec' | 'storedAt' | 'remarks' | 'notes', value: string): void {
+    this.patch(item, { [field]: value.trim() || null });
+  }
+
+  protected num(item: SiteVisitItem, field: 'quantity' | 'days', value: string): void {
+    const n = value.trim() === '' ? null : Number(value);
+    if (n !== null && (!Number.isFinite(n) || n < 0)) { this.say('Write a number.', true); return; }
+    this.patch(item, { [field]: n });
+  }
+
+  protected toggle(item: SiteVisitItem, field: 'kind' | 'condition', value: string): void {
+    this.patch(item, { [field]: item[field] === value ? null : value });
+  }
+
+  protected removeItem(item: SiteVisitItem, what: string): void {
+    const v = this.visit();
+    const media = item.photos.length + item.voices.length;
+    if (!v || !confirm(`Remove this ${what}${media ? ` and its ${media} photo/voice file${media === 1 ? '' : 's'}` : ''}?`)) return;
+    this.run(this.service.removeItem(v.id, item.id), () =>
+      this.visit.update((x) => (x ? { ...x, items: x.items.filter((i) => i.id !== item.id) } : x)));
+  }
+
+  protected isOpen(item: SiteVisitItem): boolean {
+    return this.open()[item.id] ?? !this.cameraDone(item);
+  }
+
+  protected setOpen(item: SiteVisitItem, value: boolean): void {
+    this.open.update((o) => ({ ...o, [item.id]: value }));
+  }
+
+  private putItem(item: SiteVisitItem): void {
+    this.visit.update((v) => {
+      if (!v) return v;
+      const has = v.items.some((i) => i.id === item.id);
+      return { ...v, items: has ? v.items.map((i) => (i.id === item.id ? item : i)) : [...v.items, item] };
+    });
+  }
+
+  // ===== Photos, voice, signatures =====
+
+  protected async addPhotos(item: SiteVisitItem, input: HTMLInputElement): Promise<void> {
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    const v = this.visit();
+    if (!v || !files.length) return;
+    this.setBusy(item.id, true);
+    for (const file of files) {
+      const blob = await compressPhoto(file);
+      await new Promise<void>((done) => this.run(
+        this.service.upload(v.id, blob, file.name.replace(/\.\w+$/, '') + '.jpg', 'Photo', { itemId: item.id }),
+        (m) => { this.mutateItem(item.id, (i) => ({ ...i, photos: [...i.photos, m] })); done(); },
+        () => done(),
+      ));
+    }
+    this.setBusy(item.id, false);
+  }
+
+  protected addVoice(item: SiteVisitItem, note: VoiceNote): void {
+    const v = this.visit();
+    if (!v) return;
+    this.setBusy(`v-${item.id}`, true);
+    this.run(
+      this.service.upload(v.id, note.blob, note.fileName, 'Voice', { itemId: item.id, duration: note.seconds, transcript: note.transcript }),
+      (m) => {
+        this.mutateItem(item.id, (i) => ({ ...i, voices: [...i.voices, m] }));
+        this.setBusy(`v-${item.id}`, false);
+        if (!note.transcript) this.say('Voice note saved. Type what was said below it if you like.');
+      },
+      () => this.setBusy(`v-${item.id}`, false),
+    );
+  }
+
+  protected saveTranscript(item: SiteVisitItem, media: SiteVisitMedia, text: string): void {
+    if ((media.transcript ?? '') === text.trim()) return;
+    this.run(this.service.saveTranscript(media.id, text.trim()), (m) =>
+      this.mutateItem(item.id, (i) => ({ ...i, voices: i.voices.map((x) => (x.id === m.id ? m : x)) })));
+  }
+
+  /** Copies what was said into the camera's notes, for the PDF. */
+  protected useAsNotes(item: SiteVisitItem, media: SiteVisitMedia): void {
+    const said = media.transcript?.trim();
+    if (!said) return;
+    const notes = item.notes?.includes(said) ? item.notes : [item.notes, said].filter(Boolean).join('\n');
+    this.patch(item, { notes });
+  }
+
+  protected removeMedia(item: SiteVisitItem, media: SiteVisitMedia): void {
+    if (!confirm(media.kind === 'Photo' ? 'Delete this photo?' : 'Delete this voice note?')) return;
+    this.viewer.set(null);
+    this.run(this.service.removeMedia(media.id), () =>
+      this.mutateItem(item.id, (i) => ({ ...i, photos: i.photos.filter((x) => x.id !== media.id), voices: i.voices.filter((x) => x.id !== media.id) })));
+  }
+
+  protected saveSignature(role: 'Engineer' | 'Customer', blob: Blob): void {
+    const v = this.visit();
+    if (!v) return;
+    this.setBusy(`sig-${role}`, true);
+    this.run(this.service.upload(v.id, blob, `signature-${role.toLowerCase()}.png`, 'Signature', { role }), (m) => {
+      this.visit.update((x) => (x ? { ...x, [role === 'Engineer' ? 'engineerSignature' : 'customerSignature']: m } : x));
+      this.setBusy(`sig-${role}`, false);
+    }, () => this.setBusy(`sig-${role}`, false));
+  }
+
+  protected removeSignature(media: SiteVisitMedia): void {
+    if (!confirm('Remove this signature?')) return;
+    this.run(this.service.removeMedia(media.id), () => this.visit.update((x) => x ? {
+      ...x,
+      engineerSignature: x.engineerSignature?.id === media.id ? null : x.engineerSignature,
+      customerSignature: x.customerSignature?.id === media.id ? null : x.customerSignature,
+    } : x));
+  }
+
+  private mutateItem(id: string, fn: (i: SiteVisitItem) => SiteVisitItem): void {
+    this.visit.update((v) => (v ? { ...v, items: v.items.map((i) => (i.id === id ? fn(i) : i)) } : v));
+  }
+
+  // ===== Submit / office actions =====
+
+  protected submit(): void {
+    const v = this.visit();
+    if (!v) return;
+    const left = this.steps().filter((s) => !s.done && !s.optional).map((s) => s.label);
+    const ask = left.length
+      ? `Not ticked yet: ${left.join(', ')}.\n\nSend the report to the office anyway? You cannot change it after.`
+      : 'Send this report to the office? You cannot change it after.';
+    if (!confirm(ask)) return;
+    this.run(this.service.submit(v.id), (fresh) => { this.visit.set(fresh); this.say('Sent to the office.'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  }
+
+  protected reopen(): void {
+    const v = this.visit();
+    if (!v || !confirm('Send this report back to the technician so they can change it?')) return;
+    this.run(this.service.reopen(v.id), (fresh) => { this.visit.set(fresh); this.say('Sent back — the technician can edit it again.'); });
+  }
+
+  protected pdf(): void {
+    const v = this.visit();
+    if (!v) return;
+    this.setBusy('pdf', true);
+    this.service.pdf(v.id).pipe(finalize(() => this.setBusy('pdf', false))).subscribe({
+      next: (b) => downloadBlob(b, `Site-Visit-Report-${v.number}.pdf`),
+      error: (e: unknown) => this.say(getApiErrorMessage(e, 'Could not make the PDF.'), true),
+    });
+  }
+
+  protected remove(): void {
+    const v = this.visit();
+    if (!v) return;
+    this.run(this.service.remove(v.id), () => void this.router.navigateByUrl(this.listUrl));
+  }
+
+  // ===== Plumbing =====
+
+  private run<T>(req: Observable<T>, ok: (value: T) => void, failed?: () => void): void {
+    this.pending.update((n) => n + 1);
+    req.pipe(finalize(() => this.pending.update((n) => n - 1))).subscribe({
+      next: (value) => { ok(value); this.say('Saved'); },
+      error: (e: unknown) => { failed?.(); this.say(getApiErrorMessage(e, 'Not saved — check the signal and try again.'), true); },
+    });
+  }
+
+  private setBusy(key: string, on: boolean): void {
+    this.busy.update((b) => ({ ...b, [key]: on }));
+  }
+
+  protected say(text: string, bad = false): void {
+    this.toast.set({ text, bad });
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => this.toast.set(null), bad ? 5000 : 1400);
+  }
+
+  protected seconds(s: number | null): string {
+    const t = Math.round(s ?? 0);
+    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+  }
+
+  protected value(e: Event): string {
+    return (e.target as HTMLInputElement).value;
+  }
+}

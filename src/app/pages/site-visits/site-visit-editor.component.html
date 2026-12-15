@@ -1,0 +1,499 @@
+@if (loading()) {
+  <p class="sve-state">Opening the site visit…</p>
+} @else if (loadError()) {
+  <div class="sve-state">
+    <p class="sve-bad">{{ loadError() }}</p>
+    <a class="sve-btn" [routerLink]="listUrl">Back to site visits</a>
+  </div>
+} @else if (visit(); as v) {
+<div class="sve">
+  <!-- ===== Sticky top: who, where, how far ===== -->
+  <header class="sve-top">
+    <a class="sve-back" [routerLink]="listUrl" aria-label="Back to site visits">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+    </a>
+    <div class="sve-title">
+      <span class="sve-no">{{ v.number }} · {{ v.visitDate | date: 'd MMM yyyy' }}</span>
+      <strong>{{ v.customerName || 'New site visit' }}</strong>
+    </div>
+    <div class="sve-progress" [attr.aria-label]="doneCount() + ' of 7 parts done'"
+      [style.--p]="(doneCount() / 7) * 100">
+      <span>{{ doneCount() }}<small>/7</small></span>
+    </div>
+  </header>
+
+  <div class="sve-status" [class.is-sent]="v.status === 'Submitted'">
+    @if (v.status === 'Submitted') {
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
+      <span>Submitted {{ v.submittedAt | date: 'd MMM, h:mm a' : '+0300' }} by {{ personName(v.createdByName) }}
+        @if (!v.canEdit) { — read only }</span>
+    } @else {
+      <span class="sve-dot"></span>
+      <span>In progress · {{ personName(v.createdByName) }}
+        @if (pending()) { · <b>Saving…</b> } @else if (v.updatedAt) { · saved {{ v.updatedAt | date: 'h:mm a' : '+0300' }} }</span>
+    }
+  </div>
+
+  @if (v.canManage) {
+    <div class="sve-office">
+      <span class="sve-office-tag">Office only</span>
+      <button type="button" class="sve-btn sve-btn--navy" (click)="pdf()" [disabled]="busy()['pdf']">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" /></svg>
+        {{ busy()['pdf'] ? 'Making PDF…' : 'Download PDF' }}
+      </button>
+      @if (v.status === 'Submitted') {
+        <button type="button" class="sve-btn" (click)="reopen()">Send back to technician</button>
+      }
+      @if (!confirmDelete()) {
+        <button type="button" class="sve-btn sve-btn--ghost-bad" (click)="confirmDelete.set(true)">Delete</button>
+      } @else {
+        <span class="sve-confirm">Delete {{ v.number }} with every photo and voice note?
+          <button type="button" class="sve-btn sve-btn--bad" (click)="remove()">Yes, delete</button>
+          <button type="button" class="sve-btn" (click)="confirmDelete.set(false)">No</button>
+        </span>
+      }
+    </div>
+  }
+
+  <!-- ===== The seven parts of the form, ticked as they are done ===== -->
+  <nav class="sve-steps" aria-label="Parts of the report">
+    @for (s of steps(); track s.id) {
+      <button type="button" (click)="jump(s.id)" [class.is-done]="s.done">
+        <i aria-hidden="true">
+          @if (s.done) { <svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg> } @else { {{ s.no }} }
+        </i>
+        {{ s.label }}
+      </button>
+    }
+  </nav>
+
+  <!-- ===== 1. Customer ===== -->
+  <section id="sv-customer" class="sve-card">
+    <ng-container *ngTemplateOutlet="head; context: { no: 1, title: 'Customer details & location', done: steps()[0].done }" />
+    <div class="sve-grid">
+      <label class="span-2"><span>Customer / company</span>
+        <input [value]="v.customerName ?? ''" (change)="setHeader('customerName', value($event))" [disabled]="!editable()" autocomplete="organization" /></label>
+      <label><span>Contact person</span>
+        <input [value]="v.contactPerson ?? ''" (change)="setHeader('contactPerson', value($event))" [disabled]="!editable()" autocomplete="name" /></label>
+      <label><span>Phone</span>
+        <input type="tel" inputmode="tel" [value]="v.phone ?? ''" (change)="setHeader('phone', value($event))" [disabled]="!editable()" /></label>
+      <label class="span-2"><span>Email</span>
+        <input type="email" inputmode="email" [value]="v.email ?? ''" (change)="setHeader('email', value($event))" [disabled]="!editable()" /></label>
+      <label class="span-2"><span>Site address</span>
+        <input [value]="v.siteAddress ?? ''" (change)="setHeader('siteAddress', value($event))" [disabled]="!editable()" placeholder="Building no., street, zone" /></label>
+      <label><span>Building / floors</span>
+        <input [value]="v.buildingFloor ?? ''" (change)="setHeader('buildingFloor', value($event))" [disabled]="!editable()" placeholder="e.g. B1 + G + 4 + Roof" /></label>
+      <label><span>Visit date</span>
+        <input type="date" [value]="v.visitDate" (change)="setHeader('visitDate', value($event))" [disabled]="!editable()" /></label>
+      <div class="span-2 sve-pin">
+        <label><span>Location / map pin</span>
+          <input [value]="v.mapPin ?? ''" (change)="setHeader('mapPin', value($event))" [disabled]="!editable()" placeholder="Paste a Google Maps link" /></label>
+        <div class="sve-pin-actions">
+          @if (editable()) {
+            <button type="button" class="sve-btn" (click)="useLocation()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="7" /></svg>
+              Use my location
+            </button>
+          }
+          @if (mapLink(v); as link) {
+            <a class="sve-btn sve-btn--light" [href]="link" target="_blank" rel="noopener">Open map</a>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2. Cameras, floor by floor ===== -->
+  <section id="sv-cameras" class="sve-card">
+    <ng-container *ngTemplateOutlet="head; context: { no: 2, title: 'Installed existing cameras', done: steps()[1].done }" />
+
+    <div class="sve-floors" role="tablist" aria-label="Floors">
+      @for (a of areas(); track a.id) {
+        <button type="button" role="tab" [class.on]="floor()?.id === a.id" (click)="floorId.set(a.id)"
+          [class.is-done]="floorCount(a.id).total > 0 && floorCount(a.id).done === floorCount(a.id).total">
+          {{ a.name }}
+          <b>{{ floorCount(a.id).done }}/{{ floorCount(a.id).total }}</b>
+        </button>
+      }
+      @if (editable()) {
+        <button type="button" class="sve-floor-add" (click)="addingFloor.set(!addingFloor())" [class.on]="addingFloor()">
+          + Floor / area
+        </button>
+      }
+    </div>
+
+    @if (addingFloor() || (!areas().length && editable())) {
+      <div class="sve-floor-pick">
+        <p>{{ areas().length ? 'Add a floor or area' : 'Start with the floors of this building — tap each one that has cameras' }}</p>
+        <div class="sve-chips">
+          @for (f of unusedFloors(); track f) {
+            <button type="button" class="sve-chip" (click)="addFloor(f)">+ {{ f }}</button>
+          }
+        </div>
+        <form class="sve-inline" (submit)="$event.preventDefault(); addFloor(customFloor())">
+          <input [value]="customFloor()" (input)="customFloor.set(value($event))" placeholder="Other: e.g. Villa 3, Gym, Warehouse A" aria-label="Other floor or area" />
+          <button type="submit" class="sve-btn sve-btn--navy" [disabled]="!customFloor().trim()">Add</button>
+        </form>
+      </div>
+    }
+
+    @if (floor(); as f) {
+      <div class="sve-floor-bar">
+        @if (renaming() === f.id) {
+          <form class="sve-inline" (submit)="$event.preventDefault(); renameFloor(f.id, rn.value)">
+            <input #rn [value]="f.name" aria-label="Floor name" />
+            <button type="submit" class="sve-btn sve-btn--navy">Save</button>
+            <button type="button" class="sve-btn" (click)="renaming.set(null)">Cancel</button>
+          </form>
+        } @else {
+          <h3>{{ f.name }} <small>{{ floorCameras().length }} camera{{ floorCameras().length === 1 ? '' : 's' }}</small></h3>
+          @if (editable()) {
+            <div class="sve-floor-tools">
+              <button type="button" class="sve-link" (click)="renaming.set(f.id)">Rename</button>
+              <button type="button" class="sve-link sve-link--bad" (click)="removeFloor(f.id)">Remove floor</button>
+            </div>
+          }
+        }
+      </div>
+
+      <div class="sve-cams">
+        @for (c of floorCameras(); track c.id) {
+          <article class="sve-cam" [id]="'cam-' + c.id" [class.is-done]="cameraDone(c)" [class.is-open]="isOpen(c)">
+            <button type="button" class="sve-cam-row" (click)="setOpen(c, !isOpen(c))" [attr.aria-expanded]="isOpen(c)">
+              <span class="sve-thumb">
+                @if (c.photos[0]; as p) { <img [src]="p.id | svMedia | async" alt="" /> }
+                @else { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z" /><circle cx="12" cy="13.5" r="3.4" /></svg> }
+              </span>
+              <span class="sve-cam-text">
+                <b>CAM {{ (camNo()[c.id] ?? 0).toString().padStart(2, '0') }}</b>
+                <span>{{ c.name || 'Location not written yet' }}</span>
+                <small>
+                  {{ c.kind || 'Type?' }} ·
+                  <em [class]="'cond cond--' + (c.condition || 'none').toLowerCase()">{{ c.condition || 'Condition?' }}</em>
+                  · {{ c.photos.length }} photo{{ c.photos.length === 1 ? '' : 's' }}@if (c.voices.length) { · {{ c.voices.length }} voice }
+                </small>
+              </span>
+              <span class="sve-tick" [class.on]="cameraDone(c)" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
+              </span>
+            </button>
+
+            @if (isOpen(c)) {
+              <div class="sve-cam-body">
+                <ng-container *ngTemplateOutlet="photos; context: { $implicit: c, need: true }" />
+
+                <label class="sve-field"><span>Location</span>
+                  <input [value]="c.name ?? ''" (change)="text(c, 'name', value($event))" [disabled]="!editable()" placeholder="e.g. Main entrance, Lift lobby, Ramp" /></label>
+
+                <div class="sve-field"><span>Type <em class="req">needed</em></span>
+                  <div class="sve-seg">
+                    @for (k of kinds; track k) {
+                      <button type="button" [class.on]="c.kind === k" (click)="toggle(c, 'kind', k)" [disabled]="!editable()">{{ k }}</button>
+                    }
+                  </div>
+                </div>
+
+                <div class="sve-field"><span>Condition <em class="req">needed</em></span>
+                  <div class="sve-seg sve-seg--cond">
+                    @for (k of conditions; track k) {
+                      <button type="button" [class]="'c-' + k.toLowerCase()" [class.on]="c.condition === k" (click)="toggle(c, 'condition', k)" [disabled]="!editable()">{{ k }}</button>
+                    }
+                  </div>
+                </div>
+
+                <div class="sve-grid">
+                  <label><span>Brand / model <em>(optional)</em></span>
+                    <input [value]="c.brandModel ?? ''" (change)="text(c, 'brandModel', value($event))" [disabled]="!editable()" placeholder="e.g. Hikvision 4MP" /></label>
+                  <label><span>Floor</span>
+                    <select [value]="c.areaId" (change)="patch(c, { areaId: value($event) }); floorId.set(value($event))" [disabled]="!editable()">
+                      @for (a of areas(); track a.id) { <option [value]="a.id" [selected]="a.id === c.areaId">{{ a.name }}</option> }
+                    </select></label>
+                </div>
+
+                <ng-container *ngTemplateOutlet="voiceNotes; context: { $implicit: c }" />
+
+                @if (editable()) {
+                  <div class="sve-cam-foot">
+                    <button type="button" class="sve-link sve-link--bad" (click)="removeItem(c, 'camera')">Remove camera</button>
+                    <button type="button" class="sve-btn sve-btn--navy" (click)="setOpen(c, false)">
+                      {{ cameraDone(c) ? 'Done' : 'Close' }}
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </article>
+        } @empty {
+          <p class="sve-empty">No cameras on {{ f.name }} yet.</p>
+        }
+      </div>
+
+      @if (editable()) {
+        <button type="button" class="sve-add-big" (click)="addCamera()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          Add camera on {{ f.name }}
+        </button>
+      }
+    }
+
+    <div class="sve-totals">
+      <div><b>{{ totals().total }}</b><span>Total cameras</span></div>
+      <div class="ok"><b>{{ totals().working }}</b><span>Working</span></div>
+      <div class="bad"><b>{{ totals().faulty }}</b><span>Faulty</span></div>
+    </div>
+  </section>
+
+  <!-- ===== 3. Installed CCTV items ===== -->
+  <section id="sv-installed" class="sve-card">
+    <ng-container *ngTemplateOutlet="head; context: { no: 3, title: 'Installed CCTV items', done: steps()[2].done }" />
+    @for (e of equipment(); track e.id) {
+      <article class="sve-row" [class.is-done]="!!e.condition">
+        <div class="sve-row-head">
+          <input class="sve-row-name" [value]="e.name ?? ''" (change)="text(e, 'name', value($event))" [disabled]="!editable()" aria-label="Item" placeholder="Item" />
+          <span class="sve-tick" [class.on]="!!e.condition" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg></span>
+        </div>
+        <div class="sve-grid sve-grid--3">
+          <label><span>{{ e.kind || 'Details' }}</span>
+            <input [value]="e.spec ?? ''" (change)="text(e, 'spec', value($event))" [disabled]="!editable()" /></label>
+          <label><span>Brand / model</span>
+            <input [value]="e.brandModel ?? ''" (change)="text(e, 'brandModel', value($event))" [disabled]="!editable()" /></label>
+          <label><span>Qty</span>
+            <input type="number" inputmode="decimal" min="0" [value]="e.quantity ?? ''" (change)="num(e, 'quantity', value($event))" [disabled]="!editable()" /></label>
+        </div>
+        <div class="sve-seg sve-seg--cond">
+          @for (k of conditions; track k) {
+            <button type="button" [class]="'c-' + k.toLowerCase()" [class.on]="e.condition === k" (click)="toggle(e, 'condition', k)" [disabled]="!editable()">{{ k }}</button>
+          }
+        </div>
+        <label class="sve-field"><span>Remarks</span>
+          <input [value]="e.remarks ?? ''" (change)="text(e, 'remarks', value($event))" [disabled]="!editable()" /></label>
+        <details class="sve-more" [open]="e.photos.length || e.voices.length || e.notes">
+          <summary>Photos, voice & notes <small>{{ e.photos.length }} photo · {{ e.voices.length }} voice</small></summary>
+          <ng-container *ngTemplateOutlet="photos; context: { $implicit: e, need: false }" />
+          <ng-container *ngTemplateOutlet="voiceNotes; context: { $implicit: e }" />
+        </details>
+        @if (editable()) { <button type="button" class="sve-link sve-link--bad sve-row-del" (click)="removeItem(e, 'item')">Remove</button> }
+      </article>
+    }
+    @if (editable()) {
+      <div class="sve-chips sve-chips--add">
+        @for (q of equipmentChips; track q.name) { <button type="button" class="sve-chip" (click)="addRow('Equipment', q.name, q.kind)">+ {{ q.name }}</button> }
+        <button type="button" class="sve-chip" (click)="addRow('Equipment', null, 'Details')">+ Other</button>
+      </div>
+    }
+  </section>
+
+  <!-- ===== 4. Stock on site ===== -->
+  <section id="sv-stock" class="sve-card">
+    <ng-container *ngTemplateOutlet="head; context: { no: 4, title: 'Existing delivered / stocked materials', done: steps()[3].done, optional: true }" />
+    @for (s of stock(); track s.id; let i = $index) {
+      <article class="sve-row" [class.is-done]="!!s.name && s.quantity != null">
+        <div class="sve-row-head">
+          <span class="sve-row-tag">Stock {{ i + 1 }}</span>
+          <span class="sve-tick" [class.on]="!!s.name && s.quantity != null" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" /></svg></span>
+        </div>
+        <div class="sve-grid sve-grid--3">
+          <label class="span-2"><span>Material</span>
+            <input [value]="s.name ?? ''" (change)="text(s, 'name', value($event))" [disabled]="!editable()" placeholder="e.g. Dome cameras, Cat6 box" /></label>
+          <label><span>Qty</span>
+            <input type="number" inputmode="decimal" min="0" [value]="s.quantity ?? ''" (change)="num(s, 'quantity', value($event))" [disabled]="!editable()" /></label>
+          <label><span>Brand / model</span>
+            <input [value]="s.brandModel ?? ''" (change)="text(s, 'brandModel', value($event))" [disabled]="!editable()" /></label>
+          <label class="span-2"><span>Stored at</span>
+            <input [value]="s.storedAt ?? ''" (change)="text(s, 'storedAt', value($event))" [disabled]="!editable()" placeholder="e.g. B1 store room" /></label>
+        </div>
+        <div class="sve-seg sve-seg--cond">
+          @for (k of conditions; track k) {
+            <button type="button" [class]="'c-' + k.toLowerCase()" [class.on]="s.condition === k" (click)="toggle(s, 'condition', k)" [disabled]="!editable()">{{ k }}</button>
+          }
+        </div>
+        <details class="sve-more" [open]="s.photos.length || s.voices.length || s.notes">
+          <summary>Photos, voice & notes <small>{{ s.photos.length }} photo · {{ s.voices.length }} voice</small></summary>
+          <ng-container *ngTemplateOutlet="photos; context: { $implicit: s, need: false }" />
+          <ng-container *ngTemplateOutlet="voiceNotes; context: { $implicit: s }" />
+        </details>
+        @if (editable()) { <button type="button" class="sve-link sve-link--bad sve-row-del" (click)="removeItem(s, 'stock row')">Remove</button> }
+      </article>
+    } @empty {
+      <p class="sve-empty">Nothing delivered or stored on site? Leave this empty.</p>
+    }
+    @if (editable()) {
+      <button type="button" class="sve-add" (click)="addRow('Stock')">+ Add stock item</button>
+    }
+  </section>
+
+  <!-- ===== 5. Materials needed for DIA ===== -->
+  <section id="sv-materials" class="sve-card">
+    <ng-container *ngTemplateOutlet="head; context: { no: 5, title: 'Required materials for DIA', done: steps()[4].done }" />
+    @for (m of materials(); track m.id) {
+      <article class="sve-row sve-row--slim" [class.is-done]="(m.quantity ?? 0) > 0">
+        <div class="sve-grid sve-grid--line">
+          <label><span>Item</span><input [value]="m.name ?? ''" (change)="text(m, 'name', value($event))" [disabled]="!editable()" /></label>
+          <label><span>Specification</span><input [value]="m.spec ?? ''" (change)="text(m, 'spec', value($event))" [disabled]="!editable()" placeholder="e.g. 4MP IR dome, MOI approved" /></label>
+          <label><span>Qty</span><input type="number" inputmode="decimal" min="0" [value]="m.quantity ?? ''" (change)="num(m, 'quantity', value($event))" [disabled]="!editable()" /></label>
+          <label><span>Remarks</span><input [value]="m.remarks ?? ''" (change)="text(m, 'remarks', value($event))" [disabled]="!editable()" /></label>
+        </div>
+        @if (editable()) { <button type="button" class="sve-x" (click)="removeItem(m, 'row')" aria-label="Remove row">×</button> }
+      </article>
+    }
+    @if (editable()) {
+      <div class="sve-chips sve-chips--add">
+        @for (q of materialChips; track q) { <button type="button" class="sve-chip" (click)="addRow('Material', q)">+ {{ q }}</button> }
+        <button type="button" class="sve-chip" (click)="addRow('Material')">+ Other</button>
+      </div>
+    }
+  </section>
+
+  <!-- ===== 6. Manpower ===== -->
+  <section id="sv-manpower" class="sve-card">
+    <ng-container *ngTemplateOutlet="head; context: { no: 6, title: 'Required manpower for DIA', done: steps()[5].done }" />
+    @for (m of manpower(); track m.id) {
+      <article class="sve-row sve-row--slim" [class.is-done]="(m.quantity ?? 0) > 0 && (m.days ?? 0) > 0">
+        <div class="sve-grid sve-grid--line">
+          <label><span>Role</span><input [value]="m.name ?? ''" (change)="text(m, 'name', value($event))" [disabled]="!editable()" /></label>
+          <label><span>Persons</span><input type="number" inputmode="numeric" min="0" [value]="m.quantity ?? ''" (change)="num(m, 'quantity', value($event))" [disabled]="!editable()" /></label>
+          <label><span>Days</span><input type="number" inputmode="decimal" min="0" [value]="m.days ?? ''" (change)="num(m, 'days', value($event))" [disabled]="!editable()" /></label>
+          <label><span>Remarks</span><input [value]="m.remarks ?? ''" (change)="text(m, 'remarks', value($event))" [disabled]="!editable()" /></label>
+        </div>
+        @if (editable()) { <button type="button" class="sve-x" (click)="removeItem(m, 'row')" aria-label="Remove row">×</button> }
+      </article>
+    }
+    @if (editable()) {
+      <div class="sve-chips sve-chips--add">
+        @for (q of roleChips; track q) { <button type="button" class="sve-chip" (click)="addRow('Manpower', q)">+ {{ q }}</button> }
+        <button type="button" class="sve-chip" (click)="addRow('Manpower')">+ Other</button>
+      </div>
+    }
+  </section>
+
+  <!-- ===== 7. Notes & sign-off ===== -->
+  <section id="sv-sign" class="sve-card">
+    <ng-container *ngTemplateOutlet="head; context: { no: 7, title: 'Notes & sign-off', done: steps()[6].done }" />
+    <ul class="sve-notes">
+      @for (n of v.notes; track $index; let i = $index) {
+        <li [class.is-done]="n.done">
+          <button type="button" class="sve-check" [class.on]="n.done" (click)="toggleNote(i)" [disabled]="!editable()" [attr.aria-label]="n.done ? 'Mark not done' : 'Mark done'">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
+          </button>
+          <input [value]="n.text" (change)="editNote(i, value($event))" [disabled]="!editable()" aria-label="Note" />
+          @if (editable()) { <button type="button" class="sve-x" (click)="removeNote(i)" aria-label="Remove note">×</button> }
+        </li>
+      }
+    </ul>
+    @if (editable()) {
+      <form class="sve-inline" (submit)="$event.preventDefault(); addNote(nt)">
+        <input #nt placeholder="Add a note — e.g. Ask customer for rack key" aria-label="New note" />
+        <button type="submit" class="sve-btn sve-btn--navy">Add</button>
+      </form>
+    }
+
+    <div class="sve-sign">
+      @for (who of [{ role: 'Engineer', title: 'Engineer / technician', field: 'engineerName', sig: v.engineerSignature, name: v.engineerName },
+                    { role: 'Customer', title: 'Customer representative', field: 'customerRepName', sig: v.customerSignature, name: v.customerRepName }]; track who.role) {
+        <div class="sve-sign-box">
+          <h4>{{ who.title }}</h4>
+          <label class="sve-field"><span>Name</span>
+            <input [value]="who.name ?? ''" (change)="setHeader($any(who.field), value($event))" [disabled]="!editable()" /></label>
+          @if (who.sig; as s) {
+            <div class="sve-sig-img"><img [src]="s.id | svMedia | async" alt="Signature" /></div>
+            @if (editable()) { <button type="button" class="sve-link sve-link--bad" (click)="removeSignature(s)">Sign again</button> }
+          } @else if (editable()) {
+            <app-site-visit-signature [busy]="!!busy()['sig-' + who.role]" (saved)="saveSignature($any(who.role), $event)" />
+          } @else {
+            <p class="sve-empty">Not signed.</p>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (editable() && v.status === 'Draft') {
+    <div class="sve-submit">
+      <p>{{ doneCount() }} of 7 parts ticked. The office gets the report and the PDF once you send it.</p>
+      <button type="button" class="sve-add-big sve-add-big--go" (click)="submit()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z" /></svg>
+        Send report to office
+      </button>
+    </div>
+  }
+</div>
+
+<!-- ===== Shared pieces ===== -->
+<ng-template #head let-no="no" let-title="title" let-done="done" let-optional="optional">
+  <header class="sve-card-head">
+    <span class="sve-num" [class.is-done]="done">
+      @if (done) { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg> } @else { {{ no }} }
+    </span>
+    <h2>{{ title }}</h2>
+    @if (optional && !done) { <em class="sve-opt">optional</em> }
+  </header>
+</ng-template>
+
+<ng-template #photos let-item let-need="need">
+  <div class="sve-photos">
+    @for (p of item.photos; track p.id) {
+      <button type="button" class="sve-photo" (click)="viewer.set(p)" aria-label="Open photo">
+        <img [src]="p.id | svMedia | async" alt="" loading="lazy" />
+      </button>
+    }
+    @if (editable()) {
+      <label class="sve-photo-add" [class.need]="need && !item.photos.length" [class.busy]="busy()[item.id]">
+        <input type="file" accept="image/*" capture="environment" (change)="addPhotos(item, $any($event.target))" [disabled]="busy()[item.id]" />
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z" /><circle cx="12" cy="13.5" r="3.4" /></svg>
+        <span>{{ busy()[item.id] ? 'Uploading…' : 'Take photo' }}</span>
+      </label>
+      <label class="sve-photo-add sve-photo-add--light" [class.busy]="busy()[item.id]">
+        <input type="file" accept="image/*" multiple (change)="addPhotos(item, $any($event.target))" [disabled]="busy()[item.id]" />
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 16l5-5 4 4 3-3 6 6" /></svg>
+        <span>Gallery</span>
+      </label>
+    } @else if (!item.photos.length) {
+      <p class="sve-empty">No photos.</p>
+    }
+  </div>
+</ng-template>
+
+<ng-template #voiceNotes let-item>
+  <div class="sve-voice">
+    @if (editable()) {
+      <app-site-visit-voice [busy]="!!busy()['v-' + item.id]" (recorded)="addVoice(item, $event)" />
+    }
+    @for (m of item.voices; track m.id) {
+      <div class="sve-voice-note">
+        <audio controls preload="none" [src]="m.id | svMedia | async"></audio>
+        <span class="sve-voice-meta">{{ seconds(m.durationSeconds) }} · {{ m.createdAt | date: 'd MMM, h:mm a' : '+0300' }}</span>
+        <textarea rows="2" [value]="m.transcript ?? ''" (change)="saveTranscript(item, m, value($event))" [disabled]="!editable()"
+          placeholder="What was said (written automatically — correct it if needed)"></textarea>
+        @if (editable()) {
+          <div class="sve-voice-tools">
+            @if (m.transcript) { <button type="button" class="sve-link" (click)="useAsNotes(item, m)">Copy to notes</button> }
+            <button type="button" class="sve-link sve-link--bad" (click)="removeMedia(item, m)">Delete</button>
+          </div>
+        }
+      </div>
+    }
+    <label class="sve-field"><span>Notes</span>
+      <textarea rows="2" [value]="item.notes ?? ''" (change)="text(item, 'notes', value($event))" [disabled]="!editable()"
+        placeholder="Anything the office should know — cable, height, damage, access…"></textarea></label>
+  </div>
+</ng-template>
+
+@if (viewer(); as p) {
+  <div class="sve-viewer" (click)="viewer.set(null)" role="dialog" aria-label="Photo">
+    <img [src]="p.id | svMedia | async" alt="" (click)="$event.stopPropagation()" />
+    <div class="sve-viewer-bar" (click)="$event.stopPropagation()">
+      <span>{{ p.createdAt | date: 'd MMM, h:mm a' : '+0300' }} · {{ personName(p.createdByName) }}</span>
+      @if (editable()) {
+        @for (it of items(); track it.id) {
+          @if (it.id === p.itemId) { <button type="button" class="sve-btn sve-btn--bad" (click)="removeMedia(it, p)">Delete photo</button> }
+        }
+      }
+      <button type="button" class="sve-btn" (click)="viewer.set(null)">Close</button>
+    </div>
+  </div>
+}
+
+@if (toast(); as t) {
+  <div class="sve-toast" [class.bad]="t.bad" role="status">{{ t.text }}</div>
+}
+}
