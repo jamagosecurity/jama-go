@@ -1,5 +1,5 @@
 import { AsyncPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, finalize } from 'rxjs';
 import {
@@ -16,11 +16,23 @@ import { SiteVisitVoiceComponent, VoiceNote } from './site-visit-voice.component
 type Step = { id: string; no: number; label: string; done: boolean; optional?: boolean };
 type HeaderField = Exclude<keyof SiteVisitHeader, 'notes' | 'latitude' | 'longitude'>;
 
-const MATERIAL_CHIPS = ['CCTV Cameras', 'NVRs', 'Storage (HDD)', 'PoE Switch', 'UPS', 'Rack', 'Cat6 Cable', 'Monitor / TV', 'Conduit & trunking', 'Accessories'];
-const ROLE_CHIPS = ['CCTV Technician', 'Helper', 'Cable puller', 'Engineer', 'Supervisor', 'MOI Engineer'];
+/** One-tap rows: what a Qatar MOI / DIA survey usually needs, so the technician taps instead of typing. */
+const MATERIAL_CHIPS = [
+  'CCTV Cameras', 'Dome cameras', 'Bullet cameras', 'PTZ cameras', 'ANPR cameras', 'NVRs', 'Storage (HDD)', 'PoE Switch',
+  'Core / aggregation switch', 'UPS', 'Rack', 'Patch panel', 'Cat6 Cable', 'Fiber cable', 'Media converter', 'Monitor / TV',
+  'Workstation / PC', 'Joystick / Keyboard', 'Camera brackets / poles', 'Conduit & trunking', 'Junction boxes', 'Accessories',
+];
+const ROLE_CHIPS = [
+  'CCTV Technician', 'Senior Technician', 'Helper', 'Cable puller', 'Network engineer', 'Project engineer', 'Site supervisor',
+  'MOI Engineer', 'Programmer', 'Electrician', 'Scaffolding / lift operator', 'Driver',
+];
 const EQUIPMENT_CHIPS: { name: string; kind: string }[] = [
-  { name: 'Monitor', kind: 'Size' }, { name: 'Joystick / Keyboard', kind: 'Model' }, { name: 'Router', kind: 'Model' },
-  { name: 'Patch panel', kind: 'Ports' }, { name: 'Media converter', kind: 'Type' },
+  { name: 'Monitor', kind: 'Size' }, { name: 'Workstation / PC', kind: 'Model' }, { name: 'Joystick / Keyboard', kind: 'Model' },
+  { name: 'Video wall controller', kind: 'Screens' }, { name: 'Core switch', kind: 'Ports' }, { name: 'Router', kind: 'Model' },
+  { name: 'Patch panel', kind: 'Ports' }, { name: 'Fiber ODF', kind: 'Ports' }, { name: 'Media converter', kind: 'Type' },
+  { name: 'Encoder / Decoder', kind: 'Channels' }, { name: 'PDU', kind: 'Sockets' }, { name: 'NVR (extra)', kind: 'Model / Ch.' },
+  { name: 'UPS (extra)', kind: 'Rating (VA)' }, { name: 'Access control panel', kind: 'Doors' }, { name: 'Intercom', kind: 'Model' },
+  { name: 'Alarm panel', kind: 'Zones' }, { name: 'Firewall', kind: 'Model' }, { name: 'Battery bank', kind: 'Ah' },
 ];
 
 /**
@@ -42,6 +54,9 @@ export class SiteVisitEditorComponent implements OnInit {
   private readonly service = inject(SiteVisitService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  /** While the server is writing a voice note out, the screen checks back every few seconds. */
+  private poll: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly kinds = CAMERA_KINDS;
   protected readonly conditions = CONDITIONS;
@@ -62,6 +77,8 @@ export class SiteVisitEditorComponent implements OnInit {
   /** Which upload/record button is busy, by item id (or 'sig-Engineer'). */
   protected readonly busy = signal<Record<string, boolean>>({});
 
+  /** Quick-add lists show eight chips until "More" is tapped. */
+  protected readonly moreChips = signal<Record<string, boolean>>({});
   protected readonly floorId = signal<string | null>(null);
   protected readonly addingFloor = signal(false);
   protected readonly customFloor = signal('');
@@ -92,6 +109,21 @@ export class SiteVisitEditorComponent implements OnInit {
     const have = new Set(this.areas().map((a) => a.name.toLowerCase()));
     return FLOOR_SUGGESTIONS.filter((f) => !have.has(f.toLowerCase()));
   });
+  /** Quick-add chips not yet in the section, so a tap never adds the same row twice. */
+  protected chips<T extends string | { name: string }>(section: SiteVisitSection, all: readonly T[]): T[] {
+    const left = this.unused(section, all);
+    return this.moreChips()[section] ? left : left.slice(0, 8);
+  }
+
+  protected chipsLeft(section: SiteVisitSection, all: readonly (string | { name: string })[]): number {
+    return this.unused(section, all).length;
+  }
+
+  private unused<T extends string | { name: string }>(section: SiteVisitSection, all: readonly T[]): T[] {
+    const have = new Set(this.items().filter((i) => i.section === section).map((i) => (i.name ?? '').toLowerCase()));
+    return all.filter((c) => !have.has((typeof c === 'string' ? c : c.name).toLowerCase()));
+  }
+
   protected readonly totals = computed(() => {
     const c = this.cameras();
     return { total: c.length, working: c.filter((x) => x.condition === 'Good' || x.condition === 'Fair').length, faulty: c.filter((x) => x.condition === 'Faulty').length };
@@ -120,8 +152,40 @@ export class SiteVisitEditorComponent implements OnInit {
         this.visit.set(v);
         // A new camera list opens on its first floor; a fresh report starts with the camera of the first floor open.
         this.floorId.set(this.areas()[0]?.id ?? null);
+        this.watchText();
       },
       error: (e: unknown) => this.loadError.set(getApiErrorMessage(e, 'Could not open this site visit.')),
+    });
+    this.destroyRef.onDestroy(() => { if (this.poll) clearTimeout(this.poll); });
+  }
+
+  // ===== Voice notes being written out on the server =====
+
+  private readonly writing = computed(() => this.items().some((i) => i.voices.some((m) => m.transcriptStatus === 'Pending')));
+
+  /** Checks back until every voice note has its text, then stops. Only the voice notes are refreshed. */
+  private watchText(): void {
+    if (this.poll || !this.writing()) return;
+    this.poll = setTimeout(() => {
+      this.poll = null;
+      const v = this.visit();
+      if (!v) return;
+      this.service.get(v.id).subscribe({
+        next: (fresh) => {
+          const voices = new Map(fresh.items.map((i) => [i.id, i.voices]));
+          this.visit.update((x) => x ? { ...x, items: x.items.map((i) => voices.has(i.id) ? { ...i, voices: voices.get(i.id)! } : i) } : x);
+          this.watchText();
+        },
+        error: () => this.watchText(),
+      });
+    }, 3000);
+  }
+
+  protected rewrite(item: SiteVisitItem, media: SiteVisitMedia): void {
+    if (media.transcript && !confirm('Write the text again from the recording? What is written now will be replaced.')) return;
+    this.run(this.service.transcribe(media.id), (m) => {
+      this.mutateItem(item.id, (i) => ({ ...i, voices: i.voices.map((x) => (x.id === m.id ? m : x)) }));
+      this.watchText();
     });
   }
 
@@ -253,6 +317,12 @@ export class SiteVisitEditorComponent implements OnInit {
     });
   }
 
+  /** Closes this camera and starts the next one on the same floor — quick for a floor of 15–20 cameras. */
+  protected nextCamera(c: SiteVisitItem): void {
+    this.setOpen(c, false);
+    this.addCamera();
+  }
+
   protected addRow(section: SiteVisitSection, name: string | null = null, kind: string | null = null): void {
     const v = this.visit();
     if (!v) return;
@@ -334,11 +404,11 @@ export class SiteVisitEditorComponent implements OnInit {
     if (!v) return;
     this.setBusy(`v-${item.id}`, true);
     this.run(
-      this.service.upload(v.id, note.blob, note.fileName, 'Voice', { itemId: item.id, duration: note.seconds, transcript: note.transcript }),
+      this.service.upload(v.id, note.blob, note.fileName, 'Voice', { itemId: item.id, duration: note.seconds }),
       (m) => {
         this.mutateItem(item.id, (i) => ({ ...i, voices: [...i.voices, m] }));
         this.setBusy(`v-${item.id}`, false);
-        if (!note.transcript) this.say('Voice note saved. Type what was said below it if you like.');
+        this.watchText();
       },
       () => this.setBusy(`v-${item.id}`, false),
     );

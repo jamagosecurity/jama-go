@@ -215,9 +215,10 @@
                 @if (editable()) {
                   <div class="sve-cam-foot">
                     <button type="button" class="sve-link sve-link--bad" (click)="removeItem(c, 'camera')">Remove camera</button>
-                    <button type="button" class="sve-btn sve-btn--navy" (click)="setOpen(c, false)">
-                      {{ cameraDone(c) ? 'Done' : 'Close' }}
-                    </button>
+                    <span class="sve-cam-foot-go">
+                      <button type="button" class="sve-btn" (click)="setOpen(c, false)">{{ cameraDone(c) ? 'Done' : 'Close' }}</button>
+                      <button type="button" class="sve-btn sve-btn--navy" (click)="nextCamera(c)">Save &amp; next camera</button>
+                    </span>
                   </div>
                 }
               </div>
@@ -277,7 +278,12 @@
     }
     @if (editable()) {
       <div class="sve-chips sve-chips--add">
-        @for (q of equipmentChips; track q.name) { <button type="button" class="sve-chip" (click)="addRow('Equipment', q.name, q.kind)">+ {{ q.name }}</button> }
+        @for (q of chips('Equipment', equipmentChips); track q.name) { <button type="button" class="sve-chip" (click)="addRow('Equipment', q.name, q.kind)">+ {{ q.name }}</button> }
+        @if (chipsLeft('Equipment', equipmentChips) > 8) {
+          <button type="button" class="sve-chip sve-chip--more" (click)="moreChips.update(x => ({ ...x, Equipment: !x['Equipment'] }))">
+            {{ moreChips()['Equipment'] ? 'Fewer' : 'More… (' + (chipsLeft('Equipment', equipmentChips) - 8) + ')' }}
+          </button>
+        }
         <button type="button" class="sve-chip" (click)="addRow('Equipment', null, 'Details')">+ Other</button>
       </div>
     }
@@ -326,19 +332,29 @@
   <section id="sv-materials" class="sve-card">
     <ng-container *ngTemplateOutlet="head; context: { no: 5, title: 'Required materials for DIA', done: steps()[4].done }" />
     @for (m of materials(); track m.id) {
-      <article class="sve-row sve-row--slim" [class.is-done]="(m.quantity ?? 0) > 0">
+      <article class="sve-row" [class.is-done]="(m.quantity ?? 0) > 0">
         <div class="sve-grid sve-grid--line">
           <label><span>Item</span><input [value]="m.name ?? ''" (change)="text(m, 'name', value($event))" [disabled]="!editable()" /></label>
           <label><span>Specification</span><input [value]="m.spec ?? ''" (change)="text(m, 'spec', value($event))" [disabled]="!editable()" placeholder="e.g. 4MP IR dome, MOI approved" /></label>
           <label><span>Qty</span><input type="number" inputmode="decimal" min="0" [value]="m.quantity ?? ''" (change)="num(m, 'quantity', value($event))" [disabled]="!editable()" /></label>
           <label><span>Remarks</span><input [value]="m.remarks ?? ''" (change)="text(m, 'remarks', value($event))" [disabled]="!editable()" /></label>
         </div>
-        @if (editable()) { <button type="button" class="sve-x" (click)="removeItem(m, 'row')" aria-label="Remove row">×</button> }
+        <details class="sve-more" [open]="m.photos.length || m.voices.length || m.notes">
+          <summary>Photos, voice & notes <small>{{ m.photos.length }} photo · {{ m.voices.length }} voice</small></summary>
+          <ng-container *ngTemplateOutlet="photos; context: { $implicit: m, need: false }" />
+          <ng-container *ngTemplateOutlet="voiceNotes; context: { $implicit: m }" />
+        </details>
+        @if (editable()) { <button type="button" class="sve-link sve-link--bad sve-row-del" (click)="removeItem(m, 'row')">Remove</button> }
       </article>
     }
     @if (editable()) {
       <div class="sve-chips sve-chips--add">
-        @for (q of materialChips; track q) { <button type="button" class="sve-chip" (click)="addRow('Material', q)">+ {{ q }}</button> }
+        @for (q of chips('Material', materialChips); track q) { <button type="button" class="sve-chip" (click)="addRow('Material', q)">+ {{ q }}</button> }
+        @if (chipsLeft('Material', materialChips) > 8) {
+          <button type="button" class="sve-chip sve-chip--more" (click)="moreChips.update(x => ({ ...x, Material: !x['Material'] }))">
+            {{ moreChips()['Material'] ? 'Fewer' : 'More… (' + (chipsLeft('Material', materialChips) - 8) + ')' }}
+          </button>
+        }
         <button type="button" class="sve-chip" (click)="addRow('Material')">+ Other</button>
       </div>
     }
@@ -348,19 +364,29 @@
   <section id="sv-manpower" class="sve-card">
     <ng-container *ngTemplateOutlet="head; context: { no: 6, title: 'Required manpower for DIA', done: steps()[5].done }" />
     @for (m of manpower(); track m.id) {
-      <article class="sve-row sve-row--slim" [class.is-done]="(m.quantity ?? 0) > 0 && (m.days ?? 0) > 0">
+      <article class="sve-row" [class.is-done]="(m.quantity ?? 0) > 0 && (m.days ?? 0) > 0">
         <div class="sve-grid sve-grid--line">
           <label><span>Role</span><input [value]="m.name ?? ''" (change)="text(m, 'name', value($event))" [disabled]="!editable()" /></label>
           <label><span>Persons</span><input type="number" inputmode="numeric" min="0" [value]="m.quantity ?? ''" (change)="num(m, 'quantity', value($event))" [disabled]="!editable()" /></label>
           <label><span>Days</span><input type="number" inputmode="decimal" min="0" [value]="m.days ?? ''" (change)="num(m, 'days', value($event))" [disabled]="!editable()" /></label>
           <label><span>Remarks</span><input [value]="m.remarks ?? ''" (change)="text(m, 'remarks', value($event))" [disabled]="!editable()" /></label>
         </div>
-        @if (editable()) { <button type="button" class="sve-x" (click)="removeItem(m, 'row')" aria-label="Remove row">×</button> }
+        <details class="sve-more" [open]="m.photos.length || m.voices.length || m.notes">
+          <summary>Photos, voice & notes <small>{{ m.photos.length }} photo · {{ m.voices.length }} voice</small></summary>
+          <ng-container *ngTemplateOutlet="photos; context: { $implicit: m, need: false }" />
+          <ng-container *ngTemplateOutlet="voiceNotes; context: { $implicit: m }" />
+        </details>
+        @if (editable()) { <button type="button" class="sve-link sve-link--bad sve-row-del" (click)="removeItem(m, 'row')">Remove</button> }
       </article>
     }
     @if (editable()) {
       <div class="sve-chips sve-chips--add">
-        @for (q of roleChips; track q) { <button type="button" class="sve-chip" (click)="addRow('Manpower', q)">+ {{ q }}</button> }
+        @for (q of chips('Manpower', roleChips); track q) { <button type="button" class="sve-chip" (click)="addRow('Manpower', q)">+ {{ q }}</button> }
+        @if (chipsLeft('Manpower', roleChips) > 8) {
+          <button type="button" class="sve-chip sve-chip--more" (click)="moreChips.update(x => ({ ...x, Manpower: !x['Manpower'] }))">
+            {{ moreChips()['Manpower'] ? 'Fewer' : 'More… (' + (chipsLeft('Manpower', roleChips) - 8) + ')' }}
+          </button>
+        }
         <button type="button" class="sve-chip" (click)="addRow('Manpower')">+ Other</button>
       </div>
     }
@@ -462,10 +488,20 @@
       <div class="sve-voice-note">
         <audio controls preload="none" [src]="m.id | svMedia | async"></audio>
         <span class="sve-voice-meta">{{ seconds(m.durationSeconds) }} · {{ m.createdAt | date: 'd MMM, h:mm a' : '+0300' }}</span>
-        <textarea rows="2" [value]="m.transcript ?? ''" (change)="saveTranscript(item, m, value($event))" [disabled]="!editable()"
-          placeholder="What was said (written automatically — correct it if needed)"></textarea>
+        @if (m.transcriptStatus === 'Pending') {
+          <p class="sve-writing"><i aria-hidden="true"></i>Writing the text from the recording…</p>
+        } @else {
+          @if (m.transcriptStatus === 'Failed') {
+            <p class="sve-writing sve-writing--bad">The text could not be written. Tap “Convert to text” to try again, or type it.</p>
+          } @else if (m.transcriptStatus === 'Done' && !m.transcript) {
+            <p class="sve-writing sve-writing--bad">No words were heard in this recording.</p>
+          }
+          <textarea rows="3" [value]="m.transcript ?? ''" (change)="saveTranscript(item, m, value($event))" [disabled]="!editable()"
+            [attr.dir]="'auto'" placeholder="What was said — written from the recording, correct it if needed"></textarea>
+        }
         @if (editable()) {
           <div class="sve-voice-tools">
+            @if (m.transcriptStatus !== 'Pending') { <button type="button" class="sve-link" (click)="rewrite(item, m)">Convert to text</button> }
             @if (m.transcript) { <button type="button" class="sve-link" (click)="useAsNotes(item, m)">Copy to notes</button> }
             <button type="button" class="sve-link sve-link--bad" (click)="removeMedia(item, m)">Delete</button>
           </div>

@@ -154,6 +154,11 @@ input:disabled, select:disabled, textarea:disabled { background: #f6f8fc; color:
 .sve-voice-note { display: grid; gap: 6px; padding: 10px; border-radius: 14px; background: var(--sv-soft); }
 .sve-voice-note audio { width: 100%; height: 40px; }
 .sve-voice-meta { color: var(--sv-muted); font-size: .76rem; }
+.sve-writing { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border-radius: 10px; background: #fff; color: var(--sv-blue); font: 700 .84rem Inter, sans-serif; }
+.sve-writing i { width: 14px; height: 14px; flex: none; border-radius: 50%; border: 2px solid #c9d5ea; border-top-color: var(--sv-blue); animation: sve-spin .8s linear infinite; }
+.sve-writing--bad { color: #9a5a00; background: #fff4e6; }
+@keyframes sve-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sve-writing i { animation: none; } }
 .sve-voice-tools { display: flex; justify-content: flex-end; gap: 10px; }
 .sve-voice .sve-field { margin-top: 0; }
 
@@ -238,3 +243,11 @@ input:disabled, select:disabled, textarea:disabled { background: #f6f8fc; color:
   .sve-grid, .sve-grid--3, .sve-grid--line { grid-template-columns: 1fr; }
   .sve-grid .span-2 { grid-column: auto; }
 }
+/* What was said grows with its text, so a long voice note is readable without scrolling inside the box. */
+.sve-voice-note textarea { field-sizing: content; min-height: 70px; max-height: 320px; }
+
+/* Camera footer: Remove on the left; Done and "Save & next camera" on the right. */
+.sve-cam-foot { gap: 8px; flex-wrap: wrap; }
+.sve-cam-foot-go { display: flex; gap: 8px; margin-left: auto; }
+.sve-chip--more { border-style: dashed; color: var(--sv-blue); }
+@media (max-width: 400px) { .sve-cam-foot-go { width: 100%; } .sve-cam-foot-go .sve-btn { flex: 1; } }

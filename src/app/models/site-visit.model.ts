@@ -9,8 +9,9 @@ export const CONDITIONS = ['Good', 'Fair', 'Faulty'] as const;
 
 /** Floors and places a Qatar building usually has, offered as one-tap chips. */
 export const FLOOR_SUGGESTIONS = [
-  'Basement 2', 'Basement 1', 'Ground floor', 'Mezzanine', '1st floor', '2nd floor', '3rd floor', '4th floor',
-  '5th floor', 'Terrace / Roof', 'Parking', 'Outdoor / Perimeter', 'Gate / Guard room',
+  'Basement 3', 'Basement 2', 'Basement 1', 'Ground floor', 'Mezzanine', 'Podium', '1st floor', '2nd floor', '3rd floor',
+  '4th floor', '5th floor', '6th floor', '7th floor', '8th floor', 'Terrace / Roof', 'Parking', 'Outdoor / Perimeter',
+  'Gate / Guard room', 'Lift lobby / Core', 'Server / CCTV room',
 ];
 
 export interface SiteVisitNote { text: string; done: boolean; }
@@ -24,6 +25,8 @@ export interface SiteVisitMedia {
   size: number;
   durationSeconds: number | null;
   transcript: string | null;
+  /** The server writing the recording out: Pending, then Done or Failed. Null when typed by hand. */
+  transcriptStatus: 'Pending' | 'Done' | 'Failed' | null;
   createdAt: string;
   createdByName: string;
 }

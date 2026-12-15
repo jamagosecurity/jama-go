@@ -87,6 +87,11 @@ export class SiteVisitService {
     return this.http.put<ApiResult<SiteVisitMedia>>(`${this.baseUrl}/media/${mediaId}`, { transcript }).pipe(map(unwrapApiResult));
   }
 
+  /** Writes a voice note out as text on the server (again); the recording is kept. */
+  transcribe(mediaId: string): Observable<SiteVisitMedia> {
+    return this.http.post<ApiResult<SiteVisitMedia>>(`${this.baseUrl}/media/${mediaId}/transcribe`, {}).pipe(map(unwrapApiResult));
+  }
+
   removeMedia(mediaId: string): Observable<boolean> {
     return this.http.delete<ApiResult<boolean>>(`${this.baseUrl}/media/${mediaId}`).pipe(map(unwrapApiResult));
   }
