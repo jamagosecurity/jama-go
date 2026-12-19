@@ -1,5 +1,7 @@
 import { AsyncPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, finalize } from 'rxjs';
 import {
@@ -11,7 +13,8 @@ import { getApiErrorMessage } from '../../utils/api-error.util';
 import { downloadBlob } from '../../utils/download.util';
 import { SiteVisitMediaPipe, compressPhoto } from './site-visit-media';
 import { SiteVisitSignatureComponent } from './site-visit-signature.component';
-import { SiteVisitVoiceComponent, VoiceNote } from './site-visit-voice.component';
+import { PendingUpload, SiteVisitUploads, UploadDone } from './site-visit-uploads';
+import { SiteVisitVoiceComponent } from './site-visit-voice.component';
 
 type Step = { id: string; no: number; label: string; done: boolean; optional?: boolean };
 type HeaderField = Exclude<keyof SiteVisitHeader, 'notes' | 'latitude' | 'longitude'>;
@@ -34,11 +37,18 @@ const EQUIPMENT_CHIPS: { name: string; kind: string }[] = [
   { name: 'UPS (extra)', kind: 'Rating (VA)' }, { name: 'Access control panel', kind: 'Doors' }, { name: 'Intercom', kind: 'Model' },
   { name: 'Alarm panel', kind: 'Zones' }, { name: 'Firewall', kind: 'Model' }, { name: 'Battery bank', kind: 'Ah' },
 ];
+/** Where a camera usually is — one tap instead of typing it for every camera. */
+const LOCATION_CHIPS = [
+  'Main entrance', 'Lift lobby', 'Corridor', 'Staircase', 'Reception / Lobby', 'Parking', 'Ramp', 'Main gate', 'Exit door',
+  'Perimeter', 'Roof', 'Server / CCTV room', 'Store room', 'Car park entry', 'Back door', 'Emergency exit',
+];
 
 /**
  * The Site Visit Report, filled in on site. Built for one hand on a phone: the steps of the printed form along the
- * top, each with a tick when it is done; cameras floor by floor, each with photos, type, condition, a voice note
- * (kept as audio, written down as text) and notes. Everything saves as it is entered.
+ * top, each with a tick when it is done; cameras floor by floor, one open at a time, each with photos, type,
+ * condition, a voice note (kept as audio, written down as text) and notes. Everything saves as it is entered;
+ * photos and voice notes go through a queue that keeps them on the phone until the server has them, and a change
+ * made without signal is kept and sent again once the signal is back.
  *
  * The same screen serves the office: read-only once submitted, with the PDF, Send back and Delete.
  */
@@ -52,11 +62,14 @@ const EQUIPMENT_CHIPS: { name: string; kind: string }[] = [
 })
 export class SiteVisitEditorComponent implements OnInit {
   private readonly service = inject(SiteVisitService);
+  protected readonly uploads = inject(SiteVisitUploads);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   /** While the server is writing a voice note out, the screen checks back every few seconds. */
   private poll: ReturnType<typeof setTimeout> | null = null;
+  /** Files the queue finished before the report had loaded; added once it has. */
+  private early: UploadDone[] = [];
 
   protected readonly kinds = CAMERA_KINDS;
   protected readonly conditions = CONDITIONS;
@@ -74,8 +87,17 @@ export class SiteVisitEditorComponent implements OnInit {
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
   /** Requests in flight — the header shows "Saving…" while any are. */
   protected readonly pending = signal(0);
-  /** Which upload/record button is busy, by item id (or 'sig-Engineer'). */
+  /** Which button is busy: 'pdf', 'sig-Engineer', 'sig-Customer', or a row id while its photos are being prepared. */
   protected readonly busy = signal<Record<string, boolean>>({});
+  /**
+   * Changes that did not reach the server for want of signal, by row id ('header' for the customer part and the
+   * notes). The screen keeps what was typed and sends the row again, as it is then, once the signal is back.
+   */
+  protected readonly unsaved = signal<Record<string, true>>({});
+  protected readonly unsavedCount = computed(() => Object.keys(this.unsaved()).length);
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Edit counter per row ('header' too): an answer for an older edit never overwrites a newer one. */
+  private readonly rev: Record<string, number> = {};
 
   /** Quick-add lists show eight chips until "More" is tapped. */
   protected readonly moreChips = signal<Record<string, boolean>>({});
@@ -83,7 +105,8 @@ export class SiteVisitEditorComponent implements OnInit {
   protected readonly addingFloor = signal(false);
   protected readonly customFloor = signal('');
   protected readonly renaming = signal<string | null>(null);
-  protected readonly open = signal<Record<string, boolean>>({});
+  /** One camera open at a time: the phone shows one camera's form, not twenty. */
+  protected readonly openCam = signal<string | null>(null);
   protected readonly viewer = signal<SiteVisitMedia | null>(null);
   protected readonly confirmDelete = signal(false);
 
@@ -95,6 +118,8 @@ export class SiteVisitEditorComponent implements OnInit {
   protected readonly stock = computed(() => this.items().filter((i) => i.section === 'Stock'));
   protected readonly materials = computed(() => this.items().filter((i) => i.section === 'Material'));
   protected readonly manpower = computed(() => this.items().filter((i) => i.section === 'Manpower'));
+  /** Photos and voice notes of this report still on the phone. */
+  protected readonly waiting = computed(() => { const v = this.visit(); return v ? this.uploads.forVisit(v.id) : []; });
 
   /** CAM 01, 02… numbered floor by floor, as in the PDF. */
   protected readonly camNo = computed(() => {
@@ -124,6 +149,12 @@ export class SiteVisitEditorComponent implements OnInit {
     return all.filter((c) => !have.has((typeof c === 'string' ? c : c.name).toLowerCase()));
   }
 
+  /** Location chips for one camera: six, or all of them after "More". */
+  protected locations(c: SiteVisitItem): string[] {
+    const left = LOCATION_CHIPS.filter((l) => l.toLowerCase() !== (c.name ?? '').toLowerCase());
+    return this.moreChips()['location'] ? left : left.slice(0, 6);
+  }
+
   protected readonly totals = computed(() => {
     const c = this.cameras();
     return { total: c.length, working: c.filter((x) => x.condition === 'Good' || x.condition === 'Fair').length, faulty: c.filter((x) => x.condition === 'Faulty').length };
@@ -147,16 +178,52 @@ export class SiteVisitEditorComponent implements OnInit {
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id')!;
+    this.uploads.done$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((d) => this.uploaded(d));
     this.service.get(id).pipe(finalize(() => this.loading.set(false))).subscribe({
       next: (v) => {
         this.visit.set(v);
-        // A new camera list opens on its first floor; a fresh report starts with the camera of the first floor open.
         this.floorId.set(this.areas()[0]?.id ?? null);
+        // Back on a report: the first camera still to finish on the first floor is open, ready to carry on.
+        const next = v.canEdit ? this.floorCameras().find((c) => !this.cameraDone(c)) : undefined;
+        this.openCam.set(next?.id ?? null);
+        for (const d of this.early.splice(0)) this.uploaded(d);
         this.watchText();
       },
       error: (e: unknown) => this.loadError.set(getApiErrorMessage(e, 'Could not open this site visit.')),
     });
-    this.destroyRef.onDestroy(() => { if (this.poll) clearTimeout(this.poll); });
+    // Anything left on the phone from last time goes now.
+    this.uploads.kick();
+    const online = () => this.retryUnsaved();
+    window.addEventListener('online', online);
+    this.destroyRef.onDestroy(() => {
+      window.removeEventListener('online', online);
+      if (this.poll) clearTimeout(this.poll);
+      if (this.retryTimer) clearTimeout(this.retryTimer);
+    });
+  }
+
+  // ===== Photos and voice notes the queue has delivered =====
+
+  private uploaded(d: UploadDone): void {
+    const v = this.visit();
+    if (!v) { this.early.push(d); return; }
+    if (d.visitId !== v.id) return;
+    const m = d.media;
+    this.mutateItem(d.itemId, (i) => m.kind === 'Voice'
+      ? (i.voices.some((x) => x.id === m.id) ? i : { ...i, voices: [...i.voices, m] })
+      : (i.photos.some((x) => x.id === m.id) ? i : { ...i, photos: [...i.photos, m] }));
+    this.say(m.kind === 'Voice' ? 'Voice note saved' : 'Photo saved');
+    if (m.kind === 'Voice') this.watchText();
+  }
+
+  protected queued(item: SiteVisitItem, kind: 'Photo' | 'Voice'): PendingUpload[] {
+    const v = this.visit();
+    return v ? this.uploads.of(v.id, item.id, kind) : [];
+  }
+
+  protected dropQueued(u: PendingUpload): void {
+    if (!confirm(u.kind === 'Photo' ? 'Remove this photo? It has not been sent yet.' : 'Remove this voice note? It has not been sent yet.')) return;
+    this.uploads.discard(u.key);
   }
 
   // ===== Voice notes being written out on the server =====
@@ -260,12 +327,25 @@ export class SiteVisitEditorComponent implements OnInit {
 
   private saveHeader(v: SiteVisit): void {
     this.visit.set(v);
+    this.rev['header'] = (this.rev['header'] ?? 0) + 1;
+    this.sendHeader();
+  }
+
+  /** Sends the customer part as it is now. Without signal it stays on screen and goes again later. */
+  private sendHeader(): void {
+    const v = this.visit();
+    if (!v) return;
     const body: SiteVisitHeader = {
       visitDate: v.visitDate, customerName: v.customerName, contactPerson: v.contactPerson, phone: v.phone, email: v.email,
       siteAddress: v.siteAddress, buildingFloor: v.buildingFloor, mapPin: v.mapPin, latitude: v.latitude, longitude: v.longitude,
       notes: v.notes, engineerName: v.engineerName, customerRepName: v.customerRepName,
     };
-    this.run(this.service.update(v.id, body), (fresh) => this.visit.set(fresh));
+    const sent = this.rev['header'] ?? 0;
+    this.run(this.service.update(v.id, body), (fresh) => {
+      if ((this.rev['header'] ?? 0) !== sent) return; // something newer was typed meanwhile and is on its way
+      this.saved('header');
+      this.visit.update((x) => (x ? { ...fresh, items: x.items } : fresh));
+    }, undefined, 'header');
   }
 
   // ===== Floors =====
@@ -276,7 +356,7 @@ export class SiteVisitEditorComponent implements OnInit {
     if (!v || !clean) return;
     this.run(this.service.addArea(v.id, clean), (fresh) => {
       const before = new Set(v.areas.map((a) => a.id));
-      this.visit.set(fresh);
+      this.visit.update((x) => (x ? { ...x, areas: fresh.areas } : fresh));
       const added = fresh.areas.find((a) => !before.has(a.id));
       if (added) this.floorId.set(added.id);
       this.addingFloor.set(false);
@@ -289,7 +369,7 @@ export class SiteVisitEditorComponent implements OnInit {
     this.renaming.set(null);
     const area = v?.areas.find((a) => a.id === areaId);
     if (!v || !area || !name.trim() || name.trim() === area.name) return;
-    this.run(this.service.renameArea(v.id, areaId, name.trim()), (fresh) => this.visit.set(fresh));
+    this.run(this.service.renameArea(v.id, areaId, name.trim()), (fresh) => this.visit.update((x) => (x ? { ...x, areas: fresh.areas } : fresh)));
   }
 
   protected removeFloor(areaId: string): void {
@@ -298,8 +378,10 @@ export class SiteVisitEditorComponent implements OnInit {
     if (!v || !area) return;
     const n = this.floorCount(areaId).total;
     if (n && !confirm(`Remove “${area.name}” and its ${n} camera${n === 1 ? '' : 's'} with their photos and voice notes?`)) return;
+    const gone = new Set(v.items.filter((i) => i.areaId === areaId).map((i) => i.id));
     this.run(this.service.removeArea(v.id, areaId), (fresh) => {
-      this.visit.set(fresh);
+      this.visit.update((x) => (x ? { ...x, areas: fresh.areas, items: x.items.filter((i) => !gone.has(i.id)) } : fresh));
+      this.uploads.discardWhere((u) => gone.has(u.itemId));
       this.floorId.set(fresh.areas[0]?.id ?? null);
     });
   }
@@ -312,8 +394,8 @@ export class SiteVisitEditorComponent implements OnInit {
     if (!v || !area) return;
     this.run(this.service.addItem(v.id, { section: 'Camera', areaId: area.id }), (item) => {
       this.putItem(item);
-      this.open.update((o) => ({ ...o, [item.id]: true }));
-      setTimeout(() => document.getElementById(`cam-${item.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+      this.openCam.set(item.id);
+      setTimeout(() => document.getElementById(`cam-${item.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     });
   }
 
@@ -334,12 +416,29 @@ export class SiteVisitEditorComponent implements OnInit {
     const merged = { ...item, ...change } as SiteVisitItem;
     const same = Object.keys(change).every((k) => (item as unknown as Record<string, unknown>)[k] === (merged as unknown as Record<string, unknown>)[k]);
     if (same) return;
+    const before = Object.fromEntries(Object.keys(change).map((k) => [k, (item as unknown as Record<string, unknown>)[k]]));
     this.putItem(merged);
+    this.rev[item.id] = (this.rev[item.id] ?? 0) + 1;
+    // Refused by the server: put back only the fields of this change.
+    this.sendItem(item.id, () => this.mutateItem(item.id, (i) => ({ ...i, ...before }) as SiteVisitItem));
+  }
+
+  /** Sends one row as it is now (so a retry later sends the latest of every field). */
+  private sendItem(itemId: string, undo?: () => void): void {
+    const v = this.visit();
+    const row = v?.items.find((i) => i.id === itemId);
+    if (!v || !row) return;
     const body: SiteVisitItemSave = {
-      areaId: merged.areaId, name: merged.name, kind: merged.kind, condition: merged.condition, brandModel: merged.brandModel,
-      spec: merged.spec, quantity: merged.quantity, days: merged.days, storedAt: merged.storedAt, remarks: merged.remarks, notes: merged.notes,
+      areaId: row.areaId, name: row.name, kind: row.kind, condition: row.condition, brandModel: row.brandModel,
+      spec: row.spec, quantity: row.quantity, days: row.days, storedAt: row.storedAt, remarks: row.remarks, notes: row.notes,
     };
-    this.run(this.service.saveItem(this.visit()!.id, item.id, body), (fresh) => this.putItem(fresh), () => this.putItem(item));
+    const sent = this.rev[itemId] ?? 0;
+    this.run(this.service.saveItem(v.id, itemId, body), (fresh) => {
+      if ((this.rev[itemId] ?? 0) !== sent) return; // a newer edit of this row is on its way
+      this.saved(itemId);
+      // The server's copy of the fields; photos and voice notes as this screen has them (it adds and removes those itself).
+      this.mutateItem(itemId, (i) => ({ ...fresh, photos: i.photos, voices: i.voices }));
+    }, undo, itemId);
   }
 
   protected text(item: SiteVisitItem, field: 'name' | 'kind' | 'brandModel' | 'spec' | 'storedAt' | 'remarks' | 'notes', value: string): void {
@@ -360,16 +459,27 @@ export class SiteVisitEditorComponent implements OnInit {
     const v = this.visit();
     const media = item.photos.length + item.voices.length;
     if (!v || !confirm(`Remove this ${what}${media ? ` and its ${media} photo/voice file${media === 1 ? '' : 's'}` : ''}?`)) return;
-    this.run(this.service.removeItem(v.id, item.id), () =>
-      this.visit.update((x) => (x ? { ...x, items: x.items.filter((i) => i.id !== item.id) } : x)));
+    this.run(this.service.removeItem(v.id, item.id), () => {
+      this.visit.update((x) => (x ? { ...x, items: x.items.filter((i) => i.id !== item.id) } : x));
+      this.uploads.discardWhere((u) => u.itemId === item.id);
+      this.saved(item.id);
+      if (this.openCam() === item.id) this.openCam.set(null);
+    });
   }
 
   protected isOpen(item: SiteVisitItem): boolean {
-    return this.open()[item.id] ?? !this.cameraDone(item);
+    return this.openCam() === item.id;
   }
 
   protected setOpen(item: SiteVisitItem, value: boolean): void {
-    this.open.update((o) => ({ ...o, [item.id]: value }));
+    if (!value) {
+      if (this.openCam() === item.id) this.openCam.set(null);
+      return;
+    }
+    const switching = this.openCam() !== null && this.openCam() !== item.id;
+    this.openCam.set(item.id);
+    // The card above closed and the page moved: bring the one just opened to the top.
+    if (switching) setTimeout(() => document.getElementById(`cam-${item.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
   }
 
   private putItem(item: SiteVisitItem): void {
@@ -382,36 +492,28 @@ export class SiteVisitEditorComponent implements OnInit {
 
   // ===== Photos, voice, signatures =====
 
+  /** Photos go straight into the queue, so the camera can be used again at once, signal or not. */
   protected async addPhotos(item: SiteVisitItem, input: HTMLInputElement): Promise<void> {
     const files = Array.from(input.files ?? []);
     input.value = '';
     const v = this.visit();
     if (!v || !files.length) return;
     this.setBusy(item.id, true);
-    for (const file of files) {
-      const blob = await compressPhoto(file);
-      await new Promise<void>((done) => this.run(
-        this.service.upload(v.id, blob, file.name.replace(/\.\w+$/, '') + '.jpg', 'Photo', { itemId: item.id }),
-        (m) => { this.mutateItem(item.id, (i) => ({ ...i, photos: [...i.photos, m] })); done(); },
-        () => done(),
-      ));
+    let unreadable = 0;
+    try {
+      for (const file of files) {
+        const blob = await compressPhoto(file);
+        if (!blob) { unreadable++; continue; }
+        await this.uploads.add({
+          visitId: v.id, itemId: item.id, kind: 'Photo', blob, fileName: file.name.replace(/\.\w+$/, '') + '.jpg', seconds: null,
+        });
+      }
+    } finally {
+      this.setBusy(item.id, false);
     }
-    this.setBusy(item.id, false);
-  }
-
-  protected addVoice(item: SiteVisitItem, note: VoiceNote): void {
-    const v = this.visit();
-    if (!v) return;
-    this.setBusy(`v-${item.id}`, true);
-    this.run(
-      this.service.upload(v.id, note.blob, note.fileName, 'Voice', { itemId: item.id, duration: note.seconds }),
-      (m) => {
-        this.mutateItem(item.id, (i) => ({ ...i, voices: [...i.voices, m] }));
-        this.setBusy(`v-${item.id}`, false);
-        this.watchText();
-      },
-      () => this.setBusy(`v-${item.id}`, false),
-    );
+    if (unreadable) {
+      this.say(`${unreadable === 1 ? 'This photo' : `${unreadable} photos`} could not be read (HEIC). Use “Take photo”, or set the phone camera to JPG / Most compatible.`, true);
+    }
   }
 
   protected saveTranscript(item: SiteVisitItem, media: SiteVisitMedia, text: string): void {
@@ -440,6 +542,7 @@ export class SiteVisitEditorComponent implements OnInit {
     if (!v) return;
     this.setBusy(`sig-${role}`, true);
     this.run(this.service.upload(v.id, blob, `signature-${role.toLowerCase()}.png`, 'Signature', { role }), (m) => {
+      this.service.seed(m.id, blob);
       this.visit.update((x) => (x ? { ...x, [role === 'Engineer' ? 'engineerSignature' : 'customerSignature']: m } : x));
       this.setBusy(`sig-${role}`, false);
     }, () => this.setBusy(`sig-${role}`, false));
@@ -463,6 +566,16 @@ export class SiteVisitEditorComponent implements OnInit {
   protected submit(): void {
     const v = this.visit();
     if (!v) return;
+    const files = this.waiting();
+    if (files.length || this.unsavedCount()) {
+      const refused = files.filter((u) => u.state === 'failed').length;
+      this.say(refused
+        ? `${refused} photo/voice file${refused === 1 ? '' : 's'} could not be sent — tap Retry or remove ${refused === 1 ? 'it' : 'them'} first.`
+        : `Wait until everything is sent (${files.length + this.unsavedCount()} left) — it goes by itself when there is signal.`, true);
+      this.retryUnsaved();
+      this.uploads.kick();
+      return;
+    }
     const left = this.steps().filter((s) => !s.done && !s.optional).map((s) => s.label);
     const ask = left.length
       ? `Not ticked yet: ${left.join(', ')}.\n\nSend the report to the office anyway? You cannot change it after.`
@@ -490,16 +603,47 @@ export class SiteVisitEditorComponent implements OnInit {
   protected remove(): void {
     const v = this.visit();
     if (!v) return;
-    this.run(this.service.remove(v.id), () => void this.router.navigateByUrl(this.listUrl));
+    this.run(this.service.remove(v.id), () => {
+      this.uploads.discardWhere((u) => u.visitId === v.id);
+      void this.router.navigateByUrl(this.listUrl);
+    });
+  }
+
+  // ===== Changes waiting for signal =====
+
+  private saved(key: string): void {
+    if (!this.unsaved()[key]) return;
+    this.unsaved.update((u) => { const next = { ...u }; delete next[key]; return next; });
+  }
+
+  /** Sends every row that is still waiting, as it is now. */
+  protected retryUnsaved(): void {
+    if (this.retryTimer) { clearTimeout(this.retryTimer); this.retryTimer = null; }
+    for (const key of Object.keys(this.unsaved())) {
+      if (key === 'header') this.sendHeader();
+      else this.sendItem(key);
+    }
   }
 
   // ===== Plumbing =====
 
-  private run<T>(req: Observable<T>, ok: (value: T) => void, failed?: () => void): void {
+  /** `retryKey`: which row to send again later if the phone has no signal now (its change stays on screen). */
+  private run<T>(req: Observable<T>, ok: (value: T) => void, failed?: () => void, retryKey?: string): void {
     this.pending.update((n) => n + 1);
     req.pipe(finalize(() => this.pending.update((n) => n - 1))).subscribe({
       next: (value) => { ok(value); this.say('Saved'); },
-      error: (e: unknown) => { failed?.(); this.say(getApiErrorMessage(e, 'Not saved — check the signal and try again.'), true); },
+      error: (e: unknown) => {
+        const status = e instanceof HttpErrorResponse ? e.status : -1;
+        const noSignal = status === 0 || status === 408 || status === 429 || status >= 500;
+        if (noSignal && retryKey) {
+          this.unsaved.update((u) => ({ ...u, [retryKey]: true }));
+          this.say('No signal — kept on screen, it saves by itself when the signal is back.', true);
+          if (!this.retryTimer) this.retryTimer = setTimeout(() => { this.retryTimer = null; this.retryUnsaved(); }, 15000);
+          return;
+        }
+        failed?.();
+        this.say(status === 0 ? 'No signal — not saved. Try again when the phone has signal.' : getApiErrorMessage(e, 'Not saved — try again.'), true);
+      },
     });
   }
 
@@ -522,3 +666,4 @@ export class SiteVisitEditorComponent implements OnInit {
     return (e.target as HTMLInputElement).value;
   }
 }
+

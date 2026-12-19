@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, input, output, signal } from '@angular/core';
-
-export interface VoiceNote { blob: Blob; fileName: string; seconds: number; }
+import { ChangeDetectionStrategy, Component, OnDestroy, inject, input, signal } from '@angular/core';
+import { SiteVisitUploads } from './site-visit-uploads';
 
 /**
- * Tap to record, tap to stop. The recording is uploaded as it is, and the server writes it out as text
- * (English or Arabic). Phones cannot record and run their own speech recognition at the same time, so the text
- * always comes from the server.
+ * Tap to record, tap to stop. The recording goes into the upload queue (kept on the phone until the server has it),
+ * and the server writes it out as text (English or Arabic). Phones cannot record and run their own speech
+ * recognition at the same time, so the text always comes from the server.
+ *
+ * Closing the camera card, opening another one or leaving the page while recording stops the recording and keeps it.
+ * The screen is kept awake while recording, so a long note is not cut off when the phone would dim.
  */
 @Component({
   selector: 'app-site-visit-voice',
@@ -23,16 +25,16 @@ export interface VoiceNote { blob: Blob; fileName: string; seconds: number; }
         </div>
       </div>
     } @else {
-      <button type="button" class="vr-mic" (click)="start()" [disabled]="busy()">
+      <button type="button" class="vr-mic" (click)="start()" [disabled]="starting()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
-        {{ busy() ? 'Saving…' : 'Voice note' }}
+        {{ starting() ? 'Opening the microphone…' : 'Voice note' }}
       </button>
     }
     @if (error()) { <p class="vr-err">{{ error() }}</p> }
   `,
   styles: [`
     :host { display: block; }
-    .vr-mic { display: inline-flex; align-items: center; gap: 7px; min-height: 46px; padding: 0 18px; border: 1.5px solid #325aa0;
+    .vr-mic { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 20px; border: 1.5px solid #325aa0;
       border-radius: 999px; background: #fff; color: #1a3263; font: 800 .9rem Inter, sans-serif; cursor: pointer; }
     .vr-mic svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
     .vr-mic:disabled { opacity: .6; }
@@ -51,12 +53,15 @@ export interface VoiceNote { blob: Blob; fileName: string; seconds: number; }
   `],
 })
 export class SiteVisitVoiceComponent implements OnDestroy {
-  readonly busy = input(false);
-  readonly recorded = output<VoiceNote>();
+  readonly visitId = input.required<string>();
+  readonly itemId = input.required<string>();
+  private readonly uploads = inject(SiteVisitUploads);
 
   protected readonly recording = signal(false);
+  protected readonly starting = signal(false);
   protected readonly clock = signal('0:00');
   protected readonly error = signal('');
+  private wake: { release: () => Promise<void> } | null = null;
 
   private recorder: MediaRecorder | null = null;
   private stream: MediaStream | null = null;
@@ -70,11 +75,14 @@ export class SiteVisitVoiceComponent implements OnDestroy {
       this.error.set('This browser cannot record. Use Chrome or Safari on the phone.');
       return;
     }
+    this.starting.set(true);
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     } catch {
       this.error.set('Allow the microphone for this site, then try again.');
       return;
+    } finally {
+      this.starting.set(false);
     }
     const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']
       .find((t) => MediaRecorder.isTypeSupported?.(t));
@@ -92,15 +100,17 @@ export class SiteVisitVoiceComponent implements OnDestroy {
       if (s >= 1200) this.stop(); // twenty minutes per note
     }, 500);
     this.recording.set(true);
+    void this.keepAwake();
   }
 
   stop(): void {
     if (this.recorder?.state === 'recording') this.recorder.stop();
   }
 
+  /** The card closed while recording: stop and keep what was said (finish() still runs and queues it). */
   ngOnDestroy(): void {
-    if (this.recorder?.state === 'recording') { this.recorder.onstop = null; this.recorder.stop(); }
-    this.release();
+    if (this.recorder?.state === 'recording') this.recorder.stop();
+    else this.release();
   }
 
   private finish(): void {
@@ -114,7 +124,9 @@ export class SiteVisitVoiceComponent implements OnDestroy {
       this.error.set('That was too short — hold on a moment longer.');
       return;
     }
-    this.recorded.emit({ blob, fileName: `voice-${Date.now()}.${ext}`, seconds });
+    void this.uploads.add({
+      visitId: this.visitId(), itemId: this.itemId(), kind: 'Voice', blob, fileName: `voice-${Date.now()}.${ext}`, seconds,
+    });
   }
 
   private release(): void {
@@ -122,5 +134,14 @@ export class SiteVisitVoiceComponent implements OnDestroy {
     this.timer = null;
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = null;
+    void this.wake?.release().catch(() => undefined);
+    this.wake = null;
+  }
+
+  /** Keeps the screen on while recording (where the phone allows it). */
+  private async keepAwake(): Promise<void> {
+    const lock = (navigator as Navigator & { wakeLock?: { request(type: 'screen'): Promise<{ release: () => Promise<void> }> } }).wakeLock;
+    try { this.wake = (await lock?.request('screen')) ?? null; } catch { this.wake = null; }
+    if (!this.recording()) { void this.wake?.release().catch(() => undefined); this.wake = null; }
   }
 }

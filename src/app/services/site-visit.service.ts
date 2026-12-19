@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, shareReplay } from 'rxjs';
+import { Observable, catchError, map, of, shareReplay } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ApiResult, unwrapApiResult } from '../models/api-result.model';
 import {
@@ -96,15 +96,23 @@ export class SiteVisitService {
     return this.http.delete<ApiResult<boolean>>(`${this.baseUrl}/media/${mediaId}`).pipe(map(unwrapApiResult));
   }
 
-  /** A blob: URL for a photo or recording, fetched once per session. */
+  /** A blob: URL for a photo or recording, fetched once per session. A failed fetch is not remembered: it loads next time. */
   mediaUrl(mediaId: string): Observable<string> {
     let url = this.blobs.get(mediaId);
     if (!url) {
-      url = this.http.get(`${this.baseUrl}/media/${mediaId}`, { responseType: 'blob' })
-        .pipe(map((b) => URL.createObjectURL(b)), shareReplay(1));
+      url = this.http.get(`${this.baseUrl}/media/${mediaId}`, { responseType: 'blob' }).pipe(
+        map((b) => URL.createObjectURL(b)),
+        catchError(() => { this.blobs.delete(mediaId); return of(''); }),
+        shareReplay(1),
+      );
       this.blobs.set(mediaId, url);
     }
     return url;
+  }
+
+  /** A file this phone just uploaded: show it from the phone's own copy instead of downloading it again. */
+  seed(mediaId: string, file: Blob): void {
+    if (!this.blobs.has(mediaId)) this.blobs.set(mediaId, of(URL.createObjectURL(file)));
   }
 
   /** The filled-in report as a PDF. Office only. */

@@ -15,13 +15,12 @@
 .sve-btn--light { background: var(--sv-soft); border-color: transparent; }
 .sve-btn--bad { background: var(--sv-bad); border-color: var(--sv-bad); color: #fff; }
 .sve-btn--ghost-bad { color: #b4231f; border-color: #f0c4c4; }
-.sve-link { min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--sv-blue); font: 700 .84rem Inter, sans-serif; cursor: pointer; }
+.sve-link { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--sv-blue); font: 700 .84rem Inter, sans-serif; cursor: pointer; }
 .sve-link--bad { color: #b4231f; }
 
 /* ===== Top ===== */
 .sve-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; margin: 0 0 8px; padding: 12px 14px;
   border-radius: 18px; background: linear-gradient(135deg, #1a3263, #2c5aa0); color: #fff; box-shadow: 0 14px 30px -20px rgba(16, 34, 64, .9); }
-.sve-top::after { content: ''; position: absolute; left: 18px; right: 18px; bottom: 0; height: 3px; border-radius: 3px; background: var(--sv-orange); }
 .sve-back { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgba(255, 255, 255, .12); color: #fff; }
 .sve-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .sve-title { min-width: 0; flex: 1; display: grid; }
@@ -106,7 +105,7 @@ input:disabled, select:disabled, textarea:disabled { background: #f6f8fc; color:
 .sve-floor-pick p { margin: 0 0 8px; color: #7a4a00; font-weight: 700; font-size: .88rem; }
 .sve-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .sve-chips--add { margin-top: 12px; }
-.sve-chip { min-height: 38px; padding: 0 12px; border: 1px solid #c9d5ea; border-radius: 999px; background: #fff; color: var(--sv-navy); font: 700 .82rem Inter, sans-serif; cursor: pointer; }
+.sve-chip { min-height: 42px; padding: 0 14px; border: 1px solid #c9d5ea; border-radius: 999px; background: #fff; color: var(--sv-navy); font: 700 .82rem Inter, sans-serif; cursor: pointer; }
 .sve-chip:hover { border-color: var(--sv-blue); }
 .sve-inline { display: flex; gap: 8px; margin-top: 10px; }
 .sve-inline input { flex: 1; }
@@ -139,20 +138,32 @@ input:disabled, select:disabled, textarea:disabled { background: #f6f8fc; color:
 
 /* Photos */
 .sve-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-top: 10px; }
-.sve-photo { aspect-ratio: 1; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--sv-soft); cursor: zoom-in; }
+.sve-photo { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--sv-soft); }
 .sve-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sve-photo-open { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.sve-photo-del { position: absolute; top: 4px; right: 4px; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 0;
+  border-radius: 50%; background: rgba(13, 26, 51, .72); color: #fff; cursor: pointer; }
+.sve-photo-del svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.sve-photo--wait img { filter: saturate(.6) brightness(.8); }
+.sve-photo-state { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 6px 4px; background: rgba(13, 26, 51, .78); color: #fff; font: 800 .72rem Inter, sans-serif; }
+.sve-photo-state i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff; animation: sve-spin .8s linear infinite; }
+.sve-photo--wait.is-bad .sve-photo-state { background: rgba(180, 35, 31, .92); }
+.sve-photo-retry { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: #fff; color: var(--sv-navy); font: 800 .8rem Inter, sans-serif; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .5); }
 .sve-photo-add { position: relative; aspect-ratio: 1; display: grid; place-content: center; justify-items: center; gap: 4px; border: 1.5px dashed var(--sv-blue);
   border-radius: 12px; background: #f3f6fc; color: var(--sv-navy); font: 800 .78rem Inter, sans-serif; cursor: pointer; text-align: center; }
 .sve-photo-add input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .sve-photo-add svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .sve-photo-add.need { border-color: var(--sv-orange); background: #fff4e6; color: #7a4a00; }
 .sve-photo-add--light { border-color: #c9d5ea; color: var(--sv-muted); background: #fff; }
-.sve-photo-add.busy { opacity: .6; }
 
 /* Voice */
 .sve-voice { display: grid; gap: 10px; margin-top: 14px; }
 .sve-voice-note { display: grid; gap: 6px; padding: 10px; border-radius: 14px; background: var(--sv-soft); }
 .sve-voice-note audio { width: 100%; height: 40px; }
+.sve-voice-note--wait { background: #fff8ee; border: 1px dashed #f3c27e; }
+.sve-voice-note--wait.is-bad { background: #fdecec; border-color: #f0b4b4; }
 .sve-voice-meta { color: var(--sv-muted); font-size: .76rem; }
 .sve-writing { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border-radius: 10px; background: #fff; color: var(--sv-blue); font: 700 .84rem Inter, sans-serif; }
 .sve-writing i { width: 14px; height: 14px; flex: none; border-radius: 50%; border: 2px solid #c9d5ea; border-top-color: var(--sv-blue); animation: sve-spin .8s linear infinite; }
@@ -251,3 +262,21 @@ input:disabled, select:disabled, textarea:disabled { background: #f6f8fc; color:
 .sve-cam-foot-go { display: flex; gap: 8px; margin-left: auto; }
 .sve-chip--more { border-style: dashed; color: var(--sv-blue); }
 @media (max-width: 400px) { .sve-cam-foot-go { width: 100%; } .sve-cam-foot-go .sve-btn { flex: 1; } }
+
+/* "Saved on this phone, sending…" — files and changes still on their way to the server. */
+.sve-sync { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 8px 8px 8px 12px; border-radius: 14px; background: #eef4ff;
+  border: 1px solid #c9d8f3; color: var(--sv-navy); font-size: .86rem; font-weight: 700; }
+.sve-sync > i { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #c9d5ea; border-top-color: var(--sv-blue); animation: sve-spin .8s linear infinite; }
+.sve-sync span { flex: 1; display: grid; gap: 1px; }
+.sve-sync small { color: var(--sv-muted); font-weight: 600; font-size: .76rem; }
+.sve-sync.is-bad { background: #fdecec; border-color: #f0b4b4; color: #8f1f1b; }
+@media (prefers-reduced-motion: reduce) { .sve-sync > i, .sve-photo-state i { animation: none; } }
+
+/* One-tap camera locations, under the Location box. */
+.sve-chips--loc { margin-top: 8px; }
+
+/* A technician's own draft can be thrown away, under the Send button. */
+.sve-draft-delete { display: block; margin: 10px auto 0; }
+.sve-confirm--box { display: grid; gap: 10px; margin-top: 12px; padding: 12px; border-radius: 14px; background: #fdecec; }
+.sve-confirm-go { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.sve-submit .sve-add-big { margin-top: 12px; }

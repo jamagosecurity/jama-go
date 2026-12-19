@@ -97,6 +97,13 @@ export interface SiteVisitBrief {
   createdAt: string;
   updatedAt: string | null;
   submittedAt: string | null;
+  /** The first photo taken, for the card. */
+  coverPhotoId: string | null;
+  floors: number;
+  /** Parts of the form ticked, out of 7 — the same ticks as the report screen. */
+  partsDone: number;
+  /** The office, or the technician on his own draft. */
+  canDelete: boolean;
 }
 
 export type SiteVisitHeader = Pick<SiteVisit,

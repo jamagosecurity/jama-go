@@ -1,4 +1,4 @@
-@if (loading()) {
+  @if (loading()) {
   <p class="sve-state">Opening the site visit…</p>
 } @else if (loadError()) {
   <div class="sve-state">
@@ -33,6 +33,18 @@
         @if (pending()) { · <b>Saving…</b> } @else if (v.updatedAt) { · saved {{ v.updatedAt | date: 'h:mm a' : '+0300' }} }</span>
     }
   </div>
+
+  @if (waiting().length || unsavedCount()) {
+    <div class="sve-sync" [class.is-bad]="uploads.failed()" role="status">
+      <i aria-hidden="true"></i>
+      <span>
+        @if (waiting().length) { {{ waiting().length }} photo/voice file{{ waiting().length === 1 ? '' : 's' }} saved on this phone, sending… }
+        @if (unsavedCount()) { {{ unsavedCount() }} change{{ unsavedCount() === 1 ? '' : 's' }} waiting for signal. }
+        <small>They go by themselves when there is signal — keep working.</small>
+      </span>
+      <button type="button" class="sve-link" (click)="retryUnsaved(); uploads.kick()">Send now</button>
+    </div>
+  }
 
   @if (v.canManage) {
     <div class="sve-office">
@@ -183,7 +195,15 @@
                 <ng-container *ngTemplateOutlet="photos; context: { $implicit: c, need: true }" />
 
                 <label class="sve-field"><span>Location</span>
-                  <input [value]="c.name ?? ''" (change)="text(c, 'name', value($event))" [disabled]="!editable()" placeholder="e.g. Main entrance, Lift lobby, Ramp" /></label>
+                  <input [value]="c.name ?? ''" (change)="text(c, 'name', value($event))" [disabled]="!editable()" placeholder="Tap one below or write it" /></label>
+                @if (editable()) {
+                  <div class="sve-chips sve-chips--loc">
+                    @for (l of locations(c); track l) { <button type="button" class="sve-chip" (click)="patch(c, { name: l })">{{ l }}</button> }
+                    <button type="button" class="sve-chip sve-chip--more" (click)="moreChips.update(x => ({ ...x, location: !x['location'] }))">
+                      {{ moreChips()['location'] ? 'Fewer' : 'More…' }}
+                    </button>
+                  </div>
+                }
 
                 <div class="sve-field"><span>Type <em class="req">needed</em></span>
                   <div class="sve-seg">
@@ -440,6 +460,19 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z" /></svg>
         Send report to office
       </button>
+      @if (!v.canManage) {
+        @if (!confirmDelete()) {
+          <button type="button" class="sve-link sve-link--bad sve-draft-delete" (click)="confirmDelete.set(true)">Delete this draft</button>
+        } @else {
+          <div class="sve-confirm sve-confirm--box">
+            <span>Delete {{ v.number }} with every photo and voice note? This cannot be undone.</span>
+            <span class="sve-confirm-go">
+              <button type="button" class="sve-btn" (click)="confirmDelete.set(false)">No, keep it</button>
+              <button type="button" class="sve-btn sve-btn--bad" (click)="remove()">Yes, delete</button>
+            </span>
+          </div>
+        }
+      }
     </div>
   }
 </div>
@@ -458,18 +491,42 @@
 <ng-template #photos let-item let-need="need">
   <div class="sve-photos">
     @for (p of item.photos; track p.id) {
-      <button type="button" class="sve-photo" (click)="viewer.set(p)" aria-label="Open photo">
-        <img [src]="p.id | svMedia | async" alt="" loading="lazy" />
-      </button>
+      <div class="sve-photo">
+        <button type="button" class="sve-photo-open" (click)="viewer.set(p)" aria-label="Open photo">
+          <img [src]="p.id | svMedia | async" alt="" loading="lazy" />
+        </button>
+        @if (editable()) {
+          <button type="button" class="sve-photo-del" (click)="removeMedia(item, p)" aria-label="Delete photo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+          </button>
+        }
+      </div>
+    }
+    @for (u of queued(item, 'Photo'); track u.key) {
+      <div class="sve-photo sve-photo--wait" [class.is-bad]="u.state === 'failed'">
+        <img [src]="u.url" alt="" />
+        <span class="sve-photo-state">
+          @if (u.state === 'failed') { Not sent }
+          @else if (u.state === 'sending') { <i aria-hidden="true"></i>Sending }
+          @else if (u.state === 'offline') { No signal }
+          @else { <i aria-hidden="true"></i>Waiting }
+        </span>
+        @if (u.state === 'failed' || u.state === 'offline') {
+          <button type="button" class="sve-photo-retry" (click)="uploads.retry(u.key)" [attr.aria-label]="'Retry. ' + (u.error ?? '')" [title]="u.error ?? ''">Retry</button>
+        }
+        <button type="button" class="sve-photo-del" (click)="dropQueued(u)" aria-label="Remove photo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
+        </button>
+      </div>
     }
     @if (editable()) {
-      <label class="sve-photo-add" [class.need]="need && !item.photos.length" [class.busy]="busy()[item.id]">
-        <input type="file" accept="image/*" capture="environment" (change)="addPhotos(item, $any($event.target))" [disabled]="busy()[item.id]" />
+      <label class="sve-photo-add" [class.need]="need && !item.photos.length && !queued(item, 'Photo').length">
+        <input type="file" accept="image/*" capture="environment" (change)="addPhotos(item, $any($event.target))" />
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z" /><circle cx="12" cy="13.5" r="3.4" /></svg>
-        <span>{{ busy()[item.id] ? 'Uploading…' : 'Take photo' }}</span>
+        <span>{{ busy()[item.id] ? 'Preparing…' : 'Take photo' }}</span>
       </label>
-      <label class="sve-photo-add sve-photo-add--light" [class.busy]="busy()[item.id]">
-        <input type="file" accept="image/*" multiple (change)="addPhotos(item, $any($event.target))" [disabled]="busy()[item.id]" />
+      <label class="sve-photo-add sve-photo-add--light">
+        <input type="file" accept="image/*" multiple (change)="addPhotos(item, $any($event.target))" />
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 16l5-5 4 4 3-3 6 6" /></svg>
         <span>Gallery</span>
       </label>
@@ -482,7 +539,21 @@
 <ng-template #voiceNotes let-item>
   <div class="sve-voice">
     @if (editable()) {
-      <app-site-visit-voice [busy]="!!busy()['v-' + item.id]" (recorded)="addVoice(item, $event)" />
+      <app-site-visit-voice [visitId]="v.id" [itemId]="item.id" />
+    }
+    @for (u of queued(item, 'Voice'); track u.key) {
+      <div class="sve-voice-note sve-voice-note--wait" [class.is-bad]="u.state === 'failed'">
+        <audio controls preload="metadata" [src]="u.url"></audio>
+        <p class="sve-writing" [class.sve-writing--bad]="u.state === 'failed'">
+          @if (u.state === 'sending') { <i aria-hidden="true"></i>Sending the voice note… }
+          @else if (u.state === 'failed') { {{ u.error }} }
+          @else { <i aria-hidden="true"></i>{{ u.error || 'Waiting to send…' }} }
+        </p>
+        <div class="sve-voice-tools">
+          @if (u.state === 'failed' || u.state === 'offline') { <button type="button" class="sve-link" (click)="uploads.retry(u.key)">Retry</button> }
+          <button type="button" class="sve-link sve-link--bad" (click)="dropQueued(u)">Remove</button>
+        </div>
+      </div>
     }
     @for (m of item.voices; track m.id) {
       <div class="sve-voice-note">

@@ -1,6 +1,6 @@
-<section class="svl">
+<section class="svl" [class.svl--office]="office">
   <header class="svl-head">
-    <div>
+    <div class="svl-head-text">
       <p class="svl-eyebrow">{{ office ? 'Office · internal' : 'Technician' }}</p>
       <h1>Site visits</h1>
       <p class="svl-sub">{{ office ? 'Every survey the technicians send in — photos, voice notes and the PDF.' : 'Survey a site floor by floor: every camera, photo, voice note and condition.' }}</p>
@@ -12,6 +12,17 @@
       </button>
     }
   </header>
+
+  @if (uploads.count()) {
+    <div class="svl-sync" [class.is-bad]="uploads.failed()" role="status">
+      <i aria-hidden="true"></i>
+      <span>
+        {{ uploads.count() }} photo/voice file{{ uploads.count() === 1 ? '' : 's' }} saved on this phone, sending…
+        <small>{{ uploads.failed() ? 'Some could not be sent — open the visit to retry or remove them.' : 'They go by themselves when there is signal.' }}</small>
+      </span>
+      <button type="button" (click)="uploads.kick()">Send now</button>
+    </div>
+  }
 
   @if (creating()) {
     <form class="svl-create" (ngSubmit)="start()">
@@ -34,45 +45,124 @@
     </form>
   }
 
-  <div class="svl-tools">
-    <div class="svl-tabs" role="tablist" aria-label="Status">
-      <button type="button" role="tab" [class.on]="status() === ''" (click)="status.set('')">All <b>{{ counts().all }}</b></button>
-      <button type="button" role="tab" [class.on]="status() === 'Draft'" (click)="status.set('Draft')">In progress <b>{{ counts().draft }}</b></button>
-      <button type="button" role="tab" [class.on]="status() === 'Submitted'" (click)="status.set('Submitted')">Submitted <b>{{ counts().submitted }}</b></button>
-    </div>
-    <input class="svl-search" type="search" [ngModel]="search()" (ngModelChange)="search.set($event)"
-      placeholder="Search number, customer, address{{ office ? ', technician' : '' }}" aria-label="Search site visits" />
+  <div class="svl-filters" role="tablist" aria-label="Status">
+    <button type="button" role="tab" [class.on]="status() === ''" [attr.aria-selected]="status() === ''" (click)="status.set('')">
+      <b>{{ counts().all }}</b><span>All visits</span>
+    </button>
+    <button type="button" role="tab" [class.on]="status() === 'Draft'" [attr.aria-selected]="status() === 'Draft'" (click)="status.set('Draft')">
+      <b>{{ counts().draft }}</b><span>In progress</span>
+    </button>
+    <button type="button" role="tab" [class.on]="status() === 'Submitted'" [attr.aria-selected]="status() === 'Submitted'" (click)="status.set('Submitted')">
+      <b>{{ counts().submitted }}</b><span>{{ office ? 'Submitted' : 'Sent' }}</span>
+    </button>
+    @if (office) {
+      <div class="svl-kpi">
+        <b>{{ totals().cameras }}</b><span>Cameras surveyed</span>
+        @if (totals().faulty) { <em>{{ totals().faulty }} faulty</em> }
+      </div>
+    }
   </div>
 
+  <label class="svl-search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+    <input type="search" [ngModel]="search()" (ngModelChange)="search.set($event)"
+      [placeholder]="office ? 'Search number, customer, technician…' : 'Search number, customer, address…'" aria-label="Search site visits" />
+  </label>
+
+  @if (actionError()) { <p class="svl-err svl-err--bar" role="alert">{{ actionError() }}</p> }
+
   @if (loading()) {
-    <p class="svl-empty">Loading…</p>
+    <ul class="svl-list" aria-hidden="true">
+      @for (n of [1, 2, 3]; track n) { <li class="svl-card svl-card--ghost"><div class="svl-cover"></div><div class="svl-body"><span></span><span></span><span></span></div></li> }
+    </ul>
   } @else if (error()) {
     <div class="svl-empty"><p class="svl-err">{{ error() }}</p><button type="button" class="svl-ghost" (click)="load()">Try again</button></div>
   } @else if (!shown().length) {
-    <p class="svl-empty">{{ visits().length ? 'Nothing matches.' : (office ? 'No site visits yet.' : 'No site visits yet — tap “New site visit” to start one.') }}</p>
+    <div class="svl-empty">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z" /><circle cx="12" cy="13.5" r="3.4" /></svg>
+      <p>{{ visits().length ? 'Nothing matches.' : (office ? 'No site visits yet.' : 'No site visits yet — tap “New site visit” to start one.') }}</p>
+    </div>
   } @else {
     <ul class="svl-list">
       @for (v of shown(); track v.id) {
-        <li>
-          <a class="svl-card" [routerLink]="[base, v.id]">
-            <div class="svl-card-top">
+        <li class="svl-card" [class.is-sent]="v.status === 'Submitted'">
+          <div class="svl-cover" (svSeen)="see(v.id)">
+            @if (v.coverPhotoId && seen().has(v.id)) {
+              <img [src]="v.coverPhotoId | svMedia | async" alt="" />
+            } @else {
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z" /><circle cx="12" cy="13.5" r="3.4" /></svg>
+            }
+          </div>
+
+          <div class="svl-body">
+            <div class="svl-top">
               <span class="svl-no">{{ v.number }}</span>
-              <span class="svl-status" [class.is-sent]="v.status === 'Submitted'">{{ v.status === 'Submitted' ? 'Submitted' : 'In progress' }}</span>
+              <span class="svl-status" [class.is-sent]="v.status === 'Submitted'">{{ v.status === 'Submitted' ? (office ? 'Submitted' : 'Sent') : 'In progress' }}</span>
             </div>
-            <strong class="svl-customer">{{ v.customerName || 'No customer yet' }}</strong>
-            @if (v.siteAddress) { <span class="svl-addr">{{ v.siteAddress }}</span> }
+            <a class="svl-title" [routerLink]="[base, v.id]">{{ v.customerName || 'No customer yet' }}</a>
+            @if (v.siteAddress) {
+              <span class="svl-addr">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
+                {{ v.siteAddress }}
+              </span>
+            }
+            @if (v.status === 'Draft') {
+              <div class="svl-progress">
+                <span class="svl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="7" [attr.aria-valuenow]="v.partsDone"
+                  [attr.aria-label]="v.partsDone + ' of 7 parts done'"><i [style.width.%]="(v.partsDone / 7) * 100"></i></span>
+                <small>{{ v.partsDone }} of 7 parts</small>
+              </div>
+            } @else if (v.submittedAt) {
+              <span class="svl-sent">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
+                Sent {{ v.submittedAt | date: 'd MMM, h:mm a' : '+0300' }}
+              </span>
+            }
             <div class="svl-stats">
-              <span><b>{{ v.cameras }}</b> cameras</span>
+              <span><b>{{ v.cameras }}</b> camera{{ v.cameras === 1 ? '' : 's' }}</span>
               @if (v.faulty) { <span class="is-bad"><b>{{ v.faulty }}</b> faulty</span> }
-              <span><b>{{ v.photos }}</b> photos</span>
+              @if (v.floors) { <span><b>{{ v.floors }}</b> floor{{ v.floors === 1 ? '' : 's' }}</span> }
+              <span><b>{{ v.photos }}</b> photo{{ v.photos === 1 ? '' : 's' }}</span>
               @if (v.voiceNotes) { <span><b>{{ v.voiceNotes }}</b> voice</span> }
             </div>
-            <small class="svl-meta">
-              {{ v.visitDate | date: 'd MMM yyyy' }}
-              @if (office) { · {{ personName(v.createdByName) }} }
-              @if (v.submittedAt) { · sent {{ v.submittedAt | date: 'd MMM, h:mm a' : '+0300' }} }
-            </small>
-          </a>
+          </div>
+
+          <div class="svl-foot">
+            <span class="svl-who">
+              @if (office) { <i class="svl-avatar" aria-hidden="true">{{ initials(v.createdByName) }}</i> }
+              <span class="svl-who-text">
+                @if (office) { <b>{{ personName(v.createdByName) }}</b> }
+                <small>{{ v.visitDate | date: 'd MMM yyyy' }}@if (v.status === 'Draft') { · updated {{ ago(v.updatedAt ?? v.createdAt) }} }</small>
+              </span>
+            </span>
+            <span class="svl-actions">
+              @if (office) {
+                <button type="button" class="svl-icon" (click)="pdf(v)" [disabled]="makingPdf() === v.id" title="Download PDF" aria-label="Download PDF">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" /></svg>
+                  {{ makingPdf() === v.id ? '…' : 'PDF' }}
+                </button>
+              }
+              @if (v.canDelete) {
+                <button type="button" class="svl-icon svl-icon--bad" (click)="confirming.set(v.id)" title="Delete" aria-label="Delete {{ v.number }}">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13" /></svg>
+                </button>
+              }
+              <span class="svl-go" aria-hidden="true">
+                @if (!office) { {{ v.status === 'Draft' ? 'Continue' : 'Open' }} }
+                <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+              </span>
+            </span>
+          </div>
+
+          @if (confirming() === v.id) {
+            <div class="svl-confirm" role="alertdialog" [attr.aria-label]="'Delete ' + v.number">
+              <span>Delete <b>{{ v.number }}</b> with every photo and voice note? This cannot be undone.</span>
+              <span class="svl-confirm-go">
+                <button type="button" class="svl-ghost" (click)="confirming.set(null)">No, keep it</button>
+                <button type="button" class="svl-bad" (click)="remove(v)" [disabled]="deleting() === v.id">{{ deleting() === v.id ? 'Deleting…' : 'Yes, delete' }}</button>
+              </span>
+            </div>
+          }
         </li>
       }
     </ul>
