@@ -75,7 +75,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
       {
         name: 'Rufath Ahamad',
         role: t('Senior Architect', 'مهندس معماري أول'),
-        credentials: [t('MOI Project Specialist', 'أخصائي مشاريع وزارة الداخلية'), t('DSA drawings', 'مخططات DSA'), t('AutoCAD', 'أوتوكاد')],
+        credentials: [t('MOI Project Specialist', 'أخصائي مشاريع وزارة الداخلية'), t('DSA drawings', 'مخططات DSA')],
         photo: '/img/team/rufath-ahamad-v3.webp',
       },
       {
