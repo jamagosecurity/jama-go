@@ -74,9 +74,9 @@ export const DEPARTMENTS: TeamDepartment[] = [
     members: [
       {
         name: 'Rufath Ahamad',
-        role: t('Senior Draftsman', 'رسام أول'),
+        role: t('Senior Architect', 'مهندس معماري أول'),
         credentials: [t('MOI Project Specialist', 'أخصائي مشاريع وزارة الداخلية'), t('DSA drawings', 'مخططات DSA'), t('AutoCAD', 'أوتوكاد')],
-        photo: '/img/team/rufath-ahamad-v2.webp',
+        photo: '/img/team/rufath-ahamad-v3.webp',
       },
       {
         name: 'Mohammad Nahan',
@@ -137,7 +137,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
         name: 'Zohur',
         role: t('Engineer · Non-MOI Projects Admin', 'مهندسة · مسؤولة المشاريع خارج الوزارة'),
         credentials: [t('Non-MOI project coordination', 'تنسيق المشاريع خارج الوزارة'), t('Client handover', 'تسليم المشاريع للعملاء')],
-        photo: '/img/team/zohur.webp',
+        photo: '/img/team/zohur-v2.webp',
       },
       { name: 'Belal Ahamad', role: t('Engineer', 'مهندس') },
     ],
@@ -147,7 +147,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
     name: t('Maintenance', 'الصيانة'),
     tone: 'orange',
     icon: 'M14.7 6.3a4 4 0 0 1-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 1 5.4-5.4l-2.6 2.6-2-2z',
-    head: { name: 'Imane Faci', role: t('Head of Maintenance', 'رئيس قسم الصيانة'), photo: '/img/team/imane-faci.webp' },
+    head: { name: 'Imane Faci', role: t('Head of Maintenance', 'رئيس قسم الصيانة'), photo: '/img/team/imane-faci-v2.webp' },
     members: [],
   },
   {
@@ -234,8 +234,8 @@ export const DEPARTMENTS: TeamDepartment[] = [
         credentials: [t('All internal accounts', 'جميع الحسابات الداخلية'), t('Invoices & payments', 'الفواتير والمدفوعات')],
         photo: '/img/team/mahshooq-rahman.webp',
       },
-      { name: 'Gulab', role: t('Transport & Logistics Officer', 'مسؤول النقل والخدمات اللوجستية') },
-      { name: 'Sujina', role: t('Office Hospitality Executive', 'مسؤولة الضيافة المكتبية') },
+      { name: 'Gulab', role: t('Transport & Logistics Officer', 'مسؤول النقل والخدمات اللوجستية'), photo: '/img/team/gulab.webp' },
+      { name: 'Sujina', role: t('Office Hospitality Executive', 'مسؤولة الضيافة المكتبية'), photo: '/img/team/sujina.webp' },
     ],
   },
   {
@@ -286,7 +286,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
         credentials: [t('Network racks & switches', 'خزائن الشبكات والمحولات'), t('Camera setup & testing', 'إعداد الكاميرات واختبارها')],
         photo: '/img/team/vikram.webp',
       },
-      { name: 'Rukshan', role: t('Technician', 'فني') },
+      { name: 'Rukshan', role: t('Technician', 'فني'), photo: '/img/team/rukshan.webp' },
       { name: 'Simam', role: t('Technician', 'فني') },
       { name: 'Dino Masangya', role: t('Technician', 'فني') },
     ],
