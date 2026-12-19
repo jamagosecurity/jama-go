@@ -149,10 +149,6 @@
               <figure class="tm-leader-photo">
                 @if (p.photo) { <img [src]="p.photo" [alt]="p.name" width="800" height="1000" loading="lazy" /> }
                 @else { <span class="tm-initials" aria-hidden="true">{{ initials(p) }}</span> }
-                <span class="tm-dept-tag">
-                  <i><svg viewBox="0 0 24 24" aria-hidden="true">@for (d of paths(p.dept.icon); track d) { <path [attr.d]="d" /> }</svg></i>
-                  <b>{{ say(p.dept.name) }}</b>
-                </span>
               </figure>
               <div class="tm-leader-body">
                 @if (row.label; as label) { <small class="tm-leader-label">{{ say(label) }}</small> }
@@ -184,10 +180,6 @@
             <div class="tm-person-photo">
               @if (p.photo) { <img [src]="p.photo" [alt]="p.name" width="800" height="1000" loading="lazy" /> }
               @else { <span class="tm-initials" aria-hidden="true">{{ initials(p) }}</span> }
-              <span class="tm-dept-tag">
-                <i><svg viewBox="0 0 24 24" aria-hidden="true">@for (d of paths(p.dept.icon); track d) { <path [attr.d]="d" /> }</svg></i>
-                <b>{{ say(p.dept.name) }}</b>
-              </span>
             </div>
             <div class="tm-person-body">
               <h4>{{ p.name }}</h4>
