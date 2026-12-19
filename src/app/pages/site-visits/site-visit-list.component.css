@@ -2,7 +2,12 @@
   display: block; --sv-navy: #1a3263; --sv-blue: #325aa0; --sv-orange: #f39a2b; --sv-line: #d9e1f0; --sv-soft: #eef2fa;
   --sv-good: #1e9e62; --sv-bad: #d33a3a; --sv-ink: #102240; --sv-muted: #5b6b82;
 }
-.svl { max-width: 1180px; margin: 0 auto; padding-bottom: 28px; }
+/* The list fills the screen: more cards a row on wide screens. */
+.svl { container-type: inline-size; padding-bottom: 28px; }
+@container (min-width: 760px) {
+  .svl-create { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .svl-create > h2, .svl-create > .svl-err, .svl-create-actions { grid-column: 1 / -1; }
+}
 
 /* ===== Header ===== */
 .svl-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; padding: 24px 26px;
