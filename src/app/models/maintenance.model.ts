@@ -127,6 +127,25 @@ export interface MaintenanceIssueOption {
   priceChangedAt?: string | null;
 }
 
+/** "Added by" on the products loaded from EyeOnTask (cameras, NVRs, cables, speakers… about 1,500 of them). */
+export const EYEONTASK_IMPORT = 'EyeOnTask import';
+
+/** Ticket and job checklists list the maintenance services; the EyeOnTask products are found by search. */
+export const isCatalogueProduct = (o: MaintenanceIssueOption): boolean => o.addedByName === EYEONTASK_IMPORT;
+
+/** At most this many search matches are listed at once; typing more narrows them. */
+export const CATALOGUE_SEARCH_LIMIT = 60;
+
+/** The words typed in a checklist search box, lower-cased. */
+export const catalogueSearchWords = (text: string): string[] =>
+  text.toLowerCase().split(/\s+/).filter(Boolean);
+
+/** Every word must appear in the name or a description. */
+export function matchesCatalogueSearch(o: MaintenanceIssueOption, words: string[]): boolean {
+  const hay = `${o.issueType} ${o.descriptionEn ?? ''} ${o.descriptionAr ?? ''}`.toLowerCase();
+  return words.every((w) => hay.includes(w));
+}
+
 /** What admin sends to add or edit a service on the Non-MOI price list. */
 export interface SaveMaintenanceCatalogueItem {
   category: MaintenanceCategory;

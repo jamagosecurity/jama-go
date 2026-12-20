@@ -391,3 +391,22 @@ span.mck-issue { cursor: default; }
 .mck-row.is-ticked { background: linear-gradient(90deg, rgba(222, 222, 218, 0.5), rgba(251, 251, 251, 0.6)); }
 .mck-row.is-ticked .mck-issue { color: #2c2b26; font-weight: 700; }
 .mck-section.is-filled { border-color: rgba(143, 141, 119, 0.55); }
+
+/* Search over the whole price list (services and the EyeOnTask products). */
+.mck-search { margin: 0 0 14px; }
+.mck-search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  min-height: 48px;
+  border: 1.5px solid var(--admin-line, #c9d6ee);
+  border-radius: 12px;
+  background: var(--admin-panel, #fff);
+}
+.mck-search-box:focus-within { border-color: var(--admin-blue, #1a3263); box-shadow: 0 0 0 3px rgba(26, 50, 99, 0.12); }
+.mck-search-box svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--admin-blue, #1a3263); stroke-width: 2; stroke-linecap: round; }
+.mck-search-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 1rem; padding: 12px 0; }
+.mck-search-clear { border: 0; background: #eef3fb; color: var(--admin-blue, #1a3263); border-radius: 999px; width: 30px; height: 30px; cursor: pointer; font-size: 0.85rem; }
+.mck-search-note { margin: 8px 2px 0; font-size: 0.86rem; color: var(--admin-muted, #3b4a66); }
+.mck-search-box input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }

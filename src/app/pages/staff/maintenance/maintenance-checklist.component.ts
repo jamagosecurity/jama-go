@@ -6,7 +6,11 @@ import {
   MaintenanceIssueOption,
   MaintenanceLine,
   MaintenanceLineInput,
+  CATALOGUE_SEARCH_LIMIT,
+  catalogueSearchWords,
+  isCatalogueProduct,
   maintenanceCategoryOptions,
+  matchesCatalogueSearch,
 } from '../../../models/maintenance.model';
 
 /** Mirrors MaintenanceIssueCatalogue.StandardFee on the API — the price of any
@@ -71,7 +75,8 @@ const readInput = (event: Event) => (event.target as HTMLInputElement).value.tri
  * line total, then the subtotal, discount and amount payable at the end.
  *
  * "Other" has no listed issues, so its section takes a typed one instead.
- * Read-only mode (a closed ticket, or anyone without maintenance.manage
+ * The products loaded from EyeOnTask are not listed until searched for (there
+ * are about 1,500); a ticked one always shows. Read-only mode (a closed ticket, or anyone without maintenance.manage
  * looking at one) shows only what was ticked.
  */
 @Component({
@@ -92,11 +97,32 @@ export class MaintenanceChecklistComponent {
   readonly discount = model(0);
 
   protected readonly customDraft = signal('');
+  protected readonly search = signal('');
+
+  /** How many products wait behind the search box. */
+  protected readonly productCount = computed(() => this.catalogue().filter(isCatalogueProduct).length);
+
+  /** What the list offers: the services, or, while searching, the first matches among everything. */
+  private readonly offered = computed(() => {
+    const words = catalogueSearchWords(this.search());
+    const all = this.catalogue();
+    if (!words.length) return { items: all.filter((o) => !isCatalogueProduct(o)), matches: -1 };
+    const hits = all.filter((o) => matchesCatalogueSearch(o, words));
+    return { items: hits.slice(0, CATALOGUE_SEARCH_LIMIT), matches: hits.length };
+  });
+
+  /** -1 when not searching. */
+  protected readonly matchCount = computed(() => this.offered().matches);
+  protected readonly searchLimit = CATALOGUE_SEARCH_LIMIT;
 
   protected readonly sections = computed(() => {
     const lines = this.lines();
     const catalogue = this.catalogue();
     const readonly = this.readonly();
+    const offered = this.offered();
+    const searching = offered.matches >= 0;
+    const listed = readonly ? catalogue : offered.items;
+    const fullByKey = new Map(catalogue.map((o) => [keyOf(o.category, o.issueType), o]));
 
     // The six built-ins plus any section admin has added, whether it is on the
     // price list or only on a ticket written before its last service was removed.
@@ -105,8 +131,8 @@ export class MaintenanceChecklistComponent {
       ...lines.map((l) => l.category),
     ]);
 
-    return sections.map((category, index) => {
-      const presets = catalogue.filter((o) => o.category === category.value);
+    return sections.map((category) => {
+      const presets = listed.filter((o) => o.category === category.value);
       const presetKeys = new Set(presets.map((p) => keyOf(p.category, p.issueType)));
       const byKey = new Map(lines.map((l) => [keyOf(l.category, l.issueType), l]));
 
@@ -132,22 +158,26 @@ export class MaintenanceChecklistComponent {
             descriptionEn: l.descriptionEn,
             descriptionAr: l.descriptionAr,
             defaultFee: l.catalogueFee,
-            images: [],
+            images: fullByKey.get(keyOf(l.category, l.issueType))?.images ?? [],
             line: l,
           })),
       ];
 
       const ticked = rows.filter((r) => r.line);
       return {
-        no: index + 1,
+        no: 0,
         category: category.value,
         title: category.label,
         rows: readonly ? ticked : rows,
         tickedCount: ticked.length,
         total: ticked.reduce((sum, r) => sum + r.line!.quantity * r.line!.unitFee, 0),
-        takesTypedIssue: category.value === 'Other' && !readonly,
+        takesTypedIssue: category.value === 'Other' && !readonly && !searching,
       };
-    }).filter((s) => !readonly || s.tickedCount > 0);
+    })
+      // Read-only: only sections with something ticked. Editing: no empty sections (a products-only
+      // section stays hidden until searched), but "Other" keeps its typed-issue box.
+      .filter((s) => (readonly ? s.tickedCount > 0 : s.rows.length > 0 || s.takesTypedIssue))
+      .map((s, i) => ({ ...s, no: i + 1 }));
   });
 
   protected readonly subtotal = computed(() => checklistSubtotal(this.lines()));

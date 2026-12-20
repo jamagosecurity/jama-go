@@ -80,6 +80,23 @@
       </div>
     } @else {
       @if (catalogueFlash()) { <p class="tjd-flash" role="status">✓ {{ catalogueFlash() }}</p> }
+      @if (productCount()) {
+        <div class="tjd-search">
+          <span class="tjd-search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input type="search" enterkeyhint="search" placeholder="Search {{ productCount() | number }} products: camera, NVR, cable…"
+              aria-label="Search products and services" [value]="search()" (input)="search.set($any($event.target).value)" />
+            @if (search()) { <button type="button" class="tjd-search-clear" (click)="search.set('')" aria-label="Clear search">✕</button> }
+          </span>
+          @if (matchCount() === 0) {
+            <p class="tjd-search-note">Nothing matches "{{ search() }}".</p>
+          } @else if (matchCount() > searchLimit) {
+            <p class="tjd-search-note">First {{ searchLimit }} of {{ matchCount() | number }} matches. Type more to narrow it down.</p>
+          } @else if (matchCount() > 0) {
+            <p class="tjd-search-note">{{ matchCount() }} {{ matchCount() === 1 ? 'match' : 'matches' }}. Ticked items stay when you clear the search.</p>
+          }
+        </div>
+      }
       @for (g of groups(); track g.category) {
         <div class="admin-panel tjd-group">
           <h2 class="tjd-h">{{ categoryLabel(g.category) }}</h2>

@@ -1,3 +1,29 @@
+@if (!readonly() && productCount()) {
+  <div class="mck-search">
+    <span class="mck-search-box">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <input
+        type="search"
+        placeholder="Search {{ productCount() | number }} products and services: camera, NVR, cable, speaker…"
+        aria-label="Search products and services"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+        (keydown.enter)="$event.preventDefault()"
+      />
+      @if (search()) {
+        <button type="button" class="mck-search-clear" (click)="search.set('')" aria-label="Clear search">✕</button>
+      }
+    </span>
+    @if (matchCount() === 0) {
+      <p class="mck-search-note">Nothing matches "{{ search() }}".</p>
+    } @else if (matchCount() > searchLimit) {
+      <p class="mck-search-note">Showing the first {{ searchLimit }} of {{ matchCount() | number }} matches. Type more to narrow it down.</p>
+    } @else if (matchCount() > 0) {
+      <p class="mck-search-note">{{ matchCount() }} {{ matchCount() === 1 ? 'match' : 'matches' }}. Ticked items stay on the ticket when you clear the search.</p>
+    }
+  </div>
+}
+
 @for (section of sections(); track section.category) {
   <div class="admin-panel mck-section" [class.is-filled]="section.tickedCount > 0">
     <div class="mck-section-head">

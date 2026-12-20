@@ -3,7 +3,14 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 import { NonMoiJob } from '../../../models/non-moi-job.model';
-import { MaintenanceIssueOption, maintenanceCategoryLabel } from '../../../models/maintenance.model';
+import {
+  CATALOGUE_SEARCH_LIMIT,
+  MaintenanceIssueOption,
+  catalogueSearchWords,
+  isCatalogueProduct,
+  maintenanceCategoryLabel,
+  matchesCatalogueSearch,
+} from '../../../models/maintenance.model';
 import { MaintenanceService } from '../../../services/maintenance.service';
 import { jobStatusLabel } from '../../../utils/non-moi-job-status.util';
 import { NonMoiJobService } from '../../../services/non-moi-job.service';
@@ -39,9 +46,27 @@ export class TechnicianNonMoiJobDetailComponent implements OnInit {
   /** issue id → quantity, for the ticked ones only. */
   protected readonly picked = signal<ReadonlyMap<string, number>>(new Map());
 
+  protected readonly search = signal('');
+  protected readonly searchLimit = CATALOGUE_SEARCH_LIMIT;
+  /** How many EyeOnTask products wait behind the search box. */
+  protected readonly productCount = computed(() => this.catalogue().filter(isCatalogueProduct).length);
+
+  /** The services, plus whatever is ticked; while searching, the first matches among everything. */
+  private readonly offered = computed(() => {
+    const words = catalogueSearchWords(this.search());
+    const picked = this.picked();
+    const all = this.catalogue();
+    if (!words.length) return { items: all.filter((i) => !isCatalogueProduct(i) || picked.has(i.id)), matches: -1 };
+    const hits = all.filter((i) => matchesCatalogueSearch(i, words));
+    const shown = new Set(hits.slice(0, CATALOGUE_SEARCH_LIMIT).map((i) => i.id));
+    return { items: all.filter((i) => shown.has(i.id) || picked.has(i.id)), matches: hits.length };
+  });
+  /** -1 when not searching. */
+  protected readonly matchCount = computed(() => this.offered().matches);
+
   protected readonly groups = computed<Group[]>(() => {
     const out: Group[] = [];
-    for (const item of this.catalogue()) {
+    for (const item of this.offered().items) {
       const g = out.find((x) => x.category === item.category);
       if (g) g.items.push(item); else out.push({ category: item.category, items: [item] });
     }
