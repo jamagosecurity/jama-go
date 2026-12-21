@@ -307,3 +307,14 @@
     justify-content: flex-end;
   }
 }
+
+/* Buttons sit on their own row under the name so narrow cards never squeeze the file name. */
+.vip-file {
+  grid-template-columns: 18px 34px minmax(0, 1fr);
+}
+
+.vip-file-actions {
+  grid-column: 3;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
