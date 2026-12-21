@@ -1661,3 +1661,475 @@
 /* Compact rows: smaller photo box, less padding — more items on screen. */
 .camera-thumb { width: 38px !important; height: 38px !important; border-radius: 10px !important; }
 :host ::ng-deep .admin-content table td { padding-top: 8px !important; padding-bottom: 8px !important; }
+
+/* ================= Non-MOI & Villa: systems inventory (own design, not the MOI table) ================= */
+.sys-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(22px, 3vw, 40px);
+  border-radius: 28px;
+  color: #fff;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(247, 148, 29, 0.38) 0%, transparent 45%),
+    linear-gradient(135deg, #0b2a5c 0%, #15468f 55%, #1f6fd1 100%);
+  box-shadow: 0 30px 60px -34px rgba(11, 42, 92, 0.75);
+}
+
+.sys-hero-glow {
+  position: absolute;
+  right: -120px;
+  bottom: -160px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(247, 148, 29, 0.45), transparent 65%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.sys-hero-top {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.sys-hero-eyebrow {
+  margin: 0 0 8px;
+  color: #ffc27a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.sys-hero h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.sys-hero-sub {
+  max-width: 720px;
+  margin: 12px 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: clamp(0.9rem, 1.2vw, 1.05rem);
+  line-height: 1.55;
+}
+
+.sys-hero-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 22px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f7941d, #f26b1d);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 16px 30px -14px rgba(247, 148, 29, 0.9);
+  transition: transform 0.18s ease;
+}
+
+.sys-hero-add:hover { transform: translateY(-2px); }
+
+.sys-hero-add svg,
+.sys-hero-search svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.sys-hero-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 0 16px;
+  height: 56px;
+  border-radius: 18px;
+  background: #fff;
+  color: #15468f;
+  box-shadow: 0 18px 36px -24px rgba(0, 0, 0, 0.6);
+}
+
+.sys-hero-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 1rem;
+  color: #0b2a5c;
+}
+
+.sys-hero-search button {
+  border: 0;
+  background: transparent;
+  font-size: 1.4rem;
+  color: #15468f;
+  cursor: pointer;
+}
+
+.sys-hero-stats {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.sys-hero-stats > * {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  text-align: left;
+  font: inherit;
+}
+
+.sys-hero-stats strong {
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.sys-hero-stats span {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.sys-hero-stats button { cursor: pointer; }
+.sys-hero-stats button.is-warn strong { color: #ffc27a; }
+.sys-hero-stats button.is-on { background: rgba(247, 148, 29, 0.3); border-color: #f7941d; }
+
+/* System tiles */
+.sys-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
+  gap: 12px;
+  margin: 20px 0 14px;
+}
+
+.sys-tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(21, 70, 143, 0.12);
+  background: #fff;
+  color: #0b2a5c;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 12px 26px -22px rgba(11, 42, 92, 0.55);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.sys-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(31, 111, 209, 0.45);
+  box-shadow: 0 18px 32px -22px rgba(11, 42, 92, 0.7);
+}
+
+.sys-tile-icon {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(31, 111, 209, 0.1);
+  color: #1f6fd1;
+}
+
+.sys-tile-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sys-tile-name {
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.sys-tile-count {
+  color: #5a6f92;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.sys-tile-count::after { content: ' items'; }
+
+.sys-tile.is-empty { opacity: 0.6; }
+
+.sys-tile.is-active {
+  border-color: transparent;
+  background: linear-gradient(135deg, #15468f, #1f6fd1);
+  color: #fff;
+  opacity: 1;
+}
+
+.sys-tile.is-active .sys-tile-icon { background: #f7941d; color: #fff; }
+.sys-tile.is-active .sys-tile-count { color: rgba(255, 255, 255, 0.8); }
+
+.sys-filterbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+/* Product cards */
+.sys-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 16px;
+}
+
+.sys-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(21, 70, 143, 0.1);
+  background: #fff;
+  box-shadow: 0 14px 30px -26px rgba(11, 42, 92, 0.6);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  min-width: 0;
+}
+
+.sys-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 42px -28px rgba(11, 42, 92, 0.75);
+}
+
+.sys-card.is-saved { outline: 2px solid #f7941d; }
+
+.sys-card-media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(160deg, #f4f8ff, #e6effc);
+}
+
+.sys-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 14px;
+  mix-blend-mode: multiply;
+}
+
+.sys-card-noimg svg {
+  width: 54px;
+  height: 54px;
+  fill: none;
+  stroke: rgba(31, 111, 209, 0.45);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sys-card-cat {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  max-width: calc(100% - 20px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(11, 42, 92, 0.85);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.sys-card-low {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f7941d;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.sys-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.sys-card-brand {
+  height: 20px;
+  color: #1f6fd1;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sys-card-brand img { height: 18px; width: auto; max-width: 110px; object-fit: contain; }
+
+.sys-card-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #0b2a5c;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  font-weight: 800;
+}
+
+.sys-card-model {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #5a6f92;
+  font-size: 0.76rem;
+}
+
+.sys-card-figures {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.sys-card-rate {
+  color: #0b2a5c;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.sys-card-rate em {
+  color: #5a6f92;
+  font-size: 0.78rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.sys-card-qty {
+  color: #0d6d63;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.sys-card-qty.is-low { color: #c2410c; }
+
+.sys-card-actions {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px 14px;
+}
+
+.sys-card-actions .row-btn { flex: 1; }
+
+.sys-card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(31, 111, 209, 0.25);
+  background: rgba(31, 111, 209, 0.08);
+  color: #15468f;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sys-card-btn svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sys-card-btn--delete {
+  flex: 0 0 auto;
+  border-color: rgba(200, 40, 40, 0.25);
+  background: rgba(200, 40, 40, 0.07);
+  color: #b42318;
+}
+
+@media (max-width: 900px) {
+  .sys-hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .sys-hero { border-radius: 22px; }
+  .sys-hero-add { width: 100%; justify-content: center; }
+  .sys-hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sys-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sys-tile { grid-template-columns: 36px 1fr; padding: 10px; column-gap: 8px; }
+  .sys-tile-icon { width: 36px; height: 36px; border-radius: 11px; }
+  .sys-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sys-card-body { padding: 10px 10px 6px; }
+  .sys-card-actions { padding: 8px 10px 10px; }
+  .sys-card-name { font-size: 0.84rem; }
+  .sys-card-figures { flex-direction: column; gap: 2px; }
+}
+
+/* Phones: systems become one swipeable row so the products stay near the top. */
+@media (max-width: 560px) {
+  .sys-tiles {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 6px;
+    margin-inline: -4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sys-tile {
+    flex: 0 0 150px;
+    scroll-snap-align: start;
+  }
+}

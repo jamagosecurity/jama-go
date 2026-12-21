@@ -44,6 +44,9 @@ export type ProductCategory =
   | 'TvSatellite'
   | 'SmartHome'
   | 'Telephone'
+  | 'GateBarrier'
+  | 'FireAlarm'
+  | 'IntrusionAlarm'
   | 'Service';
 
 export type UnitOfMeasurement = 'Piece' | 'Box' | 'Set' | 'Metre' | 'Roll' | 'Lot' | 'Point';
@@ -92,13 +95,41 @@ export const PRODUCT_CATEGORIES: readonly Option<ProductCategory>[] = [
   { value: 'Service', label: 'Service' },
 ];
 
+/**
+ * The Non-MOI & Villa inventory, named by system (2026-12-21). Same stored values as the MOI list where the
+ * kind of stock is the same, so items and quotations keep working; only the names differ.
+ */
+export const PROJECT_CATEGORIES: readonly Option<ProductCategory>[] = [
+  { value: 'Cctv', label: 'Main CCTV System' },
+  { value: 'Accessory', label: 'Camera Accessories' },
+  { value: 'Storage', label: 'Storage' },
+  { value: 'VmsServer', label: 'VMS & Server' },
+  { value: 'Monitor', label: 'Monitors and Work Stations' },
+  { value: 'Network', label: 'Main Networking System' },
+  { value: 'PowerSupply', label: 'Rack & UPS' },
+  { value: 'Kpoi', label: 'Key Point of Interest Camera (KPOI)' },
+  { value: 'Anpr', label: 'Automatic Number Plate Recognition (ANPR)' },
+  { value: 'Cable', label: 'Passive Components & Cables' },
+  { value: 'AccessControl', label: 'Door Open & Access Control System' },
+  { value: 'Telephone', label: 'Intercom & Telephone System' },
+  { value: 'Sound', label: 'Sound System' },
+  { value: 'TvSatellite', label: 'TV System' },
+  { value: 'SmartHome', label: 'Smart Home Automation System' },
+  { value: 'GateBarrier', label: 'Gate & Barrier Automation System' },
+  { value: 'FireAlarm', label: 'Fire Alarm System' },
+  { value: 'IntrusionAlarm', label: 'Intrusion Alarm System' },
+  { value: 'Service', label: 'Service' },
+];
+
 /** Stocked in the Non-MOI & Villa inventory only, like their quotation sections. */
-export const PROJECT_ONLY_CATEGORIES: readonly ProductCategory[] = ['Sound', 'TvSatellite', 'SmartHome', 'Telephone'];
+export const PROJECT_ONLY_CATEGORIES: readonly ProductCategory[] = [
+  'Sound', 'TvSatellite', 'SmartHome', 'Telephone', 'GateBarrier', 'FireAlarm', 'IntrusionAlarm',
+];
 
 /** The categories an inventory offers. The MOI inventory never shows the project-only ones. */
 export function productCategoriesFor(catalogue: InventoryCatalogue): readonly Option<ProductCategory>[] {
   return catalogue === 'Projects'
-    ? PRODUCT_CATEGORIES
+    ? PROJECT_CATEGORIES
     : PRODUCT_CATEGORIES.filter((category) => !PROJECT_ONLY_CATEGORIES.includes(category.value));
 }
 
@@ -297,6 +328,8 @@ export interface CameraSummary {
   lowStockCount: number;
   /** Rate x quantity across the whole inventory, in QAR. */
   stockValue: number;
+  /** Items per category (enum name). */
+  categoryCounts?: Partial<Record<ProductCategory, number>> | null;
 }
 
 /** Which inventory an item lives in: the MOI one, or the Non-MOI & Villa projects one. */

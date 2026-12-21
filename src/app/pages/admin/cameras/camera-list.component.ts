@@ -72,6 +72,38 @@ export class CameraListComponent implements OnInit {
    *  list to offer. Loaded alongside the summary. */
   protected readonly cameraTypes = signal<string[]>([]);
   protected readonly categories = productCategoriesFor(this.catalogue);
+
+  /** Simple line icon per system, for the tiles and picture-less cards. */
+  private static readonly SYSTEM_ICONS: Record<string, string> = {
+    Cctv: 'M3 7h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H3zM16 11l5-3v8l-5-3',
+    Accessory: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z',
+    Storage: 'M4 5h16v5H4zM4 14h16v5H4zM7.5 7.5h.01M7.5 16.5h.01',
+    VmsServer: 'M5 3h14v6H5zM5 15h14v6H5zM12 9v6M8 6h.01M8 18h.01',
+    Monitor: 'M3 4h18v12H3zM8 20h8M12 16v4',
+    Network: 'M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M2 9.5a15 15 0 0 1 20 0M12 20h.01',
+    PowerSupply: 'M13 2 4 14h7l-1 8 9-12h-7z',
+    Kpoi: 'M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+    Anpr: 'M3 8h18v8H3zM7 12h2M11 12h2M15 12h2',
+    Cable: 'M4 6c4 0 4 12 8 12s4-12 8-12M4 6h.01M20 6h.01',
+    AccessControl: 'M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14 12h.01',
+    Telephone: 'M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z',
+    Sound: 'M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14',
+    TvSatellite: 'M2 7h20v12H2zM7 3l5 4 5-4',
+    SmartHome: 'M3 11 12 3l9 8M5 9.5V21h14V9.5M10 21v-6h4v6',
+    GateBarrier: 'M3 21V7M21 21V7M3 10h18M3 14h18M7 10v4M11 10v4M15 10v4M19 10v4',
+    FireAlarm: 'M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z',
+    IntrusionAlarm: 'M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5zM12 8v4M12 16h.01',
+    Service: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z',
+  };
+
+  protected systemIcon(category: string): string {
+    return CameraListComponent.SYSTEM_ICONS[category] ?? CameraListComponent.SYSTEM_ICONS['Cctv'];
+  }
+
+  protected categoryLabel(category: string): string {
+    return this.categories.find((c) => c.value === category)?.label ?? category;
+  }
+
   protected readonly brandLogo = matchCameraBrand;
   protected readonly brandInitials = brandInitials;
   protected readonly typeLabel = cameraTypeLabel;

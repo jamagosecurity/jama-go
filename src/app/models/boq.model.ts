@@ -54,12 +54,36 @@ export const BOQ_SECTION_TITLES: readonly string[] = [
   'Service',
 ];
 
+/** Non-MOI & Villa quotation headings, named by system (2026-12-21). The server also accepts these. */
+export const PROJECT_SECTION_TITLES: readonly string[] = [
+  'Main CCTV System',
+  'Camera Accessories',
+  'Primary Storage',
+  'Failover storage',
+  'VMS & Server',
+  'Monitors and Work Stations',
+  'Main Networking System',
+  'Rack & UPS',
+  'Key Point of Interest Camera (KPOI)',
+  'Automatic Number Plate Recognition (ANPR)',
+  'Passive Components & Cables',
+  'Door Open & Access Control System',
+  'Intercom & Telephone System',
+  'Sound System',
+  'TV System',
+  'Smart Home Automation System',
+  'Gate & Barrier Automation System',
+  'Fire Alarm System',
+  'Intrusion Alarm System',
+  'Service',
+];
+
 /** Villa and project systems beyond CCTV: offered in the Non-MOI & Villa panel only. */
 export const PROJECT_ONLY_SECTION_TITLES: readonly string[] = ['Sound System', 'TV & Satellite', 'Smart Home', 'Telephone & PBX'];
 
 /** The headings a quotation panel offers. An MOI quotation never shows the project-only ones. */
 export function sectionTitlesFor(projects: boolean): readonly string[] {
-  return projects ? BOQ_SECTION_TITLES : BOQ_SECTION_TITLES.filter((title) => !PROJECT_ONLY_SECTION_TITLES.includes(title));
+  return projects ? PROJECT_SECTION_TITLES : BOQ_SECTION_TITLES.filter((title) => !PROJECT_ONLY_SECTION_TITLES.includes(title));
 }
 
 export interface BoqLine {

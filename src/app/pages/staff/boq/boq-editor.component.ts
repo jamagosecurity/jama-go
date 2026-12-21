@@ -178,7 +178,30 @@ export class BoqEditorComponent implements OnInit {
    * and be told apart by its free-text type — which held only for as long as
    * everyone spelled that type the same way.
    */
-  protected readonly pickerGroups: readonly PickerGroup[] = ([
+  protected readonly pickerGroups: readonly PickerGroup[] = this.projects
+    ? ([
+        { title: 'Main CCTV System', categories: ['Cctv'] },
+        { title: 'Camera Accessories', categories: ['Accessory'] },
+        { title: 'Primary Storage', categories: ['Storage'] },
+        { title: 'Failover storage', categories: ['Storage'] },
+        { title: 'VMS & Server', categories: ['VmsServer'] },
+        { title: 'Monitors and Work Stations', categories: ['Monitor'] },
+        { title: 'Main Networking System', categories: ['Network'] },
+        { title: 'Rack & UPS', categories: ['PowerSupply'] },
+        { title: 'Key Point of Interest Camera (KPOI)', categories: ['Kpoi'] },
+        { title: 'Automatic Number Plate Recognition (ANPR)', categories: ['Anpr'] },
+        { title: 'Passive Components & Cables', categories: ['Cable'] },
+        { title: 'Door Open & Access Control System', categories: ['AccessControl'] },
+        { title: 'Intercom & Telephone System', categories: ['Telephone'] },
+        { title: 'Sound System', categories: ['Sound'] },
+        { title: 'TV System', categories: ['TvSatellite'] },
+        { title: 'Smart Home Automation System', categories: ['SmartHome'] },
+        { title: 'Gate & Barrier Automation System', categories: ['GateBarrier'] },
+        { title: 'Fire Alarm System', categories: ['FireAlarm'] },
+        { title: 'Intrusion Alarm System', categories: ['IntrusionAlarm'] },
+        { title: 'Service', categories: ['Service'] },
+      ] satisfies PickerGroup[])
+    : ([
     { title: 'Main CCTV System', categories: ['Cctv'] },
     { title: 'Camera Accessories', categories: ['Accessory'] },
     { title: 'Primary Storage', categories: ['Storage'] },
@@ -890,7 +913,18 @@ export class BoqEditorComponent implements OnInit {
 
   /** The catalogue rule for a section, so a section block can open its own stock. */
   protected groupFor(title: string): PickerGroup | undefined {
-    return this.pickerGroups.find((group) => group.title === title);
+    const renamed: Record<string, string> = {
+      // Saved Non-MOI quotations from before the 2026-12-21 system names keep finding their stock.
+      'Switch & Components': 'Main Networking System',
+      'Access Control System': 'Door Open & Access Control System',
+      'Telephone & PBX': 'Intercom & Telephone System',
+      'TV & Satellite': 'TV System',
+      'Smart Home': 'Smart Home Automation System',
+    };
+    return (
+      this.pickerGroups.find((group) => group.title === title) ??
+      this.pickerGroups.find((group) => group.title === renamed[title])
+    );
   }
 
   /** The stock that belongs under a heading, by the group's category rule. */
