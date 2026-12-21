@@ -687,6 +687,26 @@ export class SiteVisitEditorComponent implements OnInit {
     });
   }
 
+  /** Opens the PDF in a new tab to look at before downloading. The tab is opened at the tap so pop-up blockers allow it. */
+  protected previewPdf(): void {
+    const v = this.visit();
+    if (!v) return;
+    const tab = window.open('', '_blank');
+    this.setBusy('preview', true);
+    this.service.pdf(v.id).pipe(finalize(() => this.setBusy('preview', false))).subscribe({
+      next: (b) => {
+        const url = URL.createObjectURL(new Blob([b], { type: 'application/pdf' }));
+        if (tab) tab.location.href = url;
+        else window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 120_000);
+      },
+      error: (e: unknown) => {
+        tab?.close();
+        this.say(getApiErrorMessage(e, 'Could not make the PDF.'), true);
+      },
+    });
+  }
+
   protected remove(): void {
     const v = this.visit();
     if (!v) return;
