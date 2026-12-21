@@ -1,6 +1,6 @@
 .vip-folders {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -133,7 +133,7 @@
      its siblings in the same row and pushing the rest of the page down. A
      capped, internally-scrolling list keeps every card a predictable height
      regardless of how many files are in it. */
-  max-height: 440px;
+  max-height: max(440px, 62vh);
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -317,4 +317,11 @@
   grid-column: 3;
   flex-wrap: wrap;
   justify-content: flex-start;
+}
+
+@media (max-width: 620px) {
+  .vip-file-actions {
+    grid-column: 1 / -1;
+    padding-left: 0;
+  }
 }
