@@ -190,7 +190,8 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
   /** Drives the DIA nav item. currentUser is a signal, so revoking the grant
    *  removes the link on the next session refresh without a reload. */
   readonly canUploadDia = computed(() => this.auth.can(PERMISSIONS.diaUpload));
-  readonly canSeeSiteVisits = computed(() => this.auth.can(PERMISSIONS.siteVisitManage));
+  /** Every staff member can read the site visit reports; PDF, send back and delete stay with the office. */
+  readonly canSeeSiteVisits = computed(() => this.auth.isStaff() || this.auth.isAdmin());
 
   /**
    * Same for the BOQ screens. Hiding the link is a courtesy — the route guard

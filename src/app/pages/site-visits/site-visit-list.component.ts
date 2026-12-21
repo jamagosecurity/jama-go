@@ -3,7 +3,9 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
+import { PERMISSIONS } from '../../models/auth.model';
 import { SiteVisitBrief, personName } from '../../models/site-visit.model';
+import { AuthService } from '../../services/auth.service';
 import { SiteVisitService } from '../../services/site-visit.service';
 import { getApiErrorMessage } from '../../utils/api-error.util';
 import { downloadBlob } from '../../utils/download.util';
@@ -32,6 +34,11 @@ export class SiteVisitListComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly office = this.route.snapshot.data['office'] === true;
+  private readonly auth = inject(AuthService);
+  /** The PDF is the office's; every staff member may read the reports, only those who survey start one. */
+  protected readonly canManage = this.auth.isAdmin() || this.auth.can(PERMISSIONS.siteVisitManage);
+  protected readonly canWork =
+    this.canManage || this.auth.isTechnician() || this.auth.can(PERMISSIONS.siteVisitWork);
   protected readonly base = this.router.url.split('?')[0].replace(/\/$/, '');
   protected readonly personName = personName;
 

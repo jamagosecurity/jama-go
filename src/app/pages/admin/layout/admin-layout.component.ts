@@ -126,7 +126,8 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit {
 
   /** VIP nav is permission-gated; admins hold vip.manage implicitly. */
   readonly canManageVip = computed(() => this.auth.can(PERMISSIONS.vipManage));
-  readonly canSeeSiteVisits = computed(() => this.auth.isAdmin() || this.auth.can(PERMISSIONS.siteVisitManage));
+  /** Every staff member can read the site visit reports; PDF, send back and delete stay with the office. */
+  readonly canSeeSiteVisits = computed(() => this.auth.isAdmin() || this.auth.isStaff());
 
   // ===== Search screens (Ctrl K) =====
   /** Every screen the sidebar offers, so any of them can be reached by typing its name. */

@@ -5,7 +5,7 @@
       <h1>Site visits</h1>
       <p class="svl-sub">{{ office ? 'Every survey the technicians send in — photos, voice notes and the PDF.' : 'Survey a site floor by floor: every camera, photo, voice note and condition.' }}</p>
     </div>
-    @if (!creating()) {
+    @if (canWork && !creating()) {
       <button type="button" class="svl-new" (click)="creating.set(true)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         New site visit
@@ -136,7 +136,7 @@
               </span>
             </span>
             <span class="svl-actions">
-              @if (office) {
+              @if (canManage) {
                 <button type="button" class="svl-icon" (click)="pdf(v)" [disabled]="makingPdf() === v.id" title="Download PDF" aria-label="Download PDF">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" /></svg>
                   {{ makingPdf() === v.id ? '…' : 'PDF' }}

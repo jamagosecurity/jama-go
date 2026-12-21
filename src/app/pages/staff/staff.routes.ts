@@ -66,9 +66,8 @@ export const STAFF_ROUTES: Routes = [
         children: createBoqRoutes('/staff/project-quotes', '/staff/storage', true),
       },
       {
-        // Site Visit Reports from the technicians: read, photos and voice, the PDF, send back. Internal only.
+        // Site Visit Reports from the technicians: every staff member reads them; the PDF and send back are office-only.
         path: 'site-visits',
-        canActivate: [permissionGuard(PERMISSIONS.siteVisitManage)],
         data: { office: true },
         children: [
           { path: '', title: 'Site visits — Jama Go', data: { office: true }, loadComponent: () => import('../site-visits/site-visit-list.component').then((m) => m.SiteVisitListComponent) },
