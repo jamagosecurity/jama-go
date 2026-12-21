@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { ProfileService } from '../../services/profile.service';
+import { teamPhotoFor } from '../../utils/staff-name.util';
 
 /**
  * A person's picture, or their initials when they have none. The picture is fetched with the sign-in and cached per
@@ -46,7 +47,8 @@ export class AvatarComponent {
       const id = this.userId();
       const version = this.version() ?? 0;
       if (!id || version <= 0) {
-        this.src.set(null);
+        // No upload yet: use their About-page photo when there is one.
+        this.src.set(teamPhotoFor(this.name()));
         return;
       }
       const sub = this.profiles.photo(id, version).subscribe((url) => this.src.set(url));

@@ -1,3 +1,4 @@
+import { properName } from '../../../utils/staff-name.util';
 import { AvatarComponent } from '../../../components/avatar/avatar.component';
 import { ProfileLauncher } from '../../../components/profile-dialog/profile-launcher.service';
 import {
@@ -24,6 +25,8 @@ import { getApiErrorMessage } from '../../../utils/api-error.util';
   styleUrl: './admin-staff.component.css',
 })
 export class AdminStaffComponent {
+  protected readonly name = properName;
+
   private readonly staffService = inject(StaffService);
   private readonly profiles = inject(ProfileLauncher);
   private readonly destroyRef = inject(DestroyRef);

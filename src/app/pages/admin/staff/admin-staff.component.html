@@ -53,77 +53,48 @@
         </p>
       </div>
     } @else {
-      <div class="staff-table-wrap">
-        <table class="staff-table">
-          <thead>
-            <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Role</th>
-              <th scope="col">Login email</th>
-              <th scope="col">Department</th>
-              <th scope="col" class="col-actions">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (member of filteredStaff(); track member.id) {
-              <tr>
-                <td data-label="Name" class="col-name">
-                  @if (member.accountId) {
-                    <button type="button" class="staff-who" (click)="openProfile(member)" title="Open profile — photo and designation">
-                      <app-avatar [userId]="member.accountId" [name]="member.fullName" [version]="member.photoVersion" [size]="40" />
-                      <span class="staff-who-text">
-                        <strong>{{ member.fullName }}</strong>
-                        <small [class.is-empty]="!member.designation">{{ member.designation || 'No designation yet' }}</small>
-                      </span>
-                    </button>
-                  } @else {
-                    {{ member.fullName }}
-                  }
-                </td>
-                <td data-label="Role">{{ member.role }}</td>
-                <td data-label="Login email">
-                  @if (member.email) { {{ member.email }} } @else { <span class="staff-none">—</span> }
-                </td>
-                <td data-label="Department" class="col-dept">
-                  <span class="dept-chip" [attr.data-dept]="member.department || 'General'">
-                    {{ member.department || 'General' }}
-                  </span>
-                </td>
-                <td class="col-actions">
-                  <div class="staff-row-actions">
-                    @if (pendingDeleteId() === member.id) {
-                      <button type="button" class="row-btn row-btn--danger"
-                        [disabled]="deletingId() === member.id" (click)="deleteStaff(member, $event)">
-                        {{ deletingId() === member.id ? 'Deleting…' : 'Delete' }}
-                      </button>
-                      <button type="button" class="row-btn" [disabled]="deletingId() === member.id"
-                        (click)="pendingDeleteId.set(null)">Keep</button>
-                    } @else {
-                      <button type="button" class="row-btn row-btn--edit act act--edit"
-                        (click)="startEdit(member); $event.stopPropagation()" title="Edit">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
-                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                        </svg>
-                        <span class="act-label">Edit</span>
-                      </button>
-                      <button type="button" class="row-btn row-btn--icon row-btn--delete act act--delete" title="Delete"
-                        [attr.aria-label]="'Delete ' + member.fullName" (click)="pendingDeleteId.set(member.id)">
-                        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
-                          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                          <polyline points="3 6 5 6 21 6" />
-                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                          <line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" />
-                        </svg>
-                      </button>
-                    }
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+      <ul class="staff-cards">
+        @for (member of filteredStaff(); track member.id) {
+          <li class="staff-card">
+            <button type="button" class="staff-card-photo" (click)="member.accountId ? openProfile(member) : startEdit(member)"
+              [title]="member.accountId ? 'Open profile — photo and designation' : 'Edit'">
+              <app-avatar [userId]="member.accountId" [name]="member.fullName" [version]="member.photoVersion" [size]="112" />
+            </button>
+            <div class="staff-card-body">
+              <strong class="staff-card-name">{{ name(member.fullName) }}</strong>
+              <small class="staff-card-role" [class.is-empty]="!member.designation">{{ member.designation || 'No designation yet' }}</small>
+              <span class="dept-chip" [attr.data-dept]="member.department || 'General'">{{ member.department || 'General' }}</span>
+              <span class="staff-card-mail" [title]="member.email || ''">
+                @if (member.email) { {{ member.email }} } @else { <span class="staff-none">No login email</span> }
+              </span>
+              @if (member.phone) {
+                <a class="staff-card-phone" [href]="'tel:' + member.phone">{{ member.phone }}</a>
+              } @else {
+                <span class="staff-card-phone staff-none">No phone yet</span>
+              }
+            </div>
+            <div class="staff-card-actions">
+              @if (pendingDeleteId() === member.id) {
+                <button type="button" class="row-btn row-btn--danger"
+                  [disabled]="deletingId() === member.id" (click)="deleteStaff(member, $event)">
+                  {{ deletingId() === member.id ? 'Deleting…' : 'Delete' }}
+                </button>
+                <button type="button" class="row-btn" [disabled]="deletingId() === member.id"
+                  (click)="pendingDeleteId.set(null)">Keep</button>
+              } @else {
+                <button type="button" class="staff-card-btn" (click)="startEdit(member); $event.stopPropagation()">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                  Edit
+                </button>
+                <button type="button" class="staff-card-btn staff-card-btn--delete" title="Delete"
+                  [attr.aria-label]="'Delete ' + member.fullName" (click)="pendingDeleteId.set(member.id)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
     }
   </div>
 </section>
