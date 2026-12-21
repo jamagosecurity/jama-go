@@ -104,6 +104,83 @@ export class SiteVisitEditorComponent implements OnInit {
   protected readonly floorId = signal<string | null>(null);
   protected readonly addingFloor = signal(false);
   protected readonly customFloor = signal('');
+
+  // ===== One part per screen (while the visit can be edited) =====
+  protected readonly stepIdx = signal(0);
+  /** The office reading a sent report sees every part at once; the person filling it in sees one at a time. */
+  protected readonly wizard = computed(() => this.editable());
+  protected shown(id: string): boolean {
+    return !this.wizard() || this.steps()[this.stepIdx()]?.id === id;
+  }
+  protected goStep(i: number): void {
+    const n = this.steps().length;
+    if (!n) return;
+    this.stepIdx.set(Math.max(0, Math.min(n - 1, i)));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ===== Floors by count =====
+  protected readonly basements = signal(0);
+  protected readonly upperFloors = signal(0);
+  protected readonly withGround = signal(true);
+  protected readonly withRoof = signal(false);
+  protected readonly building = signal(false);
+  /** Names the counters would create, bottom to top, leaving out ones the visit already has. */
+  protected readonly plannedFloors = computed(() => {
+    const names: string[] = [];
+    for (let b = this.basements(); b >= 1; b--) names.push(`Basement ${b}`);
+    if (this.withGround()) names.push('Ground floor');
+    for (let f = 1; f <= this.upperFloors(); f++) names.push(`${f}${ordinal(f)} floor`);
+    if (this.withRoof()) names.push('Terrace / Roof');
+    const have = new Set(this.areas().map((a) => a.name.toLowerCase()));
+    return names.filter((x) => !have.has(x.toLowerCase()));
+  });
+  /** Places other than numbered floors stay as one-tap chips. */
+  protected readonly specialFloors = computed(() =>
+    this.unusedFloors().filter((f) => !/^(basement \d+|ground floor|\d+(st|nd|rd|th) floor|terrace \/ roof)$/i.test(f)),
+  );
+  protected step(sig: { update: (fn: (n: number) => number) => void }, by: number, max = 99): void {
+    sig.update((n) => Math.max(0, Math.min(max, n + by)));
+  }
+  /** Adds the planned floors one after another, so they keep their order. */
+  protected buildFloors(): void {
+    const v = this.visit();
+    const names = this.plannedFloors();
+    if (!v || !names.length || this.building()) return;
+    this.building.set(true);
+    const addAt = (i: number): void => {
+      if (i >= names.length) {
+        this.building.set(false);
+        this.addingFloor.set(false);
+        this.basements.set(0);
+        this.upperFloors.set(0);
+        const first = this.areas()[0];
+        if (first) this.floorId.set(first.id);
+        return;
+      }
+      this.run(
+        this.service.addArea(v.id, names[i]),
+        (fresh) => {
+          this.visit.update((x) => (x ? { ...x, areas: fresh.areas } : fresh));
+          addAt(i + 1);
+        },
+        () => this.building.set(false),
+      );
+    };
+    addAt(0);
+  }
+
+  // ===== Compact item cards =====
+  protected readonly openRow = signal<string | null>(null);
+  protected rowOpen(id: string): boolean {
+    return !this.editable() || this.openRow() === id;
+  }
+  protected rowSummary(parts: (string | number | null | undefined)[]): string {
+    return parts.filter((x) => x !== null && x !== undefined && x !== '').join(' · ');
+  }
+  protected toggleRow(id: string): void {
+    this.openRow.update((x) => (x === id ? null : id));
+  }
   protected readonly renaming = signal<string | null>(null);
   /** One camera open at a time: the phone shows one camera's form, not twenty. */
   protected readonly openCam = signal<string | null>(null);
@@ -268,6 +345,11 @@ export class SiteVisitEditorComponent implements OnInit {
   }
 
   protected jump(id: string): void {
+    if (this.wizard()) {
+      const i = this.steps().findIndex((x) => x.id === id);
+      if (i >= 0) this.goStep(i);
+      return;
+    }
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -408,7 +490,10 @@ export class SiteVisitEditorComponent implements OnInit {
   protected addRow(section: SiteVisitSection, name: string | null = null, kind: string | null = null): void {
     const v = this.visit();
     if (!v) return;
-    this.run(this.service.addItem(v.id, { section, name, kind }), (item) => this.putItem(item));
+    this.run(this.service.addItem(v.id, { section, name, kind }), (item) => {
+      this.putItem(item);
+      this.openRow.set(item.id); // a new row opens so it can be filled in straight away
+    });
   }
 
   /** Change one field and save the row. Text fields call this on blur, chips on tap. */
@@ -667,3 +752,8 @@ export class SiteVisitEditorComponent implements OnInit {
   }
 }
 
+function ordinal(n: number): string {
+  const t = n % 100;
+  if (t >= 11 && t <= 13) return 'th';
+  return ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
+}

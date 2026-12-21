@@ -343,3 +343,50 @@ input:disabled, select:disabled, textarea:disabled { background: #f6f8fc; color:
   #sv-materials .sve-row, #sv-manpower .sve-row { grid-template-columns: minmax(0, 1fr) auto; }
   #sv-materials .sve-row > .sve-grid, #sv-manpower .sve-row > .sve-grid { grid-column: 1; }
 }
+
+/* ===== One part per screen ===== */
+.sve-off { display: none !important; }
+.sve-steps button.is-current { border-color: var(--sv-navy); background: var(--sv-navy); color: #fff; }
+.sve-steps button.is-current i { background: #f7941d; color: #fff; }
+
+.sve { padding-bottom: 96px; }
+.sve-wiz {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px max(14px, env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, .96); backdrop-filter: blur(10px);
+  border-top: 1px solid var(--sv-line); box-shadow: 0 -12px 30px -22px rgba(16, 34, 64, .5);
+}
+.sve-wiz button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; border-radius: 16px; font: 800 .95rem Inter, sans-serif; cursor: pointer; }
+.sve-wiz svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sve-wiz-back { flex: 0 0 auto; padding: 0 16px; border: 1.5px solid var(--sv-line); background: #fff; color: var(--sv-navy); }
+.sve-wiz-back:disabled { opacity: .4; cursor: default; }
+.sve-wiz-pos { flex: none; color: var(--sv-muted, #5a6f92); font: 800 .82rem Inter, sans-serif; }
+.sve-wiz-next { flex: 1; padding: 0 16px; border: 0; background: linear-gradient(135deg, #f7941d, #f26b1d); color: #fff; box-shadow: 0 12px 24px -14px rgba(242, 107, 29, .9); }
+.sve-wiz-last { flex: 1; text-align: center; color: var(--sv-navy); font: 800 .88rem Inter, sans-serif; }
+@media (min-width: 900px) {
+  .sve-wiz { left: auto; right: 24px; bottom: 20px; width: min(560px, calc(100% - 48px)); border: 1px solid var(--sv-line); border-radius: 22px; }
+}
+
+/* ===== Floors by count ===== */
+.sve-build { display: grid; gap: 10px; margin-bottom: 12px; }
+.sve-counter { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border: 1.5px solid var(--sv-line); border-radius: 16px; background: #fff; }
+.sve-counter span { flex: 1; color: var(--sv-navy); font: 800 .92rem Inter, sans-serif; }
+.sve-counter button { width: 46px; height: 46px; border: 0; border-radius: 14px; background: rgba(31, 111, 209, .1); color: #15468f; font: 800 1.4rem Inter, sans-serif; cursor: pointer; }
+.sve-counter button:disabled { opacity: .35; cursor: default; }
+.sve-counter b { min-width: 34px; text-align: center; color: var(--sv-navy); font: 800 1.3rem Inter, sans-serif; }
+.sve-build-ticks { display: flex; flex-wrap: wrap; gap: 8px; }
+.sve-build-ticks label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--sv-line); border-radius: 14px; background: #fff; color: var(--sv-navy); font: 700 .88rem Inter, sans-serif; }
+.sve-build-ticks input { width: 18px; height: 18px; accent-color: #1f6fd1; }
+.sve-build-preview { margin: 0; color: #5a6f92; font: 600 .8rem/1.5 Inter, sans-serif; }
+.sve-build-go:disabled { opacity: .5; }
+.sve-build-or { margin: 6px 0 6px; color: var(--sv-navy); font: 800 .74rem Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+
+/* ===== Compact item cards ===== */
+.sve-row-toggle { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--sv-line); border-radius: 12px; background: #f7f9fd; color: #15468f; font: 800 .82rem Inter, sans-serif; text-align: left; cursor: pointer; }
+.sve-row-toggle small { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #5a6f92; font-weight: 600; text-align: right; }
+.sve-row-toggle + * { margin-top: 10px; }
+.sve-qline { display: flex; align-items: flex-end; gap: 10px; }
+.sve-qline .sve-row-name { flex: 1; min-width: 0; }
+.sve-qty { display: grid; gap: 4px; width: 92px; }
+.sve-qty span { color: #5a6f92; font: 700 .74rem Inter, sans-serif; }
