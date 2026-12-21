@@ -99,27 +99,56 @@ export const PRODUCT_CATEGORIES: readonly Option<ProductCategory>[] = [
  * The Non-MOI & Villa inventory, named by system (2026-12-21). Same stored values as the MOI list where the
  * kind of stock is the same, so items and quotations keep working; only the names differ.
  */
-export const PROJECT_CATEGORIES: readonly Option<ProductCategory>[] = [
-  { value: 'Cctv', label: 'Main CCTV System' },
-  { value: 'Accessory', label: 'Camera Accessories' },
-  { value: 'Storage', label: 'Storage' },
-  { value: 'VmsServer', label: 'VMS & Server' },
-  { value: 'Monitor', label: 'Monitors and Work Stations' },
-  { value: 'Network', label: 'Main Networking System' },
-  { value: 'PowerSupply', label: 'Rack & UPS' },
-  { value: 'Kpoi', label: 'Key Point of Interest Camera (KPOI)' },
-  { value: 'Anpr', label: 'Automatic Number Plate Recognition (ANPR)' },
-  { value: 'Cable', label: 'Passive Components & Cables' },
-  { value: 'AccessControl', label: 'Door Open & Access Control System' },
-  { value: 'Telephone', label: 'Intercom & Telephone System' },
-  { value: 'Sound', label: 'Sound System' },
-  { value: 'TvSatellite', label: 'TV System' },
-  { value: 'SmartHome', label: 'Smart Home Automation System' },
-  { value: 'GateBarrier', label: 'Gate & Barrier Automation System' },
-  { value: 'FireAlarm', label: 'Fire Alarm System' },
-  { value: 'IntrusionAlarm', label: 'Intrusion Alarm System' },
-  { value: 'Service', label: 'Service' },
+export interface CategoryGroup {
+  label: string;
+  options: readonly Option<ProductCategory>[];
+}
+
+/**
+ * The Non-MOI & Villa inventory, grouped by system (2026-12-21). KPOI and ANPR are MOI-only and left out.
+ * Same stored values as the MOI list where the stock is the same kind, so items and quotations keep working.
+ */
+export const PROJECT_CATEGORY_GROUPS: readonly CategoryGroup[] = [
+  {
+    label: 'CCTV System',
+    options: [
+      { value: 'Cctv', label: 'Main CCTV System' },
+      { value: 'Accessory', label: 'Camera Accessories' },
+      { value: 'Storage', label: 'Storage' },
+      { value: 'VmsServer', label: 'VMS & Server' },
+      { value: 'Monitor', label: 'Monitors and Work Stations' },
+      { value: 'PowerSupply', label: 'Rack & UPS' },
+      { value: 'Cable', label: 'Passive Components & Cables' },
+    ],
+  },
+  { label: 'Networking', options: [{ value: 'Network', label: 'Main Networking System' }] },
+  {
+    label: 'Door & Intercom',
+    options: [
+      { value: 'AccessControl', label: 'Door Open & Access Control System' },
+      { value: 'Telephone', label: 'Intercom & Telephone System' },
+    ],
+  },
+  {
+    label: 'Sound, TV & Smart Home',
+    options: [
+      { value: 'Sound', label: 'Sound System' },
+      { value: 'TvSatellite', label: 'TV System' },
+      { value: 'SmartHome', label: 'Smart Home Automation System' },
+    ],
+  },
+  {
+    label: 'Gates & Alarms',
+    options: [
+      { value: 'GateBarrier', label: 'Gate & Barrier Automation System' },
+      { value: 'FireAlarm', label: 'Fire Alarm System' },
+      { value: 'IntrusionAlarm', label: 'Intrusion Alarm System' },
+    ],
+  },
+  { label: 'Service', options: [{ value: 'Service', label: 'Service' }] },
 ];
+
+export const PROJECT_CATEGORIES: readonly Option<ProductCategory>[] = PROJECT_CATEGORY_GROUPS.flatMap((g) => g.options);
 
 /** Stocked in the Non-MOI & Villa inventory only, like their quotation sections. */
 export const PROJECT_ONLY_CATEGORIES: readonly ProductCategory[] = [

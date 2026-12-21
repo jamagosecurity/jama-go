@@ -62,7 +62,7 @@
         <span class="sys-tile-name">All systems</span>
         <span class="sys-tile-count">{{ summary()?.totalLines ?? '' }}</span>
       </button>
-      @for (option of categories; track option.value) {
+    @for (option of categories; track option.value) {
         <button type="button" class="sys-tile" [class.is-active]="categoryFilterControl.value === option.value"
           [class.is-empty]="!(summary()?.categoryCounts?.[option.value])"
           (click)="categoryFilterControl.setValue(categoryFilterControl.value === option.value ? '' : option.value)">

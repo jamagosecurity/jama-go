@@ -188,8 +188,6 @@ export class BoqEditorComponent implements OnInit {
         { title: 'Monitors and Work Stations', categories: ['Monitor'] },
         { title: 'Main Networking System', categories: ['Network'] },
         { title: 'Rack & UPS', categories: ['PowerSupply'] },
-        { title: 'Key Point of Interest Camera (KPOI)', categories: ['Kpoi'] },
-        { title: 'Automatic Number Plate Recognition (ANPR)', categories: ['Anpr'] },
         { title: 'Passive Components & Cables', categories: ['Cable'] },
         { title: 'Door Open & Access Control System', categories: ['AccessControl'] },
         { title: 'Intercom & Telephone System', categories: ['Telephone'] },
@@ -920,6 +918,8 @@ export class BoqEditorComponent implements OnInit {
       'Telephone & PBX': 'Intercom & Telephone System',
       'TV & Satellite': 'TV System',
       'Smart Home': 'Smart Home Automation System',
+      'Key Point of Interest Camera (KPOI)': 'Main CCTV System',
+      'Automatic Number Plate Recognition (ANPR)': 'Main CCTV System',
     };
     return (
       this.pickerGroups.find((group) => group.title === title) ??

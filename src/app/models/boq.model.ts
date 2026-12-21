@@ -64,8 +64,6 @@ export const PROJECT_SECTION_TITLES: readonly string[] = [
   'Monitors and Work Stations',
   'Main Networking System',
   'Rack & UPS',
-  'Key Point of Interest Camera (KPOI)',
-  'Automatic Number Plate Recognition (ANPR)',
   'Passive Components & Cables',
   'Door Open & Access Control System',
   'Intercom & Telephone System',

@@ -2133,3 +2133,20 @@
     scroll-snap-align: start;
   }
 }
+
+/* System group headings among the tiles */
+.sys-group {
+  grid-column: 1 / -1;
+  margin: 8px 0 -2px;
+  color: #15468f;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sys-group:first-of-type { margin-top: 0; }
+
+@media (max-width: 560px) {
+  .sys-group { display: none; }
+}

@@ -16,6 +16,7 @@ import {
   ITEM_TYPES,
   ItemType,
   productCategoriesFor,
+  PROJECT_CATEGORY_GROUPS,
   ProductCategory,
   SUGGESTED_BITRATE_MBPS,
   SaveCameraRequest,
@@ -83,6 +84,7 @@ export class CameraEditorComponent implements OnInit {
 
   protected readonly typeMaxLength = TYPE_MAX_LENGTH;
   protected readonly categories = productCategoriesFor(this.catalogue);
+  protected readonly projectGroups = PROJECT_CATEGORY_GROUPS;
   protected readonly units = UNITS_OF_MEASUREMENT;
   protected readonly itemTypes = ITEM_TYPES;
   protected readonly resolutions = CAMERA_RESOLUTIONS;

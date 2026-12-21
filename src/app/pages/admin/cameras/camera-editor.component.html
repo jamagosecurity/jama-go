@@ -86,8 +86,18 @@
               <label class="camera-field">
                 <span>Product category <i aria-hidden="true">*</i></span>
                 <select formControlName="category">
-                  @for (option of categories; track option.value) {
-                    <option [value]="option.value">{{ option.label }}</option>
+                  @if (catalogue === 'Projects') {
+                    @for (group of projectGroups; track group.label) {
+                      <optgroup [label]="group.label">
+                        @for (option of group.options; track option.value) {
+                          <option [value]="option.value">{{ option.label }}</option>
+                        }
+                      </optgroup>
+                    }
+                  } @else {
+                    @for (option of categories; track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
                   }
                 </select>
               </label>

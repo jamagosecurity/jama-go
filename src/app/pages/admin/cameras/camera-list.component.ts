@@ -20,6 +20,7 @@ import {
   CameraSummary,
   CameraType,
   productCategoriesFor,
+  PROJECT_CATEGORY_GROUPS,
   ProductCategory,
   brandInitials,
   cameraTypeLabel,
@@ -72,6 +73,7 @@ export class CameraListComponent implements OnInit {
    *  list to offer. Loaded alongside the summary. */
   protected readonly cameraTypes = signal<string[]>([]);
   protected readonly categories = productCategoriesFor(this.catalogue);
+  protected readonly projectGroups = PROJECT_CATEGORY_GROUPS;
 
   /** Simple line icon per system, for the tiles and picture-less cards. */
   private static readonly SYSTEM_ICONS: Record<string, string> = {
