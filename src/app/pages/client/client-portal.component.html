@@ -91,7 +91,7 @@
           </div>
         </header>
 
-        <app-vip-folders [folders]="item.folders" (download)="download($event)" />
+        <app-vip-folders [folders]="item.folders" (download)="download($event)" (rejected)="error.set($event)" />
       }
 
       <header class="admin-page-header">

@@ -114,6 +114,11 @@ export const MAX_UPLOAD_MB = 25;
                   </span>
 
                   <span class="vip-file-actions">
+                    @if (previewType(doc.fileName)) {
+                      <button type="button" class="vip-act" (click)="preview(doc)">
+                        Preview
+                      </button>
+                    }
                     <button type="button" class="vip-act" (click)="download.emit(doc)">
                       Download
                     </button>
@@ -208,6 +213,37 @@ export class VipFoldersComponent {
       next.delete(doc.id);
     }
     this.selectedIds.set(next);
+  }
+
+  /** Browser-viewable type for a file name, or null when it can only be downloaded. */
+  protected previewType(fileName: string): string | null {
+    const ext = fileName.toLowerCase().split('.').pop() ?? '';
+    const types: Record<string, string> = {
+      pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp',
+    };
+    return types[ext] ?? null;
+  }
+
+  /** Opens the file in a new tab. The tab is opened at the click so pop-up blockers allow it. */
+  protected preview(doc: VipClientDocument): void {
+    const type = this.previewType(doc.fileName);
+    if (!type) return;
+    const tab = window.open('', '_blank');
+    this.service
+      .download(doc.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          const url = URL.createObjectURL(new Blob([blob], { type }));
+          if (tab) tab.location.href = url;
+          else window.open(url, '_blank');
+          setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        },
+        error: (err) => {
+          tab?.close();
+          this.rejected.emit(getApiErrorMessage(err, 'Could not open that file.'));
+        },
+      });
   }
 
   protected downloadAll(folder: VipClientFolder): void {
