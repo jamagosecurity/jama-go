@@ -117,6 +117,8 @@ export class SiteVisitEditorComponent implements OnInit {
     if (!n) return;
     this.stepIdx.set(Math.max(0, Math.min(n - 1, i)));
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Keep the current part's chip in sight in the row of parts.
+    setTimeout(() => document.querySelector('.sve-steps .is-current')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }), 50);
   }
 
   // ===== Floors by count =====
