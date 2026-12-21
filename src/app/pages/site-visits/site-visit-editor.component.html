@@ -36,9 +36,7 @@
       }
     </div>
 
-    @if (v.canManage) {
-      <div class="sve-office">
-        <span class="sve-office-tag">Office only</span>
+    <div class="sve-office">
         <button type="button" class="sve-btn" (click)="previewPdf()" [disabled]="busy()['preview']">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
           {{ busy()['preview'] ? 'Opening…' : 'Preview' }}
@@ -47,6 +45,8 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" /></svg>
           {{ busy()['pdf'] ? 'Making PDF…' : 'Download PDF' }}
         </button>
+        @if (v.canManage) {
+          <span class="sve-office-tag">Office only</span>
         @if (v.status === 'Submitted') {
           <button type="button" class="sve-btn" (click)="reopen()">Send back to technician</button>
         }
@@ -58,8 +58,8 @@
             <button type="button" class="sve-btn" (click)="confirmDelete.set(false)">No</button>
           </span>
         }
+        }
       </div>
-    }
   </div>
 
   @if (waiting().length || unsavedCount()) {
