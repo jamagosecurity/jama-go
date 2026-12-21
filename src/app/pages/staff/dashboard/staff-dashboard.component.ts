@@ -45,7 +45,7 @@ export class StaffDashboardComponent {
   readonly canMoi = this.auth.can(PERMISSIONS.moiJobManage);
   readonly canBoq = this.auth.can(PERMISSIONS.boqManage) || this.auth.can(PERMISSIONS.boqApprove);
   readonly canDia = this.auth.can(PERMISSIONS.diaView) || this.auth.can(PERMISSIONS.diaUpload);
-  readonly canMail = this.auth.can(PERMISSIONS.mailRead);
+  readonly canMail = !!this.auth.currentUser()?.mailboxKeys?.length;
 
   readonly profile = signal<AdminStaffMember | null>(null);
   readonly jobs = signal<NonMoiJob[] | null>(null);

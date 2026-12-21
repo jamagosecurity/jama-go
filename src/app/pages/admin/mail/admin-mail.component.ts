@@ -139,10 +139,10 @@ export class AdminMailComponent {
   readonly showCc = signal(false);
 
   /** Mailboxes that have a password, i.e. the ones mail can actually be sent from. */
-  /** Admins send from any; a staff member only from the mailbox on their profile. */
+  /** Admins send from any; a staff member from the mailboxes ticked on their profile. */
   readonly senders = computed(() => {
-    const own = this.auth.currentUser()?.mailboxKey;
-    return this.accounts().filter((a) => a.configured && (this.auth.isAdmin() || (!!own && a.key === own)));
+    const own = this.auth.currentUser()?.mailboxKeys ?? [];
+    return this.accounts().filter((a) => a.configured && (this.auth.isAdmin() || own.includes(a.key)));
   });
 
   /** The From mailbox's signature card, as it will be sent, for the preview under the message. */

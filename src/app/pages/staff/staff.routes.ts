@@ -16,10 +16,10 @@ import { createMoiJobRoutes } from './moi-jobs/moi-jobs.routes';
 import { createMoiServiceRoutes } from './moi-services/moi-services.routes';
 
 
-/** Mail: mail.read holders read every mailbox; anyone with a company mailbox on their profile uses their own. */
+/** Mail: only for someone with at least one company mailbox ticked on their profile. */
 const mailGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  return auth.can(PERMISSIONS.mailRead) || !!auth.currentUser()?.mailboxKey || inject(Router).createUrlTree(['/staff']);
+  return !!auth.currentUser()?.mailboxKeys?.length || inject(Router).createUrlTree(['/staff']);
 };
 
 export const STAFF_ROUTES: Routes = [
@@ -217,7 +217,7 @@ export const STAFF_ROUTES: Routes = [
         loadComponent: () => import('./accounts/cash-handover.component').then((m) => m.CashHandoverComponent),
       },
       {
-        // Every company mailbox for mail.read holders; otherwise the person's own mailbox from their profile.
+        // The company mailboxes ticked on the person's profile.
         path: 'mail',
         canActivate: [mailGuard],
         title: 'Company Mail — Jama Go Staff',

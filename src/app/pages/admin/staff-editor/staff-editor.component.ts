@@ -39,8 +39,17 @@ export class StaffEditorComponent {
   private readonly router = inject(Router);
   private readonly staffService = inject(StaffService);
   private readonly mail = inject(MailService);
-  /** The company mailboxes, for "Company mailbox": the one that becomes this person's own email. */
+  /** The company mailboxes, to tick the ones this person reads and sends from. */
   protected readonly mailboxes = signal<{ key: string; address: string }[]>([]);
+  protected readonly pickedMailboxes = signal<ReadonlySet<string>>(new Set());
+
+  protected toggleMailbox(key: string): void {
+    this.pickedMailboxes.update((set) => {
+      const next = new Set(set);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  }
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -230,8 +239,6 @@ export class StaffEditorComponent {
      * in without appearing on the marketing site.
      */
     canSignIn: [true],
-    /** The company mailbox that is this person's own: they read and send their email in the portal. */
-    mailboxKey: this.formBuilder.nonNullable.control<string | null>(null),
   });
 
   private static readonly LABELS: Record<string, string> = {
@@ -303,7 +310,7 @@ export class StaffEditorComponent {
       department: value.department,
       isActive: value.isActive,
       canSignIn: value.canSignIn,
-      mailboxKey: value.mailboxKey || null,
+      mailboxKeys: [...this.pickedMailboxes()],
     };
 
     const permissions = [...this.selectedPermissions()];
@@ -349,6 +356,7 @@ export class StaffEditorComponent {
         next: (member) => {
           this.hasLoginAccount.set(member.hasLoginAccount);
           this.selectedPermissions.set(new Set(member.permissions ?? []));
+          this.pickedMailboxes.set(new Set(member.mailboxKeys ?? []));
 
           // emitEvent: false so seeding the form does not look like the admin
           // changing the department, which would overwrite the account's saved
@@ -363,7 +371,6 @@ export class StaffEditorComponent {
                 STAFF_DEPARTMENTS.find((option) => option.label === member.department)?.value ?? null,
               isActive: member.isActive,
               canSignIn: member.canSignIn,
-              mailboxKey: member.mailboxKey ?? null,
             },
             { emitEvent: false },
           );

@@ -244,9 +244,9 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
   readonly canAdministrator = computed(() => this.auth.can(PERMISSIONS.proformaManage));
 
   /** The Company mail link — read-only for staff. */
-  readonly canReadMail = computed(() => this.auth.can(PERMISSIONS.mailRead) || !!this.auth.currentUser()?.mailboxKey);
-  /** Their own mailbox only (no mail.read): the link reads "My email". */
-  readonly ownMailOnly = computed(() => !this.auth.can(PERMISSIONS.mailRead) && !!this.auth.currentUser()?.mailboxKey);
+  readonly canReadMail = computed(() => !!this.auth.currentUser()?.mailboxKeys?.length);
+  /** One mailbox: the link reads "My email". */
+  readonly ownMailOnly = computed(() => this.auth.currentUser()?.mailboxKeys?.length === 1);
 
   readonly initials = computed(() => {
     const name = this.auth.currentUser()?.fullName?.trim() || 'Staff';

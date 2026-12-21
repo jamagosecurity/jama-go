@@ -908,3 +908,12 @@
 .editor-header .banner-back:hover { background: #f6f4ef; color: #14305f; }
 
 .editor-header p:not(.editor-eyebrow) { color: #6b7280; }
+
+/* Company mailboxes this person may use. */
+.mailbox-pick { border: 0; margin: 18px 0 6px; padding: 0; min-width: 0; }
+.mailbox-pick legend { font-weight: 700; color: var(--admin-ink); margin-bottom: 4px; padding: 0; }
+.mailbox-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+.mailbox-option { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border: 1.5px solid var(--admin-line); border-radius: 10px; cursor: pointer; font-size: 0.9rem; min-width: 0; }
+.mailbox-option span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mailbox-option input { width: 17px; height: 17px; flex: none; accent-color: var(--admin-blue); }
+.mailbox-option.is-on { border-color: var(--admin-blue); background: rgba(45, 150, 213, 0.08); }

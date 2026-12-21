@@ -24,8 +24,8 @@ export interface AdminStaffMember extends StaffMember {
   designation?: string | null;
   photoVersion?: number;
   phone?: string | null;
-  /** The company mailbox that is this person's own, if any. */
-  mailboxKey?: string | null;
+  /** The company mailboxes this person uses. */
+  mailboxKeys?: string[] | null;
   email: string | null;
   hasLoginAccount: boolean;
   /** Login account enabled. Separate from isActive, which is public visibility. */
@@ -59,8 +59,8 @@ export interface CreateStaffRequest {
   canSignIn: boolean;
   /** Omit to fall back to the department's default grants. */
   permissions?: string[];
-  /** The company mailbox that is this person's own; empty for none. */
-  mailboxKey?: string | null;
+  /** The company mailboxes this person uses; empty for none. */
+  mailboxKeys?: string[];
 }
 
 export interface UpdateStaffRequest {
@@ -72,8 +72,8 @@ export interface UpdateStaffRequest {
   isActive: boolean;
   /** Allow this account to sign in. Independent of isActive. */
   canSignIn: boolean;
-  /** The company mailbox that is this person's own; empty for none. */
-  mailboxKey?: string | null;
+  /** The company mailboxes this person uses; empty for none. */
+  mailboxKeys?: string[];
 }
 
 /** Staff editing their own profile — intentionally narrower than UpdateStaffRequest. */
