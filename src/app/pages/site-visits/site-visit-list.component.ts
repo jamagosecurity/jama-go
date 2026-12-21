@@ -48,10 +48,6 @@ export class SiteVisitListComponent implements OnInit {
   protected readonly search = signal('');
   protected readonly status = signal<'' | 'Draft' | 'Submitted'>('');
 
-  protected readonly creating = signal(false);
-  protected readonly newCustomer = signal('');
-  protected readonly newAddress = signal('');
-  protected readonly createError = signal('');
   protected readonly saving = signal(false);
 
   /** Cards that have come into view: only those load their photo. */
@@ -94,13 +90,12 @@ export class SiteVisitListComponent implements OnInit {
   }
 
   protected start(): void {
-    const customer = this.newCustomer().trim();
-    if (!customer) { this.createError.set('Write the customer or building name.'); return; }
+    // One tap: the customer is filled in once, in step 1 of the visit itself.
+    if (this.saving()) return;
     this.saving.set(true);
-    this.createError.set('');
-    this.service.create(customer, this.newAddress().trim()).pipe(finalize(() => this.saving.set(false))).subscribe({
+    this.service.create('', '').pipe(finalize(() => this.saving.set(false))).subscribe({
       next: (v) => void this.router.navigate([this.base, v.id]),
-      error: (e: unknown) => this.createError.set(getApiErrorMessage(e, 'Could not start the report.')),
+      error: (e: unknown) => this.error.set(getApiErrorMessage(e, 'Could not start the report.')),
     });
   }
 

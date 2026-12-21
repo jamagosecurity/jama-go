@@ -5,10 +5,10 @@
       <h1>Site visits</h1>
       <p class="svl-sub">{{ office ? 'Every survey the technicians send in — photos, voice notes and the PDF.' : 'Survey a site floor by floor: every camera, photo, voice note and condition.' }}</p>
     </div>
-    @if (canWork && !creating()) {
-      <button type="button" class="svl-new" (click)="creating.set(true)">
+    @if (canWork) {
+      <button type="button" class="svl-new" [disabled]="saving()" (click)="start()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        New site visit
+        {{ saving() ? 'Opening…' : 'New site visit' }}
       </button>
     }
   </header>
@@ -24,26 +24,6 @@
     </div>
   }
 
-  @if (creating()) {
-    <form class="svl-create" (ngSubmit)="start()">
-      <h2>New site visit</h2>
-      <label>
-        <span>Customer / building</span>
-        <input name="customer" [ngModel]="newCustomer()" (ngModelChange)="newCustomer.set($event)" autocomplete="off"
-          placeholder="e.g. Al Waab Tower" required />
-      </label>
-      <label>
-        <span>Site address <em>(optional)</em></span>
-        <input name="address" [ngModel]="newAddress()" (ngModelChange)="newAddress.set($event)" autocomplete="off"
-          placeholder="Street, zone, area" />
-      </label>
-      @if (createError()) { <p class="svl-err">{{ createError() }}</p> }
-      <div class="svl-create-actions">
-        <button type="button" class="svl-ghost" (click)="creating.set(false)">Cancel</button>
-        <button type="submit" class="svl-go" [disabled]="saving()">{{ saving() ? 'Starting…' : 'Start survey' }}</button>
-      </div>
-    </form>
-  }
 
   <div class="svl-filters" role="tablist" aria-label="Status">
     <button type="button" role="tab" [class.on]="status() === ''" [attr.aria-selected]="status() === ''" (click)="status.set('')">
