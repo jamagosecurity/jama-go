@@ -1,6 +1,8 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, Routes } from '@angular/router';
 import { anyPermissionGuard, permissionGuard } from '../../guards/admin.guard';
 import { PERMISSIONS } from '../../models/auth.model';
+import { AuthService } from '../../services/auth.service';
 import { createCameraRoutes } from '../admin/cameras/cameras.routes';
 import { createDiaRoutes } from '../admin/dia/dia.routes';
 import { createVipRoutes } from '../admin/vip/vip.routes';
@@ -12,6 +14,13 @@ import { createNonMoiJobRoutes } from './non-moi-jobs/non-moi-jobs.routes';
 import { NON_MOI_JOBS_BASE_PATH } from './non-moi-jobs/non-moi-jobs-base-path';
 import { createMoiJobRoutes } from './moi-jobs/moi-jobs.routes';
 import { createMoiServiceRoutes } from './moi-services/moi-services.routes';
+
+
+/** Mail: mail.read holders read every mailbox; anyone with a company mailbox on their profile uses their own. */
+const mailGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  return auth.can(PERMISSIONS.mailRead) || !!auth.currentUser()?.mailboxKey || inject(Router).createUrlTree(['/staff']);
+};
 
 export const STAFF_ROUTES: Routes = [
   {
@@ -208,9 +217,9 @@ export const STAFF_ROUTES: Routes = [
         loadComponent: () => import('./accounts/cash-handover.component').then((m) => m.CashHandoverComponent),
       },
       {
-        // The company mailboxes, read-only for staff an admin granted mail.read.
+        // Every company mailbox for mail.read holders; otherwise the person's own mailbox from their profile.
         path: 'mail',
-        canActivate: [permissionGuard(PERMISSIONS.mailRead)],
+        canActivate: [mailGuard],
         title: 'Company Mail — Jama Go Staff',
         loadComponent: () =>
           import('../admin/mail/admin-mail.component').then((m) => m.AdminMailComponent),

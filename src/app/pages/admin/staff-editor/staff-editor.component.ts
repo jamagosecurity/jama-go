@@ -17,6 +17,7 @@ import {
   StaffDepartment,
   UpdateStaffRequest,
 } from '../../../models/staff.model';
+import { MailService } from '../../../services/mail.service';
 import { StaffService } from '../../../services/staff.service';
 import { getApiErrorMessage } from '../../../utils/api-error.util';
 import {
@@ -37,6 +38,9 @@ export class StaffEditorComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly staffService = inject(StaffService);
+  private readonly mail = inject(MailService);
+  /** The company mailboxes, for "Company mailbox": the one that becomes this person's own email. */
+  protected readonly mailboxes = signal<{ key: string; address: string }[]>([]);
   private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -226,6 +230,8 @@ export class StaffEditorComponent {
      * in without appearing on the marketing site.
      */
     canSignIn: [true],
+    /** The company mailbox that is this person's own: they read and send their email in the portal. */
+    mailboxKey: this.formBuilder.nonNullable.control<string | null>(null),
   });
 
   private static readonly LABELS: Record<string, string> = {
@@ -267,6 +273,11 @@ export class StaffEditorComponent {
         error: () => undefined,
       });
 
+    this.mail
+      .accounts()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (list) => this.mailboxes.set(list.map((a) => ({ key: a.key, address: a.address }))), error: () => undefined });
+
     if (this.staffId) {
       this.loadStaff(this.staffId);
     }
@@ -292,6 +303,7 @@ export class StaffEditorComponent {
       department: value.department,
       isActive: value.isActive,
       canSignIn: value.canSignIn,
+      mailboxKey: value.mailboxKey || null,
     };
 
     const permissions = [...this.selectedPermissions()];
@@ -351,6 +363,7 @@ export class StaffEditorComponent {
                 STAFF_DEPARTMENTS.find((option) => option.label === member.department)?.value ?? null,
               isActive: member.isActive,
               canSignIn: member.canSignIn,
+              mailboxKey: member.mailboxKey ?? null,
             },
             { emitEvent: false },
           );

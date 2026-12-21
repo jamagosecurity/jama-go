@@ -105,6 +105,19 @@
         </label>
       </div>
 
+      <div class="editor-grid">
+        <label title="The company email that is this person's own. They read, reply and send from it in their portal.">
+          <span>Company mailbox</span>
+          <select formControlName="mailboxKey" [class.has-value]="!!form.controls.mailboxKey.value">
+            <option [ngValue]="null">None</option>
+            @for (box of mailboxes(); track box.key) {
+              <option [ngValue]="box.key">{{ box.address }}</option>
+            }
+          </select>
+          <small class="field-hint">Their own email: they read, reply and send from it under "My email". Admins see every mailbox.</small>
+        </label>
+      </div>
+
       <div class="visibility-row">
         <label class="visibility-control" title="Let this person log in to the portal. Turn off to suspend the account without deleting it.">
           <input type="checkbox" formControlName="canSignIn" />

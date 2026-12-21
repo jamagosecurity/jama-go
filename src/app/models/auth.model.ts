@@ -75,6 +75,8 @@ export interface UserSummary {
   photoVersion?: number;
   /** The person's own contact number. */
   phone?: string | null;
+  /** The company mailbox that is this person's own; their Mail screen shows that one. */
+  mailboxKey?: string | null;
   email: string;
   fullName: string;
   role: UserRole;

@@ -103,7 +103,7 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
     if (this.canManageProjectInventory()) list.push({ label: 'Non-MOI & Villa Inventory', group: 'Quotations & documents', url: '/staff/project-inventory' });
     if (this.canSeeDrawings()) list.push({ label: 'Drawings', group: 'Quotations & documents', url: '/staff/drawings' });
     if (this.canManageVip()) list.push({ label: 'VIP Clients', group: 'Quotations & documents', url: '/staff/vip' });
-    if (this.canReadMail()) list.push({ label: 'Company mail', group: 'Communication', url: '/staff/mail' });
+    if (this.canReadMail()) list.push({ label: this.ownMailOnly() ? 'My email' : 'Company mail', group: 'Communication', url: '/staff/mail' });
     list.push({ label: 'My profile', group: 'Account', url: '/staff/profile' });
     return list;
   });
@@ -244,7 +244,9 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
   readonly canAdministrator = computed(() => this.auth.can(PERMISSIONS.proformaManage));
 
   /** The Company mail link — read-only for staff. */
-  readonly canReadMail = computed(() => this.auth.can(PERMISSIONS.mailRead));
+  readonly canReadMail = computed(() => this.auth.can(PERMISSIONS.mailRead) || !!this.auth.currentUser()?.mailboxKey);
+  /** Their own mailbox only (no mail.read): the link reads "My email". */
+  readonly ownMailOnly = computed(() => !this.auth.can(PERMISSIONS.mailRead) && !!this.auth.currentUser()?.mailboxKey);
 
   readonly initials = computed(() => {
     const name = this.auth.currentUser()?.fullName?.trim() || 'Staff';

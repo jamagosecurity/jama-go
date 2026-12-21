@@ -380,8 +380,8 @@
             <svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z" /><path d="m3 7 9 6 9-6" /></svg>
           </span>
           <span>
-            <strong>Company mail</strong>
-            <small>Read-only inbox</small>
+            <strong>{{ ownMailOnly() ? 'My email' : 'Company mail' }}</strong>
+            <small>{{ ownMailOnly() ? 'Read, reply & send' : 'Read-only inbox' }}</small>
           </span>
         </a>
       }
