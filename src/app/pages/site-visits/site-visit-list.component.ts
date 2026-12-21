@@ -35,10 +35,10 @@ export class SiteVisitListComponent implements OnInit {
 
   protected readonly office = this.route.snapshot.data['office'] === true;
   private readonly auth = inject(AuthService);
-  /** The PDF is the office's; every staff member may read the reports, only those who survey start one. */
+  /** The PDF is the office's; every staff member may read the reports and start their own. */
   protected readonly canManage = this.auth.isAdmin() || this.auth.can(PERMISSIONS.siteVisitManage);
   protected readonly canWork =
-    this.canManage || this.auth.isTechnician() || this.auth.can(PERMISSIONS.siteVisitWork);
+    this.canManage || this.auth.isTechnician() || this.auth.isStaff() || this.auth.can(PERMISSIONS.siteVisitWork);
   protected readonly base = this.router.url.split('?')[0].replace(/\/$/, '');
   protected readonly personName = personName;
 
