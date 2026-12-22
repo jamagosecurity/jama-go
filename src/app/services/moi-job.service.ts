@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { SUPPRESS_FORBIDDEN_REDIRECT } from '../interceptors/auth.interceptor';
 import { ApiResult, unwrapApiResult } from '../models/api-result.model';
 import { AddNonMoiJobPayment, BillSendOptions, Collections, NonMoiJobPayment, ClientDecisionKind, CloseNonMoiJob, JobDocument, CompleteNonMoiJob, JobTechnician, NonMoiJob, PublicJobBill, SaveNonMoiJob } from '../models/non-moi-job.model';
 
@@ -45,7 +46,10 @@ export class MoiJobService {
 
   /** Jobs waiting for the signed-in person: finished ones to send, and ones the client asked to change. */
   awaitingClose(): Observable<number> {
-    return this.http.get<ApiResult<number>>(`${this.baseUrl}/awaiting-close`).pipe(map(unwrapApiResult));
+    // A background badge: someone without job access gets a 403 here, which must not throw them off the page they are on.
+    return this.http
+      .get<ApiResult<number>>(`${this.baseUrl}/awaiting-close`, { context: new HttpContext().set(SUPPRESS_FORBIDDEN_REDIRECT, true) })
+      .pipe(map(unwrapApiResult));
   }
 
   /** Which company mailboxes a bill can be sent from, and whether WhatsApp is set up on this server. */
