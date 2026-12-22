@@ -665,7 +665,7 @@
 
 @if (viewer(); as p) {
   <div class="sve-viewer" (click)="viewer.set(null)" role="dialog" aria-label="Photo">
-    <img [src]="p.id | svMedia | async" alt="" (click)="$event.stopPropagation()" />
+    <div class="sve-viewer-photo" (click)="$event.stopPropagation()"><sv-photo [media]="p" /></div>
     <div class="sve-viewer-bar" (click)="$event.stopPropagation()">
       <span>{{ p.createdAt | date: 'd MMM, h:mm a' : '+0300' }} · {{ personName(p.createdByName) }}</span>
       @if (editable()) {

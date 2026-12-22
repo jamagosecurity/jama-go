@@ -104,6 +104,11 @@ export interface SiteVisitBrief {
   submittedAt: string | null;
   /** The first photo taken, for the card. */
   coverPhotoId: string | null;
+  /** The cover photo's frame (set with Adjust). */
+  coverRotation: number;
+  coverZoom: number | null;
+  coverX: number | null;
+  coverY: number | null;
   floors: number;
   /** Parts of the form ticked, out of 7 — the same ticks as the report screen. */
   partsDone: number;

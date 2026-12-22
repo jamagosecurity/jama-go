@@ -12,7 +12,10 @@ export interface PhotoFrame { rotation: number; zoom: number; focusX: number; fo
 export const PLAIN_FRAME: PhotoFrame = { rotation: 0, zoom: 1, focusX: 0.5, focusY: 0.5 };
 const MAX_ZOOM = 4;
 
-export function frameOf(m: SiteVisitMedia): PhotoFrame {
+/** Any photo with an id and (maybe) a saved frame. */
+export interface FramedPhoto { id: string; rotation?: number | null; zoom?: number | null; focusX?: number | null; focusY?: number | null }
+
+export function frameOf(m: FramedPhoto): PhotoFrame {
   return { rotation: m.rotation ?? 0, zoom: m.zoom ?? 1, focusX: m.focusX ?? 0.5, focusY: m.focusY ?? 0.5 };
 }
 
@@ -48,7 +51,7 @@ export function clampFrame(f: PhotoFrame, w: number, h: number): PhotoFrame {
   `],
 })
 export class SiteVisitPhotoComponent {
-  readonly media = input.required<SiteVisitMedia>();
+  readonly media = input.required<FramedPhoto>();
   /** A frame being adjusted; otherwise the photo's saved one. */
   readonly frame = input<PhotoFrame | null>(null);
   readonly sized = output<{ w: number; h: number }>();

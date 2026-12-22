@@ -10,6 +10,7 @@ import { SiteVisitService } from '../../services/site-visit.service';
 import { getApiErrorMessage } from '../../utils/api-error.util';
 import { downloadBlob } from '../../utils/download.util';
 import { SiteVisitMediaPipe, SiteVisitSeenDirective } from './site-visit-media';
+import { SiteVisitPhotoComponent } from './site-visit-photo';
 import { SiteVisitUploads } from './site-visit-uploads';
 
 /**
@@ -22,7 +23,7 @@ import { SiteVisitUploads } from './site-visit-uploads';
 @Component({
   selector: 'app-site-visit-list',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, FormsModule, RouterLink, SiteVisitMediaPipe, SiteVisitSeenDirective],
+  imports: [AsyncPipe, DatePipe, FormsModule, RouterLink, SiteVisitMediaPipe, SiteVisitSeenDirective, SiteVisitPhotoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './site-visit-list.component.html',
   styleUrl: './site-visit-list.component.css',
