@@ -86,6 +86,8 @@ input:disabled, select:disabled, textarea:disabled { background: #f6f8fc; color:
 .sve-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
 .sve-seg button { min-height: 46px; border: 1.5px solid #c9d5ea; border-radius: 12px; background: #fff; color: var(--sv-ink); font: 800 .9rem Inter, sans-serif; cursor: pointer; }
 .sve-seg button.on { background: var(--sv-navy); border-color: var(--sv-navy); color: #fff; }
+.sve-seg--kinds { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); }
+.sve-kind-other { margin-top: 8px; }
 .sve-seg--cond button.c-good.on { background: var(--sv-good); border-color: var(--sv-good); }
 .sve-seg--cond button.c-fair.on { background: var(--sv-fair); border-color: var(--sv-fair); }
 .sve-seg--cond button.c-faulty.on { background: var(--sv-bad); border-color: var(--sv-bad); }

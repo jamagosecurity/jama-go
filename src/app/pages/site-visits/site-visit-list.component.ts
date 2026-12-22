@@ -1,4 +1,4 @@
-import { AsyncPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -9,7 +9,7 @@ import { AuthService } from '../../services/auth.service';
 import { SiteVisitService } from '../../services/site-visit.service';
 import { getApiErrorMessage } from '../../utils/api-error.util';
 import { downloadBlob } from '../../utils/download.util';
-import { SiteVisitMediaPipe, SiteVisitSeenDirective } from './site-visit-media';
+import { SiteVisitSeenDirective } from './site-visit-media';
 import { SiteVisitPhotoComponent } from './site-visit-photo';
 import { SiteVisitUploads } from './site-visit-uploads';
 
@@ -23,7 +23,7 @@ import { SiteVisitUploads } from './site-visit-uploads';
 @Component({
   selector: 'app-site-visit-list',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, FormsModule, RouterLink, SiteVisitMediaPipe, SiteVisitSeenDirective, SiteVisitPhotoComponent],
+  imports: [DatePipe, FormsModule, RouterLink, SiteVisitSeenDirective, SiteVisitPhotoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './site-visit-list.component.html',
   styleUrl: './site-visit-list.component.css',

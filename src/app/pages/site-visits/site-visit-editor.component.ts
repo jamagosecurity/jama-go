@@ -479,7 +479,11 @@ export class SiteVisitEditorComponent implements OnInit {
     const v = this.visit();
     const area = this.floor();
     if (!v || !area) return;
-    this.run(this.service.addItem(v.id, { section: 'Camera', areaId: area.id }), (item) => {
+    // A new camera starts with the location of the camera before it (this floor first, then the last one anywhere),
+    // so "Location A" carries on camera after camera until someone writes a new one.
+    const named = (list: SiteVisitItem[]) => [...list].reverse().find((c) => c.name?.trim())?.name?.trim() ?? null;
+    const name = named(this.floorCameras()) ?? named(this.cameras());
+    this.run(this.service.addItem(v.id, { section: 'Camera', areaId: area.id, name }), (item) => {
       this.putItem(item);
       this.openCam.set(item.id);
       setTimeout(() => document.getElementById(`cam-${item.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
@@ -539,6 +543,20 @@ export class SiteVisitEditorComponent implements OnInit {
     const n = value.trim() === '' ? null : Number(value);
     if (n !== null && (!Number.isFinite(n) || n < 0)) { this.say('Write a number.', true); return; }
     this.patch(item, { [field]: n });
+  }
+
+  /** The camera whose "Other" type box is open before anything is written in it. */
+  protected readonly otherKind = signal<string | null>(null);
+
+  /** A type written in by hand (not one of the buttons). */
+  protected isOtherKind(c: SiteVisitItem): boolean {
+    return !!c.kind && !(this.kinds as readonly string[]).includes(c.kind);
+  }
+
+  protected pickOther(c: SiteVisitItem): void {
+    if (this.isOtherKind(c)) { this.patch(c, { kind: null }); this.otherKind.set(null); return; }
+    if ((this.kinds as readonly string[]).includes(c.kind ?? '')) this.patch(c, { kind: null });
+    this.otherKind.set(this.otherKind() === c.id ? null : c.id);
   }
 
   protected toggle(item: SiteVisitItem, field: 'kind' | 'condition', value: string): void {
@@ -659,6 +677,16 @@ export class SiteVisitEditorComponent implements OnInit {
   }
 
   // ===== Submit / office actions =====
+
+  /** Saves the field being typed in (it saves when left) and confirms once nothing is still on its way. */
+  protected saveNow(): void {
+    (document.activeElement as HTMLElement | null)?.blur();
+    const check = (tries: number) => setTimeout(() => {
+      if (this.pending() > 0 && tries > 0) { check(tries - 1); return; }
+      this.say(this.pending() > 0 ? 'Still saving — check your signal.' : 'All changes saved', this.pending() > 0);
+    }, 250);
+    check(40);
+  }
 
   protected submit(): void {
     const v = this.visit();

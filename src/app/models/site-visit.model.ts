@@ -4,7 +4,7 @@ export type SiteVisitStatus = 'Draft' | 'Submitted';
 export type SiteVisitSection = 'Camera' | 'Equipment' | 'Stock' | 'Material' | 'Manpower';
 export type SiteVisitMediaKind = 'Photo' | 'Voice' | 'Signature';
 
-export const CAMERA_KINDS = ['Dome', 'Bullet', 'PTZ'] as const;
+export const CAMERA_KINDS = ['Dome', 'Bullet', 'PTZ', 'Turret', 'Fisheye', 'Box'] as const;
 export const CONDITIONS = ['Good', 'Fair', 'Faulty'] as const;
 
 /** Floors and places a Qatar building usually has, offered as one-tap chips. */

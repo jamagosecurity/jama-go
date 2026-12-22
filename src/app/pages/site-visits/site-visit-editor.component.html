@@ -28,7 +28,8 @@
       @if (v.status === 'Submitted') {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
         <span>Submitted {{ v.submittedAt | date: 'd MMM, h:mm a' : '+0300' }} by {{ personName(v.createdByName) }}
-          @if (!v.canEdit) { — read only }</span>
+          @if (!v.canEdit) { — read only }
+          @else if (pending()) { · <b>Saving…</b> } @else if (v.updatedAt) { · saved {{ v.updatedAt | date: 'h:mm a' : '+0300' }} }</span>
       } @else {
         <span class="sve-dot"></span>
         <span>In progress · {{ personName(v.createdByName) }}
@@ -239,11 +240,16 @@
                   }
 
                   <div class="sve-field"><span>Type <em class="req">needed</em></span>
-                    <div class="sve-seg">
+                    <div class="sve-seg sve-seg--kinds">
                       @for (k of kinds; track k) {
-                        <button type="button" [class.on]="c.kind === k" (click)="toggle(c, 'kind', k)" [disabled]="!editable()">{{ k }}</button>
+                        <button type="button" [class.on]="c.kind === k" (click)="toggle(c, 'kind', k); otherKind.set(null)" [disabled]="!editable()">{{ k }}</button>
                       }
+                      <button type="button" [class.on]="isOtherKind(c) || otherKind() === c.id" (click)="pickOther(c)" [disabled]="!editable()">Other</button>
                     </div>
+                    @if (isOtherKind(c) || otherKind() === c.id) {
+                      <input class="sve-kind-other" [value]="isOtherKind(c) ? c.kind : ''" (change)="text(c, 'kind', value($event))"
+                        [disabled]="!editable()" maxlength="40" placeholder="Write the type, e.g. ANPR, Thermal" aria-label="Other camera type" />
+                    }
                   </div>
 
                   <div class="sve-field"><span>Condition <em class="req">needed</em></span>
@@ -518,9 +524,20 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
         </button>
       } @else {
-        <span class="sve-wiz-last">Last part — send below</span>
+        <span class="sve-wiz-last">Last part — {{ v.status === 'Submitted' ? 'save' : 'send' }} below</span>
       }
     </nav>
+  }
+
+  @if (editable() && v.status === 'Submitted' && shown('sv-sign')) {
+    <!-- A submitted report still saves each change by itself; this button makes sure the last one is in and says so. -->
+    <div class="sve-submit">
+      <p>Changes save by themselves. Tap Save when you are done editing.</p>
+      <button type="button" class="sve-add-big sve-add-big--go" (click)="saveNow()" [disabled]="pending() > 0">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>
+        {{ pending() ? 'Saving…' : 'Save changes' }}
+      </button>
+    </div>
   }
 
   @if (editable() && v.status === 'Draft' && shown('sv-sign')) {
