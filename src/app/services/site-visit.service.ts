@@ -121,7 +121,8 @@ export class SiteVisitService {
   }
 
   /** The filled-in report as a PDF. Office only. */
-  pdf(id: string): Observable<Blob> {
-    return this.http.get(`${this.baseUrl}/${id}/pdf`, { responseType: 'blob' });
+  /** The report PDF; `client` gives the clean copy for the client (no staff notes). */
+  pdf(id: string, client = false): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/${id}/pdf${client ? '?client=true' : ''}`, { responseType: 'blob' });
   }
 }

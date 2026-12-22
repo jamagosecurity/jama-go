@@ -715,12 +715,14 @@ export class SiteVisitEditorComponent implements OnInit {
     this.run(this.service.reopen(v.id), (fresh) => { this.visit.set(fresh); this.say('Sent back — the technician can edit it again.'); });
   }
 
-  protected pdf(): void {
+  /** Downloads the full report (for staff), or with `client` the clean copy to print for the client. */
+  protected pdf(client = false): void {
     const v = this.visit();
     if (!v) return;
-    this.setBusy('pdf', true);
-    this.service.pdf(v.id).pipe(finalize(() => this.setBusy('pdf', false))).subscribe({
-      next: (b) => downloadBlob(b, `Site-Visit-Report-${v.number}.pdf`),
+    const key = client ? 'pdf-client' : 'pdf';
+    this.setBusy(key, true);
+    this.service.pdf(v.id, client).pipe(finalize(() => this.setBusy(key, false))).subscribe({
+      next: (b) => downloadBlob(b, `Site-Visit-Report-${v.number}${client ? '-Client' : ''}.pdf`),
       error: (e: unknown) => this.say(getApiErrorMessage(e, 'Could not make the PDF.'), true),
     });
   }
