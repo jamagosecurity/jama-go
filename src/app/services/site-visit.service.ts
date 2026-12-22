@@ -87,6 +87,11 @@ export class SiteVisitService {
     return this.http.put<ApiResult<SiteVisitMedia>>(`${this.baseUrl}/media/${mediaId}`, { transcript }).pipe(map(unwrapApiResult));
   }
 
+  /** Saves how a photo sits in its square: turned, zoomed, and which part shows. The PDF uses the same square. */
+  setFrame(mediaId: string, frame: { rotation: number; zoom: number; focusX: number; focusY: number }): Observable<SiteVisitMedia> {
+    return this.http.put<ApiResult<SiteVisitMedia>>(`${this.baseUrl}/media/${mediaId}/frame`, frame).pipe(map(unwrapApiResult));
+  }
+
   /** Writes a voice note out as text on the server (again); the recording is kept. */
   transcribe(mediaId: string): Observable<SiteVisitMedia> {
     return this.http.post<ApiResult<SiteVisitMedia>>(`${this.baseUrl}/media/${mediaId}/transcribe`, {}).pipe(map(unwrapApiResult));

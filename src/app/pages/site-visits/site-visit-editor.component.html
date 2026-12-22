@@ -205,7 +205,7 @@
           <article class="sve-cam" [id]="'cam-' + c.id" [class.is-done]="cameraDone(c)" [class.is-open]="isOpen(c)">
             <button type="button" class="sve-cam-row" (click)="setOpen(c, !isOpen(c))" [attr.aria-expanded]="isOpen(c)">
               <span class="sve-thumb">
-                @if (c.photos[0]; as p) { <img [src]="p.id | svMedia | async" alt="" /> }
+                @if (c.photos[0]; as p) { <sv-photo [media]="p" /> }
                 @else { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z" /><circle cx="12" cy="13.5" r="3.4" /></svg> }
               </span>
               <span class="sve-cam-text">
@@ -563,9 +563,13 @@
     @for (p of item.photos; track p.id) {
       <div class="sve-photo">
         <button type="button" class="sve-photo-open" (click)="viewer.set(p)" aria-label="Open photo">
-          <img [src]="p.id | svMedia | async" alt="" loading="lazy" />
+          <sv-photo [media]="p" />
         </button>
         @if (editable()) {
+          <button type="button" class="sve-photo-adjust" (click)="framing.set(p)" aria-label="Adjust photo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14" /></svg>
+            Adjust
+          </button>
           <button type="button" class="sve-photo-del" (click)="removeMedia(item, p)" aria-label="Delete photo">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>
           </button>
@@ -654,6 +658,10 @@
         placeholder="Anything the office should know — cable, height, damage, access…"></textarea></label>
   </div>
 </ng-template>
+
+@if (framing(); as p) {
+  <sv-photo-frame [media]="p" (saved)="frameSaved($event)" (closed)="framing.set(null)" />
+}
 
 @if (viewer(); as p) {
   <div class="sve-viewer" (click)="viewer.set(null)" role="dialog" aria-label="Photo">

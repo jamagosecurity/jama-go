@@ -29,6 +29,11 @@ export interface SiteVisitMedia {
   transcriptStatus: 'Pending' | 'Done' | 'Failed' | null;
   createdAt: string;
   createdByName: string;
+  /** How a photo sits in its square (screen and PDF), set with Adjust: turned 0/90/180/270, zoom 1–4, centre point 0–1. */
+  rotation: number;
+  zoom: number;
+  focusX: number;
+  focusY: number;
 }
 
 export interface SiteVisitArea { id: string; name: string; sortOrder: number; }

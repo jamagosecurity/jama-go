@@ -12,6 +12,7 @@ import { SiteVisitService } from '../../services/site-visit.service';
 import { getApiErrorMessage } from '../../utils/api-error.util';
 import { downloadBlob } from '../../utils/download.util';
 import { SiteVisitMediaPipe, compressPhoto } from './site-visit-media';
+import { SiteVisitFrameComponent, SiteVisitPhotoComponent } from './site-visit-photo';
 import { SiteVisitSignatureComponent } from './site-visit-signature.component';
 import { PendingUpload, SiteVisitUploads, UploadDone } from './site-visit-uploads';
 import { SiteVisitVoiceComponent } from './site-visit-voice.component';
@@ -55,7 +56,7 @@ const LOCATION_CHIPS = [
 @Component({
   selector: 'app-site-visit-editor',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, NgTemplateOutlet, RouterLink, SiteVisitMediaPipe, SiteVisitVoiceComponent, SiteVisitSignatureComponent],
+  imports: [AsyncPipe, DatePipe, NgTemplateOutlet, RouterLink, SiteVisitMediaPipe, SiteVisitVoiceComponent, SiteVisitSignatureComponent, SiteVisitPhotoComponent, SiteVisitFrameComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './site-visit-editor.component.html',
   styleUrl: './site-visit-editor.component.css',
@@ -187,6 +188,8 @@ export class SiteVisitEditorComponent implements OnInit {
   /** One camera open at a time: the phone shows one camera's form, not twenty. */
   protected readonly openCam = signal<string | null>(null);
   protected readonly viewer = signal<SiteVisitMedia | null>(null);
+  /** The photo open in "Adjust photo". */
+  protected readonly framing = signal<SiteVisitMedia | null>(null);
   protected readonly confirmDelete = signal(false);
 
   protected readonly editable = computed(() => this.visit()?.canEdit === true);
@@ -642,6 +645,13 @@ export class SiteVisitEditorComponent implements OnInit {
       engineerSignature: x.engineerSignature?.id === media.id ? null : x.engineerSignature,
       customerSignature: x.customerSignature?.id === media.id ? null : x.customerSignature,
     } : x));
+  }
+
+  /** A photo's new square from "Adjust photo": the screen shows it at once; the PDF already uses it. */
+  protected frameSaved(m: SiteVisitMedia): void {
+    this.framing.set(null);
+    if (m.itemId) this.mutateItem(m.itemId, (i) => ({ ...i, photos: i.photos.map((x) => (x.id === m.id ? m : x)) }));
+    this.say('Photo adjusted');
   }
 
   private mutateItem(id: string, fn: (i: SiteVisitItem) => SiteVisitItem): void {
