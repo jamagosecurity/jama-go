@@ -105,7 +105,7 @@
         <input type="email" inputmode="email" [value]="v.email ?? ''" (change)="setHeader('email', value($event))" [disabled]="!editable()" /></label>
       <label class="span-2"><span>Site address</span>
         <input [value]="v.siteAddress ?? ''" (change)="setHeader('siteAddress', value($event))" [disabled]="!editable()" placeholder="Building no., street, zone" /></label>
-      <label><span>Building / floors</span>
+      <label><span>Building configuration</span>
         <input [value]="v.buildingFloor ?? ''" (change)="setHeader('buildingFloor', value($event))" [disabled]="!editable()" placeholder="e.g. B1 + G + 4 + Roof" /></label>
       <label><span>Visit date</span>
         <input type="date" [value]="v.visitDate" (change)="setHeader('visitDate', value($event))" [disabled]="!editable()" /></label>
@@ -440,6 +440,25 @@
   <!-- ===== 7. Notes & sign-off ===== -->
   <section id="sv-sign" class="sve-card" [class.sve-off]="!shown('sv-sign')">
     <ng-container *ngTemplateOutlet="head; context: { no: 7, title: 'Notes & sign-off', done: steps()[6].done }" />
+    <div class="sve-report-note">
+      <h4>Note on the report</h4>
+      <small>Each point prints as a bullet on the PDF.</small>
+      <ul class="sve-points">
+        @for (p of notePoints(); track $index; let i = $index) {
+          <li>
+            <i class="sve-point-dot" aria-hidden="true"></i>
+            <textarea [value]="p" (change)="editPoint(i, value($event))" [disabled]="!editable()" [attr.aria-label]="'Point ' + (i + 1)"></textarea>
+            @if (editable()) { <button type="button" class="sve-x" (click)="removePoint(i)" aria-label="Remove point">×</button> }
+          </li>
+        }
+      </ul>
+      @if (editable()) {
+        <form class="sve-inline" (submit)="$event.preventDefault(); addPoint(np)">
+          <input #np placeholder="Add a point" aria-label="New point" />
+          <button type="submit" class="sve-btn sve-btn--navy">Add</button>
+        </form>
+      }
+    </div>
     <ul class="sve-notes">
       @for (n of v.notes; track $index; let i = $index) {
         <li [class.is-done]="n.done">

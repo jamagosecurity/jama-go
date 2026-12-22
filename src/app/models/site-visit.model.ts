@@ -74,6 +74,8 @@ export interface SiteVisit {
   notes: SiteVisitNote[];
   engineerName: string | null;
   customerRepName: string | null;
+  /** The Note printed on the report, one point per line. */
+  reportNote: string;
   engineerSignature: SiteVisitMedia | null;
   customerSignature: SiteVisitMedia | null;
   createdByName: string;
@@ -118,7 +120,7 @@ export interface SiteVisitBrief {
 
 export type SiteVisitHeader = Pick<SiteVisit,
   'visitDate' | 'customerName' | 'contactPerson' | 'phone' | 'email' | 'siteAddress' | 'buildingFloor' | 'mapPin' |
-  'latitude' | 'longitude' | 'notes' | 'engineerName' | 'customerRepName'>;
+  'latitude' | 'longitude' | 'notes' | 'engineerName' | 'customerRepName' | 'reportNote'>;
 
 export type SiteVisitItemSave = Partial<Omit<SiteVisitItem, 'id' | 'sortOrder' | 'photos' | 'voices'>>;
 

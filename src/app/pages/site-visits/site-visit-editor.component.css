@@ -429,3 +429,13 @@ input:disabled, select:disabled, textarea:disabled { background: #f6f8fc; color:
   .sve-sheet--equip .sve-sheet-row, .sve-sheet--equip .sve-sheet-head { grid-template-columns: 26px minmax(0, 1.3fr) 220px minmax(0, 1fr) minmax(0, 1fr) 70px minmax(0, 1.1fr) 100px; }
   .sve-sheet--equip .sve-sheet-row { grid-template-areas: "no name cond spec brand qty rem act"; }
 }
+
+/* The report's Note: each point its own box, printed as bullets on the PDF. */
+.sve-report-note { display: grid; gap: 6px; margin: 4px 0 18px; }
+.sve-report-note h4 { margin: 0; font-size: 15px; color: var(--sv-ink); }
+.sve-report-note small { color: #5b6b86; font-size: 12.5px; }
+.sve-points { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
+.sve-points li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: start; }
+.sve-point-dot { width: 8px; height: 8px; margin-top: 17px; border-radius: 50%; background: var(--sv-orange, #f08a24); }
+.sve-points textarea { field-sizing: content; min-height: 46px; max-height: 320px; }
+.sve-points .sve-x { margin-top: 4px; }

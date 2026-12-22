@@ -18,7 +18,7 @@ import { PendingUpload, SiteVisitUploads, UploadDone } from './site-visit-upload
 import { SiteVisitVoiceComponent } from './site-visit-voice.component';
 
 type Step = { id: string; no: number; label: string; done: boolean; optional?: boolean };
-type HeaderField = Exclude<keyof SiteVisitHeader, 'notes' | 'latitude' | 'longitude'>;
+type HeaderField = Exclude<keyof SiteVisitHeader, 'notes' | 'latitude' | 'longitude' | 'reportNote'>;
 
 /** One-tap rows: what a Qatar MOI / DIA survey usually needs, so the technician taps instead of typing. */
 const MATERIAL_CHIPS = [
@@ -386,6 +386,32 @@ export class SiteVisitEditorComponent implements OnInit {
     return v.mapPin?.startsWith('http') ? v.mapPin : null;
   }
 
+  /** The report's Note as its points, one per line; a typed "*", "-" or "•" in front is dropped. */
+  protected readonly notePoints = computed(() =>
+    (this.visit()?.reportNote ?? '').split('\n').map((l) => l.trim().replace(/^[*\-•]+\s*/, '').trim()).filter((l) => l.length > 0));
+
+  /** Saves the points. None left is kept as empty, so the Note leaves the report. */
+  private setPoints(points: string[]): void {
+    const v = this.visit();
+    const note = points.map((p) => p.replace(/\s*\n\s*/g, ' ').trim()).filter((p) => p.length > 0).join('\n');
+    if (v && v.reportNote !== note) this.saveHeader({ ...v, reportNote: note });
+  }
+
+  protected editPoint(i: number, text: string): void {
+    this.setPoints(this.notePoints().map((p, k) => (k === i ? text : p)));
+  }
+
+  protected removePoint(i: number): void {
+    this.setPoints(this.notePoints().filter((_, k) => k !== i));
+  }
+
+  protected addPoint(input: HTMLInputElement): void {
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    this.setPoints([...this.notePoints(), text]);
+  }
+
   protected setNotes(notes: SiteVisitNote[]): void {
     const v = this.visit();
     if (v) this.saveHeader({ ...v, notes });
@@ -425,7 +451,7 @@ export class SiteVisitEditorComponent implements OnInit {
     const body: SiteVisitHeader = {
       visitDate: v.visitDate, customerName: v.customerName, contactPerson: v.contactPerson, phone: v.phone, email: v.email,
       siteAddress: v.siteAddress, buildingFloor: v.buildingFloor, mapPin: v.mapPin, latitude: v.latitude, longitude: v.longitude,
-      notes: v.notes, engineerName: v.engineerName, customerRepName: v.customerRepName,
+      notes: v.notes, engineerName: v.engineerName, customerRepName: v.customerRepName, reportNote: v.reportNote,
     };
     const sent = this.rev['header'] ?? 0;
     this.run(this.service.update(v.id, body), (fresh) => {
