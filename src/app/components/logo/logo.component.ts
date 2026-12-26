@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 /**
  * The Jama Go logo used across the site: the company's blue and orange "JAMA GO · Security Equipment" artwork
- * (public/JamaGoLogo-trim.png, 720×215). It sits straight on the site's navy-blue header and footer; `plate` puts
+ * (public/brand/JamaGoLogo-trim.png, 720×215). It sits straight on the site's navy-blue header and footer; `plate` puts
  * it on a white plate where a background would swallow the blue.
  *
  * The previous drawn "radar G" logo is kept below (LOGO_SVG) in case it is wanted again; it is no longer shown.
@@ -17,7 +17,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
     '[class.footer]': "variant === 'footer'",
     '[class.plate]': "plate",
   },
-  template: `<img src="/JamaGoLogo-trim.png" alt="" width="720" height="215" decoding="async" />`,
+  template: `<img src="/brand/JamaGoLogo-trim.png" alt="" width="720" height="215" decoding="async" />`,
   styles: `
     :host {
       display: inline-block;

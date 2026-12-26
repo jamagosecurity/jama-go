@@ -440,8 +440,8 @@ export class AdminMailComponent {
       error: (e) => this.error.set(getApiErrorMessage(e)),
     });
     this.load();
-    this.loadPicture('/JamaGoLogo-trim.png', this.logoData);
-    this.loadPicture('/moi-ssd-badge.jpg', this.moiData);
+    this.loadPicture('/brand/JamaGoLogo-trim.png', this.logoData);
+    this.loadPicture('/brand/moi-ssd-badge.jpg', this.moiData);
   }
 
   private loadPicture(url: string, into: ReturnType<typeof signal<string | null>>): void {

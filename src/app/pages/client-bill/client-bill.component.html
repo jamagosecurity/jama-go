@@ -3,7 +3,7 @@
     @if (loading()) {
       <div class="cb-state"><span class="cb-spin" aria-hidden="true"></span>Loading your invoice…</div>
     } @else if (loadError()) {
-      <header class="cb-head"><img class="cb-logo" src="/JamaGoLogo-trim.png" alt="Jama Go Security Equipment" /></header>
+      <header class="cb-head"><img class="cb-logo" src="/brand/JamaGoLogo-trim.png" alt="Jama Go Security Equipment" /></header>
       <div class="cb-rule" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="cb-body">
         <h1 class="cb-h1">We can’t open this invoice</h1>
@@ -12,7 +12,7 @@
     } @else if (bill(); as b) {
       <!-- Letterhead -->
       <header class="cb-head">
-        <img class="cb-logo" src="/JamaGoLogo-trim.png" alt="Jama Go Security Equipment" />
+        <img class="cb-logo" src="/brand/JamaGoLogo-trim.png" alt="Jama Go Security Equipment" />
         <div class="cb-title">
           <span class="cb-word">Invoice</span>
           <span class="cb-meta">No. <b>{{ b.jobNumber }}</b>@if (b.revision > 1) { · Rev. {{ b.revision }} }</span>

@@ -65,7 +65,7 @@ export class GmProfileComponent {
 
   protected readonly ventures = [
     {
-      tone: 'teal', logo: '/JamaGoLogo-trim.png', panel: 'light',
+      tone: 'teal', logo: '/brand/JamaGoLogo-trim.png', panel: 'light',
       nameEn: 'Jama Go Security', nameAr: 'جاما جو للأنظمة الأمنية',
       roleEn: 'General Manager & CEO', roleAr: 'المدير العام والرئيس التنفيذي',
       textEn: 'MOI-SSD approved security contractor on Salwa Road — CCTV, access control and security systems across Qatar.',
