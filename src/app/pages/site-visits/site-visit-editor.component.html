@@ -3,22 +3,22 @@
 } @else if (loadError()) {
   <div class="sve-state">
     <p class="sve-bad">{{ loadError() }}</p>
-    <a class="sve-btn" [routerLink]="listUrl">Back to site visits</a>
+    <a class="sve-btn" [routerLink]="listUrl" [queryParams]="listQuery()">Back to site visits</a>
   </div>
 } @else if (visit(); as v) {
 <div class="sve">
   <!-- ===== Sticky top: who, where, how far ===== -->
   <header class="sve-top">
-    <a class="sve-back" [routerLink]="listUrl" aria-label="Back to site visits">
+    <a class="sve-back" [routerLink]="listUrl" [queryParams]="listQuery()" aria-label="Back to site visits">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
     </a>
     <div class="sve-title">
       <span class="sve-no">{{ v.number }} · {{ v.visitDate | date: 'd MMM yyyy' }}</span>
       <strong>{{ v.customerName || 'New site visit' }}</strong>
     </div>
-    <div class="sve-progress" [attr.aria-label]="doneCount() + ' of 7 parts done'"
-      [style.--p]="(doneCount() / 7) * 100">
-      <span>{{ doneCount() }}<small>/7</small></span>
+    <div class="sve-progress" [attr.aria-label]="doneCount() + ' of ' + steps().length + ' parts done'"
+      [style.--p]="(doneCount() / (steps().length || 7)) * 100">
+      <span>{{ doneCount() }}<small>/{{ steps().length }}</small></span>
     </div>
   </header>
 
@@ -93,7 +93,7 @@
 
   <!-- ===== 1. Customer ===== -->
   <section id="sv-customer" class="sve-card" [class.sve-off]="!shown('sv-customer')">
-    <ng-container *ngTemplateOutlet="head; context: { no: 1, title: 'Customer details & location', done: steps()[0].done }" />
+    <ng-container *ngTemplateOutlet="head; context: { no: stepOf('sv-customer').no, title: 'Customer details & location', done: stepOf('sv-customer').done }" />
     <div class="sve-grid sve-grid--cust">
       <label class="span-2"><span>Customer / company</span>
         <input [value]="v.customerName ?? ''" (change)="setHeader('customerName', value($event))" [disabled]="!editable()" autocomplete="organization" /></label>
@@ -129,7 +129,7 @@
 
   <!-- ===== 2. Cameras, floor by floor ===== -->
   <section id="sv-cameras" class="sve-card" [class.sve-off]="!shown('sv-cameras')">
-    <ng-container *ngTemplateOutlet="head; context: { no: 2, title: 'Installed existing cameras', done: steps()[1].done }" />
+    <ng-container *ngTemplateOutlet="head; context: { no: stepOf('sv-cameras').no, title: isNew() ? 'Proposed camera locations' : 'Installed existing cameras', done: stepOf('sv-cameras').done }" />
 
     <div class="sve-floors" role="tablist" aria-label="Floors">
       @for (a of areas(); track a.id) {
@@ -218,8 +218,8 @@
                 <span>{{ c.name || 'Location not written yet' }}</span>
                 <small>
                   {{ c.kind || 'Type?' }} ·
-                  <em [class]="'cond cond--' + (c.condition || 'none').toLowerCase()">{{ c.condition || 'Condition?' }}</em>
-                  · {{ c.photos.length }} photo{{ c.photos.length === 1 ? '' : 's' }}@if (c.voices.length) { · {{ c.voices.length }} voice }
+                  @if (!isNew()) { <em [class]="'cond cond--' + (c.condition || 'none').toLowerCase()">{{ c.condition || 'Condition?' }}</em> · }
+                  {{ c.photos.length }} photo{{ c.photos.length === 1 ? '' : 's' }}@if (c.voices.length) { · {{ c.voices.length }} voice }
                 </small>
               </span>
               <span class="sve-tick" [class.on]="cameraDone(c)" aria-hidden="true">
@@ -256,6 +256,7 @@
                     }
                   </div>
 
+                  @if (!isNew()) {
                   <div class="sve-field"><span>Condition <em class="req">needed</em></span>
                     <div class="sve-seg sve-seg--cond">
                       @for (k of conditions; track k) {
@@ -263,6 +264,7 @@
                       }
                     </div>
                   </div>
+                  }
 
                   <div class="sve-grid">
                     <label><span>Brand / model <em>(optional)</em></span>
@@ -302,15 +304,18 @@
     }
 
     <div class="sve-totals">
-      <div><b>{{ totals().total }}</b><span>Total cameras</span></div>
-      <div class="ok"><b>{{ totals().working }}</b><span>Working</span></div>
-      <div class="bad"><b>{{ totals().faulty }}</b><span>Faulty</span></div>
+      <div><b>{{ totals().total }}</b><span>{{ isNew() ? 'Proposed cameras' : 'Total cameras' }}</span></div>
+      @if (!isNew()) {
+        <div class="ok"><b>{{ totals().working }}</b><span>Working</span></div>
+        <div class="bad"><b>{{ totals().faulty }}</b><span>Faulty</span></div>
+      }
     </div>
   </section>
 
   <!-- ===== 3. Installed CCTV items ===== -->
+  @if (!isNew()) {
   <section id="sv-installed" class="sve-card" [class.sve-off]="!shown('sv-installed')">
-    <ng-container *ngTemplateOutlet="head; context: { no: 3, title: 'Installed CCTV items', done: steps()[2].done }" />
+    <ng-container *ngTemplateOutlet="head; context: { no: stepOf('sv-installed').no, title: 'Installed CCTV items', done: stepOf('sv-installed').done }" />
     <div class="sve-sheet sve-sheet--equip">
       @if (equipment().length) {
         <div class="sve-sheet-head" aria-hidden="true"><span>#</span><span>Item</span><span>Condition</span><span>Details</span><span>Brand / model</span><span>Qty</span><span>Remarks</span><span></span></div>
@@ -347,7 +352,7 @@
 
   <!-- ===== 4. Stock on site ===== -->
   <section id="sv-stock" class="sve-card" [class.sve-off]="!shown('sv-stock')">
-    <ng-container *ngTemplateOutlet="head; context: { no: 4, title: 'Existing delivered / stocked materials', done: steps()[3].done, optional: true }" />
+    <ng-container *ngTemplateOutlet="head; context: { no: stepOf('sv-stock').no, title: 'Existing delivered / stocked materials', done: stepOf('sv-stock').done, optional: true }" />
     <div class="sve-sheet sve-sheet--stock">
       @if (stock().length) {
         <div class="sve-sheet-head" aria-hidden="true"><span>#</span><span>Material</span><span>Qty</span><span>Brand / model</span><span>Condition</span><span>Stored at</span><span></span></div>
@@ -376,8 +381,10 @@
   </section>
 
   <!-- ===== 5. Materials needed for DIA ===== -->
+  }
+
   <section id="sv-materials" class="sve-card" [class.sve-off]="!shown('sv-materials')">
-    <ng-container *ngTemplateOutlet="head; context: { no: 5, title: 'Required materials for DIA', done: steps()[4].done }" />
+    <ng-container *ngTemplateOutlet="head; context: { no: stepOf('sv-materials').no, title: 'Required materials for DIA', done: stepOf('sv-materials').done }" />
     <div class="sve-sheet sve-sheet--mat">
       @if (materials().length) {
         <div class="sve-sheet-head" aria-hidden="true"><span>#</span><span>Item</span><span>Specification</span><span>Qty</span><span>Remarks</span><span></span></div>
@@ -408,7 +415,7 @@
 
   <!-- ===== 6. Manpower ===== -->
   <section id="sv-manpower" class="sve-card" [class.sve-off]="!shown('sv-manpower')">
-    <ng-container *ngTemplateOutlet="head; context: { no: 6, title: 'Required manpower for DIA', done: steps()[5].done }" />
+    <ng-container *ngTemplateOutlet="head; context: { no: stepOf('sv-manpower').no, title: 'Required manpower for DIA', done: stepOf('sv-manpower').done }" />
     <div class="sve-sheet sve-sheet--man">
       @if (manpower().length) {
         <div class="sve-sheet-head" aria-hidden="true"><span>#</span><span>Role</span><span>Persons</span><span>Days</span><span>Remarks</span><span></span></div>
@@ -439,7 +446,7 @@
 
   <!-- ===== 7. Notes & sign-off ===== -->
   <section id="sv-sign" class="sve-card" [class.sve-off]="!shown('sv-sign')">
-    <ng-container *ngTemplateOutlet="head; context: { no: 7, title: 'Notes & sign-off', done: steps()[6].done }" />
+    <ng-container *ngTemplateOutlet="head; context: { no: stepOf('sv-sign').no, title: 'Notes & sign-off', done: stepOf('sv-sign').done }" />
     <div class="sve-report-note">
       <h4>Note on the report</h4>
       <small>Each point prints as a bullet on the PDF.</small>
@@ -528,7 +535,7 @@
 
   @if (editable() && v.status === 'Draft' && shown('sv-sign')) {
     <div class="sve-submit">
-      <p>{{ doneCount() }} of 7 parts ticked. The office gets the report and the PDF once you send it.</p>
+      <p>{{ doneCount() }} of {{ steps().length }} parts ticked. The office gets the report and the PDF once you send it.</p>
       <button type="button" class="sve-add-big sve-add-big--go" (click)="submit()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-7z" /></svg>
         Send report to office

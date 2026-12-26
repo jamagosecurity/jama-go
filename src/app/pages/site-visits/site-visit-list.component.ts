@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { PERMISSIONS } from '../../models/auth.model';
-import { SiteVisitBrief, personName } from '../../models/site-visit.model';
+import { SiteVisitBrief, SiteVisitKind, personName } from '../../models/site-visit.model';
 import { AuthService } from '../../services/auth.service';
 import { SiteVisitService } from '../../services/site-visit.service';
 import { getApiErrorMessage } from '../../utils/api-error.util';
@@ -48,6 +48,17 @@ export class SiteVisitListComponent implements OnInit {
   protected readonly error = signal('');
   protected readonly search = signal('');
   protected readonly status = signal<'' | 'Draft' | 'Submitted'>('');
+  /** The two tabs: surveys of existing systems, and new installations. Kept in the address (?tab=new). */
+  protected readonly kind = signal<SiteVisitKind>(this.route.snapshot.queryParamMap.get('tab') === 'new' ? 'New' : 'Existing');
+  protected readonly kindCounts = computed(() => ({
+    existing: this.visits().filter((v) => v.kind !== 'New').length,
+    new: this.visits().filter((v) => v.kind === 'New').length,
+  }));
+  protected readonly ofKind = computed(() => this.visits().filter((v) => (v.kind === 'New' ? 'New' : 'Existing') === this.kind()));
+  /** Parts of the form: a new site has no installed items or stock. */
+  protected parts(v: SiteVisitBrief): number {
+    return v.kind === 'New' ? 5 : 7;
+  }
 
   protected readonly saving = signal(false);
 
@@ -62,17 +73,17 @@ export class SiteVisitListComponent implements OnInit {
   protected readonly shown = computed(() => {
     const q = this.search().trim().toLowerCase();
     const st = this.status();
-    return this.visits().filter((v) => (!st || v.status === st) && (!q ||
+    return this.ofKind().filter((v) => (!st || v.status === st) && (!q ||
       [v.number, v.customerName, v.siteAddress, v.createdByName].some((x) => x?.toLowerCase().includes(q))));
   });
   protected readonly counts = computed(() => ({
-    all: this.visits().length,
-    draft: this.visits().filter((v) => v.status === 'Draft').length,
-    submitted: this.visits().filter((v) => v.status === 'Submitted').length,
+    all: this.ofKind().length,
+    draft: this.ofKind().filter((v) => v.status === 'Draft').length,
+    submitted: this.ofKind().filter((v) => v.status === 'Submitted').length,
   }));
   protected readonly totals = computed(() => ({
-    cameras: this.visits().reduce((n, v) => n + v.cameras, 0),
-    faulty: this.visits().reduce((n, v) => n + v.faulty, 0),
+    cameras: this.ofKind().reduce((n, v) => n + v.cameras, 0),
+    faulty: this.ofKind().reduce((n, v) => n + v.faulty, 0),
   }));
 
   ngOnInit(): void {
@@ -94,10 +105,16 @@ export class SiteVisitListComponent implements OnInit {
     // One tap: the customer is filled in once, in step 1 of the visit itself.
     if (this.saving()) return;
     this.saving.set(true);
-    this.service.create('', '').pipe(finalize(() => this.saving.set(false))).subscribe({
+    this.service.create('', '', this.kind()).pipe(finalize(() => this.saving.set(false))).subscribe({
       next: (v) => void this.router.navigate([this.base, v.id]),
       error: (e: unknown) => this.error.set(getApiErrorMessage(e, 'Could not start the report.')),
     });
+  }
+
+  protected setKind(kind: SiteVisitKind): void {
+    this.kind.set(kind);
+    this.status.set('');
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { tab: kind === 'New' ? 'new' : null }, replaceUrl: true });
   }
 
   protected see(id: string): void {

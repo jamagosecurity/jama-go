@@ -4,7 +4,7 @@ import { Observable, catchError, map, of, shareReplay } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { ApiResult, unwrapApiResult } from '../models/api-result.model';
 import {
-  SiteVisit, SiteVisitBrief, SiteVisitHeader, SiteVisitItem, SiteVisitItemSave, SiteVisitMedia, SiteVisitMediaKind,
+  SiteVisit, SiteVisitBrief, SiteVisitKind, SiteVisitHeader, SiteVisitItem, SiteVisitItemSave, SiteVisitMedia, SiteVisitMediaKind,
 } from '../models/site-visit.model';
 
 /** Site Visit Reports: technicians fill them in on the phone; the office reads them and downloads the PDF. */
@@ -27,8 +27,8 @@ export class SiteVisitService {
     return this.http.get<ApiResult<SiteVisit>>(`${this.baseUrl}/${id}`).pipe(map(unwrapApiResult));
   }
 
-  create(customerName: string, siteAddress: string): Observable<SiteVisit> {
-    return this.http.post<ApiResult<SiteVisit>>(this.baseUrl, { customerName, siteAddress }).pipe(map(unwrapApiResult));
+  create(customerName: string, siteAddress: string, kind: SiteVisitKind = 'Existing'): Observable<SiteVisit> {
+    return this.http.post<ApiResult<SiteVisit>>(this.baseUrl, { customerName, siteAddress, kind }).pipe(map(unwrapApiResult));
   }
 
   update(id: string, body: SiteVisitHeader): Observable<SiteVisit> {

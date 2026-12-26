@@ -8,7 +8,7 @@
     @if (canWork) {
       <button type="button" class="svl-new" [disabled]="saving()" (click)="start()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-        {{ saving() ? 'Opening…' : 'New site visit' }}
+        {{ saving() ? 'Opening…' : (kind() === 'New' ? 'New site report' : 'Existing site report') }}
       </button>
     }
   </header>
@@ -25,6 +25,15 @@
   }
 
 
+  <div class="svl-kinds" role="tablist" aria-label="Kind of site">
+    <button type="button" role="tab" [class.on]="kind() === 'Existing'" [attr.aria-selected]="kind() === 'Existing'" (click)="setKind('Existing')">
+      Existing sites <b>{{ kindCounts().existing }}</b>
+    </button>
+    <button type="button" role="tab" [class.on]="kind() === 'New'" [attr.aria-selected]="kind() === 'New'" (click)="setKind('New')">
+      New sites <b>{{ kindCounts().new }}</b>
+    </button>
+  </div>
+
   <div class="svl-filters" role="tablist" aria-label="Status">
     <button type="button" role="tab" [class.on]="status() === ''" [attr.aria-selected]="status() === ''" (click)="status.set('')">
       <b>{{ counts().all }}</b><span>All visits</span>
@@ -37,7 +46,7 @@
     </button>
     @if (office) {
       <div class="svl-kpi">
-        <b>{{ totals().cameras }}</b><span>Cameras surveyed</span>
+        <b>{{ totals().cameras }}</b><span>{{ kind() === 'New' ? 'Cameras proposed' : 'Cameras surveyed' }}</span>
         @if (totals().faulty) { <em>{{ totals().faulty }} faulty</em> }
       </div>
     }
@@ -60,7 +69,7 @@
   } @else if (!shown().length) {
     <div class="svl-empty">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z" /><circle cx="12" cy="13.5" r="3.4" /></svg>
-      <p>{{ visits().length ? 'Nothing matches.' : (office ? 'No site visits yet.' : 'No site visits yet — tap “New site visit” to start one.') }}</p>
+      <p>{{ ofKind().length ? 'Nothing matches.' : (kind() === 'New' ? 'No new-site reports yet.' : 'No existing-site reports yet.') + (canWork ? ' Tap the button above to start one.' : '') }}</p>
     </div>
   } @else {
     <ul class="svl-list">
@@ -88,9 +97,9 @@
             }
             @if (v.status === 'Draft') {
               <div class="svl-progress">
-                <span class="svl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="7" [attr.aria-valuenow]="v.partsDone"
-                  [attr.aria-label]="v.partsDone + ' of 7 parts done'"><i [style.width.%]="(v.partsDone / 7) * 100"></i></span>
-                <small>{{ v.partsDone }} of 7 parts</small>
+                <span class="svl-bar" role="progressbar" aria-valuemin="0" [attr.aria-valuemax]="parts(v)" [attr.aria-valuenow]="v.partsDone"
+                  [attr.aria-label]="v.partsDone + ' of ' + parts(v) + ' parts done'"><i [style.width.%]="(v.partsDone / parts(v)) * 100"></i></span>
+                <small>{{ v.partsDone }} of {{ parts(v) }} parts</small>
               </div>
             } @else if (v.submittedAt) {
               <span class="svl-sent">

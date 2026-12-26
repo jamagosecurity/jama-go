@@ -170,3 +170,12 @@
   .svl-go { padding: 0 8px 0 14px; }
   .svl--office .svl-go { width: 44px; padding: 0; }
 }
+
+/* Existing sites / New sites: two big tabs over the list. */
+.svl-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; padding: 5px; border: 1px solid #d9e1f0; border-radius: 16px; background: #fff; }
+.svl-kinds button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; border: 0; border-radius: 12px;
+  background: transparent; color: #1a3263; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; }
+.svl-kinds button b { min-width: 26px; padding: 2px 8px; border-radius: 999px; background: #eef2fa; color: #1a3263; font-size: 12.5px; }
+.svl-kinds button:hover:not(.on) { background: #f4f7fc; }
+.svl-kinds button.on { background: #1a3263; color: #fff; box-shadow: 0 10px 22px -16px rgba(26, 50, 99, .95); }
+.svl-kinds button.on b { background: #f39a2b; color: #fff; }

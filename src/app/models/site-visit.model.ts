@@ -57,6 +57,9 @@ export interface SiteVisitItem {
   voices: SiteVisitMedia[];
 }
 
+/** "Existing": a survey of a system already on site. "New": a new installation (proposed camera locations). */
+export type SiteVisitKind = 'Existing' | 'New';
+
 export interface SiteVisit {
   id: string;
   number: string;
@@ -76,6 +79,8 @@ export interface SiteVisit {
   customerRepName: string | null;
   /** The Note printed on the report, one point per line. */
   reportNote: string;
+  /** "Existing" survey of a system on site, or "New" installation. */
+  kind: SiteVisitKind;
   engineerSignature: SiteVisitMedia | null;
   customerSignature: SiteVisitMedia | null;
   createdByName: string;
@@ -116,6 +121,7 @@ export interface SiteVisitBrief {
   partsDone: number;
   /** The office, or the technician on his own draft. */
   canDelete: boolean;
+  kind: SiteVisitKind;
 }
 
 export type SiteVisitHeader = Pick<SiteVisit,

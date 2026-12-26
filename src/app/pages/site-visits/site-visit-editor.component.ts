@@ -242,11 +242,22 @@ export class SiteVisitEditorComponent implements OnInit {
     return { total: c.length, working: c.filter((x) => x.condition === 'Good' || x.condition === 'Fair').length, faulty: c.filter((x) => x.condition === 'Faulty').length };
   });
 
+  /** A new installation: proposed camera locations only — no condition, no installed items or stock. */
+  protected readonly isNew = computed(() => this.visit()?.kind === 'New');
+
+  /** Back to the list on this report's own tab. */
+  protected readonly listQuery = computed(() => (this.isNew() ? { tab: 'new' } : {}));
+
+  /** A step by its section id (its number moves when a new site leaves steps out). */
+  protected stepOf(id: string): Step {
+    return this.steps().find((s) => s.id === id) ?? { id, no: 0, label: '', done: false };
+  }
+
   protected readonly steps = computed<Step[]>(() => {
     const v = this.visit();
     if (!v) return [];
     const cams = this.cameras();
-    return [
+    const all: Step[] = [
       { id: 'sv-customer', no: 1, label: 'Customer', done: !!(v.customerName && v.siteAddress && (v.contactPerson || v.phone)) },
       { id: 'sv-cameras', no: 2, label: 'Cameras', done: cams.length > 0 && cams.every((c) => this.cameraDone(c)) },
       { id: 'sv-installed', no: 3, label: 'Installed items', done: this.equipment().length > 0 && this.equipment().every((e) => !!e.condition) },
@@ -255,6 +266,9 @@ export class SiteVisitEditorComponent implements OnInit {
       { id: 'sv-manpower', no: 6, label: 'Manpower', done: this.manpower().some((m) => (m.quantity ?? 0) > 0 && (m.days ?? 0) > 0) },
       { id: 'sv-sign', no: 7, label: 'Notes & sign', done: !!v.engineerSignature && !!v.engineerName },
     ];
+    if (v.kind !== 'New') return all;
+    return all.filter((s) => s.id !== 'sv-installed' && s.id !== 'sv-stock')
+      .map((s, i) => ({ ...s, no: i + 1, label: s.id === 'sv-cameras' ? 'Camera locations' : s.label }));
   });
   protected readonly doneCount = computed(() => this.steps().filter((s) => s.done).length);
 
@@ -341,7 +355,7 @@ export class SiteVisitEditorComponent implements OnInit {
   // ===== Ticks =====
 
   protected cameraDone(c: SiteVisitItem): boolean {
-    return c.photos.length > 0 && !!c.kind && !!c.condition;
+    return c.photos.length > 0 && !!c.kind && (this.isNew() || !!c.condition);
   }
 
   protected floorCount(areaId: string): { total: number; done: number } {
@@ -778,7 +792,7 @@ export class SiteVisitEditorComponent implements OnInit {
     if (!v) return;
     this.run(this.service.remove(v.id), () => {
       this.uploads.discardWhere((u) => u.visitId === v.id);
-      void this.router.navigateByUrl(this.listUrl);
+      void this.router.navigate([this.listUrl], { queryParams: this.listQuery() });
     });
   }
 
