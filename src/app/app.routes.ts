@@ -39,7 +39,7 @@ export const routes: Routes = [
     path: 'contact',
     title: 'Contact Jama Go Security — CCTV in Qatar',
     loadComponent: () =>
-      import('./components/contact/contact.component').then((m) => m.ContactComponent),
+      import('./pages/contact/contact.component').then((m) => m.ContactComponent),
   },
   // Public, no sign-in — and read-only. Prices are set in the admin panel; this
   // page only lists what is in stock and what it costs.

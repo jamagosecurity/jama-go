@@ -66,12 +66,7 @@
                 }
               ],
               "outputHashing": "all",
-              "sourceMap": {
-                "scripts": true,
-                "styles": false,
-                "hidden": false,
-                "vendor": false
-              }
+              "sourceMap": false
             },
             "development": {
               "optimization": false,
