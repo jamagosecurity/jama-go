@@ -454,10 +454,14 @@
     <div class="sve-report-note">
       <h4>Note on the report</h4>
       <small>Each point prints as a bullet on the PDF.</small>
-      <ul class="sve-points">
+      <ul class="sve-points" cdkDropList [cdkDropListData]="notePoints()" (cdkDropListDropped)="onPointDrop($event)">
         @for (p of notePoints(); track $index; let i = $index) {
-          <li>
-            <i class="sve-point-dot" aria-hidden="true"></i>
+          <li cdkDrag cdkDragLockAxis="y" cdkDragPreviewContainer="parent" [cdkDragDisabled]="!editable()">
+            <!-- The bullet is the drag handle, as the row number is on the quotation's lines. -->
+            <span class="sve-point-handle sve-drag" cdkDragHandle [title]="editable() ? 'Drag to move this point' : ''" [attr.aria-label]="'Point ' + (i + 1) + (editable() ? ', drag to move' : '')">
+              @if (editable()) { <svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="3" cy="3" r="1.4" /><circle cx="7" cy="3" r="1.4" /><circle cx="3" cy="8" r="1.4" /><circle cx="7" cy="8" r="1.4" /><circle cx="3" cy="13" r="1.4" /><circle cx="7" cy="13" r="1.4" /></svg> }
+              <i class="sve-point-dot" aria-hidden="true"></i>
+            </span>
             <textarea [value]="p" (change)="editPoint(i, value($event))" [disabled]="!editable()" [attr.aria-label]="'Point ' + (i + 1)"></textarea>
             @if (editable()) { <button type="button" class="sve-x" (click)="removePoint(i)" aria-label="Remove point">×</button> }
           </li>

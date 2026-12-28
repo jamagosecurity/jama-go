@@ -435,8 +435,13 @@ input:disabled, select:disabled, textarea:disabled { background: #f6f8fc; color:
 .sve-report-note h4 { margin: 0; font-size: 15px; color: var(--sv-ink); }
 .sve-report-note small { color: #5b6b86; font-size: 12.5px; }
 .sve-points { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
-.sve-points li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: start; }
-.sve-point-dot { width: 8px; height: 8px; margin-top: 17px; border-radius: 50%; background: var(--sv-orange, #f08a24); }
+.sve-points li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: start; background: #fff; border-radius: 12px; }
+.sve-points .sve-point-handle { display: flex; align-items: center; gap: 6px; padding: 17px 2px 0; }
+.sve-point-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sv-orange, #f08a24); }
+.sve-points li.cdk-drag-disabled .sve-drag { cursor: default; }
+.sve-points li.cdk-drag-preview { box-shadow: 0 18px 36px -18px rgba(20, 40, 90, .55); opacity: .97; }
+.sve-points li.cdk-drag-placeholder { opacity: .35; }
+.sve-points.cdk-drop-list-dragging li:not(.cdk-drag-placeholder) { transition: transform 200ms cubic-bezier(0, 0, .2, 1); }
 .sve-points textarea { field-sizing: content; min-height: 46px; max-height: 320px; }
 .sve-points .sve-x { margin-top: 4px; }
 

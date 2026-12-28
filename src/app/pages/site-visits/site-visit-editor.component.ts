@@ -420,6 +420,14 @@ export class SiteVisitEditorComponent implements OnInit {
     this.setPoints(this.notePoints().filter((_, k) => k !== i));
   }
 
+  /** Dragging a point moves it in the saved Note, so the PDF prints the points in the new order. */
+  protected onPointDrop(event: CdkDragDrop<string[]>): void {
+    if (!this.editable() || event.previousIndex === event.currentIndex) return;
+    const points = [...this.notePoints()];
+    moveItemInArray(points, event.previousIndex, event.currentIndex);
+    this.setPoints(points);
+  }
+
   protected addPoint(input: HTMLInputElement): void {
     const text = input.value.trim();
     if (!text) return;
