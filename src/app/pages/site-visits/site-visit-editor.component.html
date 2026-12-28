@@ -316,13 +316,17 @@
   @if (!isNew()) {
   <section id="sv-installed" class="sve-card" [class.sve-off]="!shown('sv-installed')">
     <ng-container *ngTemplateOutlet="head; context: { no: stepOf('sv-installed').no, title: 'Installed CCTV items', done: stepOf('sv-installed').done }" />
-    <div class="sve-sheet sve-sheet--equip">
+    <div class="sve-sheet sve-sheet--equip" cdkDropList [cdkDropListData]="equipment()" (cdkDropListDropped)="onRowDrop(equipment(), $event)">
       @if (equipment().length) {
         <div class="sve-sheet-head" aria-hidden="true"><span>#</span><span>Item</span><span>Condition</span><span>Details</span><span>Brand / model</span><span>Qty</span><span>Remarks</span><span></span></div>
       }
       @for (e of equipment(); track e.id; let i = $index) {
-        <div class="sve-sheet-row" [class.is-done]="!!e.condition">
-          <span class="sve-sheet-no">{{ i + 1 }}</span>
+        <div class="sve-sheet-row" [class.is-done]="!!e.condition" cdkDrag [cdkDragData]="e" cdkDragLockAxis="y" cdkDragPreviewContainer="parent" [cdkDragDisabled]="!editable()">
+          <!-- The row number is the drag handle, as on the quotation's lines. -->
+          <span class="sve-sheet-no sve-drag" cdkDragHandle [title]="editable() ? 'Drag to move this row' : ''" [attr.aria-label]="'Row ' + (i + 1) + (editable() ? ', drag to move' : '')">
+            @if (editable()) { <svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="3" cy="3" r="1.4" /><circle cx="7" cy="3" r="1.4" /><circle cx="3" cy="8" r="1.4" /><circle cx="7" cy="8" r="1.4" /><circle cx="3" cy="13" r="1.4" /><circle cx="7" cy="13" r="1.4" /></svg> }
+            {{ i + 1 }}
+          </span>
           <input class="c-name" [value]="e.name ?? ''" (change)="text(e, 'name', value($event))" [disabled]="!editable()" aria-label="Item" placeholder="Item" />
           <div class="sve-seg sve-seg--cond c-cond">
             @for (k of conditions; track k) {

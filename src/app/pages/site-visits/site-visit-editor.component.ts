@@ -1,3 +1,4 @@
+import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { AsyncPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
@@ -56,7 +57,7 @@ const LOCATION_CHIPS = [
 @Component({
   selector: 'app-site-visit-editor',
   standalone: true,
-  imports: [AsyncPipe, DatePipe, NgTemplateOutlet, RouterLink, SiteVisitMediaPipe, SiteVisitVoiceComponent, SiteVisitSignatureComponent, SiteVisitPhotoComponent, SiteVisitFrameComponent],
+  imports: [AsyncPipe, DatePipe, DragDropModule, NgTemplateOutlet, RouterLink, SiteVisitMediaPipe, SiteVisitVoiceComponent, SiteVisitSignatureComponent, SiteVisitPhotoComponent, SiteVisitFrameComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './site-visit-editor.component.html',
   styleUrl: './site-visit-editor.component.css',
@@ -601,6 +602,22 @@ export class SiteVisitEditorComponent implements OnInit {
 
   protected toggle(item: SiteVisitItem, field: 'kind' | 'condition', value: string): void {
     this.patch(item, { [field]: item[field] === value ? null : value });
+  }
+
+  /**
+   * A row of a sheet (Installed items) dragged by its number, like the quotation's lines: the new order shows at
+   * once and is saved in one call; if the save fails the old order comes back.
+   */
+  protected onRowDrop(rows: SiteVisitItem[], event: CdkDragDrop<SiteVisitItem[]>): void {
+    const v = this.visit();
+    if (!v || !this.editable() || event.previousIndex === event.currentIndex) return;
+    const moved = [...rows];
+    moveItemInArray(moved, event.previousIndex, event.currentIndex);
+    const order = new Map(moved.map((r, i) => [r.id, (i + 1) * 10]));
+    const before = v.items;
+    this.visit.update((x) => (x ? { ...x, items: x.items.map((i) => (order.has(i.id) ? { ...i, sortOrder: order.get(i.id)! } : i)) } : x));
+    this.run(this.service.reorderItems(v.id, moved.map((r) => r.id)), () => undefined,
+      () => this.visit.update((x) => (x ? { ...x, items: before } : x)));
   }
 
   protected removeItem(item: SiteVisitItem, what: string): void {

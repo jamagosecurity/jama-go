@@ -67,6 +67,11 @@ export class SiteVisitService {
     return this.http.put<ApiResult<SiteVisitItem>>(`${this.baseUrl}/${id}/items/${itemId}`, body).pipe(map(unwrapApiResult));
   }
 
+  /** Saves the order of one part's rows after a drag: the first id becomes row 1. */
+  reorderItems(id: string, itemIds: string[]): Observable<boolean> {
+    return this.http.put<ApiResult<boolean>>(`${this.baseUrl}/${id}/items/order`, { itemIds }).pipe(map(unwrapApiResult));
+  }
+
   removeItem(id: string, itemId: string): Observable<boolean> {
     return this.http.delete<ApiResult<boolean>>(`${this.baseUrl}/${id}/items/${itemId}`).pipe(map(unwrapApiResult));
   }
