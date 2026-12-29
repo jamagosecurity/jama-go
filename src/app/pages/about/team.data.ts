@@ -288,7 +288,7 @@ export const DEPARTMENTS: TeamDepartment[] = [
       },
       { name: 'Rukshan', role: t('Technician', 'فني'), photo: '/img/team/rukshan.webp' },
       { name: 'Simam', role: t('Technician', 'فني') },
-      { name: 'Dino Masangya', role: t('Technician', 'فني') },
+      { name: 'Dino Masangya', role: t('Technician', 'فني'), photo: '/img/team/dino-masangya.webp' },
     ],
   },
   {
