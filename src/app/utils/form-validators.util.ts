@@ -112,3 +112,35 @@ export function phoneNumber(control: AbstractControl): ValidationErrors | null {
   const digits = value.replace(/\D/g, '').length;
   return PHONE_RULE.test(value) && digits >= 6 && digits <= 15 ? null : { phone: true };
 }
+
+/**
+ * Coordinates are held as text rather than <input type="number"> so a pasted
+ * "25.286106, 51.534817" can be split across the two fields instead of being
+ * silently discarded by the browser, and so a scroll wheel over a focused field
+ * cannot quietly move a site.
+ */
+export function coordinate(limit: number): ValidatorFn {
+  return (control: AbstractControl<string>): ValidationErrors | null => {
+    const value = control.value.trim();
+    if (!value) return null;
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) return { coordinate: true };
+    return Math.abs(parsed) <= limit ? null : { coordinateRange: limit };
+  };
+}
+
+/**
+ * Group rules, mirroring SiteCoordinates on the API: a pin is either complete or
+ * absent, and it is never (0, 0). Both are caught here so the admin is told
+ * which box is wrong instead of getting a 400 back — and so a rejected pin is
+ * never quietly dropped from an otherwise successful save.
+ */
+export function sitePin(group: AbstractControl): ValidationErrors | null {
+  const latitude = String(group.get('latitude')?.value ?? '').trim();
+  const longitude = String(group.get('longitude')?.value ?? '').trim();
+  if (!latitude !== !longitude) return { coordinatePair: latitude ? 'longitude' : 'latitude' };
+  if (latitude && longitude && Number(latitude) === 0 && Number(longitude) === 0) {
+    return { nullIsland: true };
+  }
+  return null;
+}

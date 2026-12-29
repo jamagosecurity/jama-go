@@ -15,11 +15,8 @@ import { createVipRoutes } from './pages/admin/vip/vip.routes';
 import { createBoqRoutes } from './pages/staff/boq/boq.routes';
 import { createDrawingRoutes } from './pages/staff/drawings/drawing.routes';
 import { createMaintenanceRoutes } from './pages/staff/maintenance/maintenance.routes';
-import { createNonMoiRoutes } from './pages/staff/maintenance/non-moi/non-moi.routes';
-import { createNonMoiJobRoutes } from './pages/staff/non-moi-jobs/non-moi-jobs.routes';
-import { NON_MOI_JOBS_BASE_PATH } from './pages/staff/non-moi-jobs/non-moi-jobs-base-path';
-import { createMoiJobRoutes } from './pages/staff/moi-jobs/moi-jobs.routes';
-import { createMoiServiceRoutes } from './pages/staff/moi-services/moi-services.routes';
+import { JOB_KIND, MOI_JOB_KIND, NON_MOI_JOB_KIND } from './services/job-kind';
+import { createServiceJobRoutes, createSiteVisitRoutes } from './pages/staff/office.routes';
 import { PERMISSIONS } from './models/auth.model';
 import { MARKETING_ROUTES } from './pages/marketing/marketing.routes';
 
@@ -197,15 +194,7 @@ export const routes: Routes = [
             canActivate: [anyPermissionGuard(PERMISSIONS.boqManage, PERMISSIONS.boqApprove)],
             children: createBoqRoutes('/admin/project-quotes', '/admin/storage/calculator', true),
           },
-        {
-          // Site Visit Reports from the technicians: every staff member reads them; the PDF and send back are office-only.
-          path: 'site-visits',
-          data: { office: true },
-          children: [
-            { path: '', title: 'Site visits — Jama Go Admin', data: { office: true }, loadComponent: () => import('./pages/site-visits/site-visit-list.component').then((m) => m.SiteVisitListComponent) },
-            { path: ':id', title: 'Site visit — Jama Go Admin', loadComponent: () => import('./pages/site-visits/site-visit-editor.component').then((m) => m.SiteVisitEditorComponent) },
-          ],
-        },
+          createSiteVisitRoutes('Jama Go Admin'),
           {
             // The contract register, the same screen staff see.
             path: 'contracts',
@@ -279,41 +268,7 @@ export const routes: Routes = [
             path: 'maintenance',
             children: createMaintenanceRoutes('/admin/maintenance'),
           },
-          {
-            // The Non-MOI price list every maintenance checklist is built
-            // from — the counterpart of the stock inventory quotations read.
-            path: 'non-moi',
-            canActivate: [permissionGuard(PERMISSIONS.nonMoiJobManage)],
-            children: createNonMoiRoutes('/admin/non-moi'),
-          },
-          {
-            // Jobs admin issues to a technician — the Non-MOI counterpart of an
-            // activated DIA record.
-            path: 'non-moi-jobs',
-            canActivate: [permissionGuard(PERMISSIONS.nonMoiJobManage)],
-            children: createNonMoiJobRoutes('/admin/non-moi-jobs'),
-          },
-          {
-            // MOI jobs: the same flow as Non-MOI (issue, technician completes, invoice, client answer, payments),
-            // with its own MOI services price list. Separate from the MOI stock inventory.
-            path: 'moi-jobs',
-            canActivate: [permissionGuard(PERMISSIONS.moiJobManage)],
-            children: createMoiJobRoutes('/admin/moi-jobs'),
-          },
-          {
-            path: 'moi-services',
-            canActivate: [permissionGuard(PERMISSIONS.moiJobManage)],
-            children: createMoiServiceRoutes('/admin/moi-services'),
-          },
-          {
-            // One Collections page for MOI and Non-MOI money.
-            path: 'collections',
-            canActivate: [anyPermissionGuard(PERMISSIONS.nonMoiJobManage, PERMISSIONS.moiJobManage)],
-            title: 'Collections — Jama Go',
-            providers: [{ provide: NON_MOI_JOBS_BASE_PATH, useValue: '/admin/non-moi-jobs' }],
-            loadComponent: () =>
-              import('./pages/staff/non-moi-jobs/non-moi-collections.component').then((m) => m.NonMoiCollectionsComponent),
-          },
+          ...createServiceJobRoutes('admin'),
           {
             // Uber bills: approve and pay back (an administrator can open it too).
             path: 'uber-claims',
@@ -362,13 +317,15 @@ export const routes: Routes = [
     // token in the link is the key. Deliberately outside every layout and guard.
     path: 'bill/:token',
     title: 'Your bill — Jama Go Security Equipment',
+    providers: [{ provide: JOB_KIND, useValue: NON_MOI_JOB_KIND }],
     loadComponent: () => import('./pages/client-bill/client-bill.component').then((m) => m.ClientBillComponent),
   },
   {
     // The client's page for an MOI bill — same page, MOI jobs behind it.
     path: 'moi-bill/:token',
     title: 'Your bill — Jama Go Security Equipment',
-    loadComponent: () => import('./pages/client-moi-bill/client-moi-bill.component').then((m) => m.ClientMoiBillComponent),
+    providers: [{ provide: JOB_KIND, useValue: MOI_JOB_KIND }],
+    loadComponent: () => import('./pages/client-bill/client-bill.component').then((m) => m.ClientBillComponent),
   },
   {
     path: 'technician',

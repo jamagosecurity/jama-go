@@ -10,6 +10,11 @@ function marketingPage(path: string, key: string, title: string): Route {
   };
 }
 
+/** Pages whose URL is also their content key, as { key: title }. */
+function pagesByKey(titles: Record<string, string>): Route[] {
+  return Object.entries(titles).map(([key, title]) => marketingPage(key, key, title));
+}
+
 export const MARKETING_ROUTES: Routes = [
   {
     path: 'about',
@@ -30,30 +35,34 @@ export const MARKETING_ROUTES: Routes = [
   {
     path: 'services',
     children: [
-      marketingPage('cctv-surveillance', 'cctv-surveillance', 'CCTV Surveillance'),
-      marketingPage('access-control', 'access-control', 'Access Control Systems'),
-      marketingPage('intruder-alarms', 'intruder-alarms', 'Intruder Alarm Systems'),
-      marketingPage('gate-barriers', 'gate-barriers', 'Gate Barriers'),
-      marketingPage('moi-ssd-approval', 'moi-ssd-approval', 'MOI-SSD Approval'),
-      marketingPage('installation-maintenance', 'installation-maintenance', 'Installation & Maintenance'),
-      marketingPage('amc-maintenance', 'amc-maintenance', 'AMC Services'),
+      ...pagesByKey({
+        'cctv-surveillance': 'CCTV Surveillance',
+        'access-control': 'Access Control Systems',
+        'intruder-alarms': 'Intruder Alarm Systems',
+        'gate-barriers': 'Gate Barriers',
+        'moi-ssd-approval': 'MOI-SSD Approval',
+        'installation-maintenance': 'Installation & Maintenance',
+        'amc-maintenance': 'AMC Services',
+      }),
       { path: '', pathMatch: 'full', redirectTo: 'cctv-surveillance' },
     ],
   },
   {
     path: 'solutions',
     children: [
-      marketingPage('smart-home-automation', 'smart-home-automation', 'Smart Home & Automation'),
-      marketingPage('intercom-systems', 'intercom-systems', 'Intercom Systems'),
-      marketingPage('smart-door-locks', 'smart-door-locks', 'Smart Door Locks'),
-      marketingPage('telephone-systems', 'telephone-systems', 'Telephone Systems'),
-      marketingPage('speed-gates-turnstiles', 'speed-gates-turnstiles', 'Speed Gates & Turnstiles'),
-      marketingPage('metal-detectors', 'metal-detectors', 'Metal Detectors'),
-      marketingPage('cctv-drawings', 'cctv-drawings', 'CCTV Drawings'),
-      marketingPage('ceiling-sound-systems', 'ceiling-sound-systems', 'Ceiling Sound Systems'),
-      marketingPage('internet-wifi', 'internet-wifi', 'Internet & Wi-Fi'),
-      marketingPage('central-satellite', 'central-satellite', 'Central Satellite'),
-      marketingPage('security-accessories', 'security-accessories', 'Security Accessories'),
+      ...pagesByKey({
+        'smart-home-automation': 'Smart Home & Automation',
+        'intercom-systems': 'Intercom Systems',
+        'smart-door-locks': 'Smart Door Locks',
+        'telephone-systems': 'Telephone Systems',
+        'speed-gates-turnstiles': 'Speed Gates & Turnstiles',
+        'metal-detectors': 'Metal Detectors',
+        'cctv-drawings': 'CCTV Drawings',
+        'ceiling-sound-systems': 'Ceiling Sound Systems',
+        'internet-wifi': 'Internet & Wi-Fi',
+        'central-satellite': 'Central Satellite',
+        'security-accessories': 'Security Accessories',
+      }),
       { path: '', pathMatch: 'full', redirectTo: 'smart-home-automation' },
     ],
   },

@@ -103,79 +103,44 @@
       table but not in the ANPR one.
     </p>
 
-    <h3 class="plan-sub">RAID-5 topology — primary recording</h3>
-    <div class="plan-table-wrap">
-      <table class="plan-table">
-        <thead>
-          <tr>
-            <th>NVR</th><th>Group</th><th class="num">Disks</th><th class="num">Parity</th>
-            <th class="num">Data</th><th class="num">Disk TB</th><th class="num">Spares</th>
-            <th class="num">Available TB</th><th class="num">Ceiling</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of raid5; track $index) {
-            <tr [class.is-continuation]="row.continuation">
-              <td>{{ row.continuation ? '↳' : row.nvr }}</td>
-              <td>{{ row.group }}</td>
-              <td class="num">{{ row.totalDisks }}</td>
-              <td class="num">{{ row.parity }}</td>
-              <td class="num">{{ row.dataDisks }}</td>
-              <td class="num">{{ row.diskTb }}</td>
-              <td class="num">{{ row.spares }}</td>
-              <td class="num">{{ row.availableTb }}</td>
-              <td class="num">{{ row.ceiling }}</td>
+    @for (t of topologies; track t.title) {
+      <h3 class="plan-sub">{{ t.title }}</h3>
+      <div class="plan-table-wrap">
+        <table class="plan-table">
+          <thead>
+            <tr>
+              <th>NVR</th><th>Group</th><th class="num">Disks</th><th class="num">Parity</th>
+              <th class="num">Data</th><th class="num">Disk TB</th><th class="num">Spares</th>
+              <th class="num">Available TB</th><th class="num">Ceiling</th>
             </tr>
-          }
-          <tr class="is-total">
-            <td>Total</td><td>—</td><td class="num">95</td><td class="num">—</td>
-            <td class="num">—</td><td class="num">—</td><td class="num">4</td>
-            <td class="num">1224.0</td><td class="num">391</td>
-          </tr>
-          <tr class="is-result">
-            <td colspan="6">Disks to order — RAID total plus global hot spares</td>
-            <td class="num" colspan="3">99</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3 class="plan-sub">RAID-6 topology — two parity disks per group</h3>
-    <div class="plan-table-wrap">
-      <table class="plan-table">
-        <thead>
-          <tr>
-            <th>NVR</th><th>Group</th><th class="num">Disks</th><th class="num">Parity</th>
-            <th class="num">Data</th><th class="num">Disk TB</th><th class="num">Spares</th>
-            <th class="num">Available TB</th><th class="num">Ceiling</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of raid6; track $index) {
-            <tr [class.is-continuation]="row.continuation">
-              <td>{{ row.continuation ? '↳' : row.nvr }}</td>
-              <td>{{ row.group }}</td>
-              <td class="num">{{ row.totalDisks }}</td>
-              <td class="num">{{ row.parity }}</td>
-              <td class="num">{{ row.dataDisks }}</td>
-              <td class="num">{{ row.diskTb }}</td>
-              <td class="num">{{ row.spares }}</td>
-              <td class="num">{{ row.availableTb }}</td>
-              <td class="num">{{ row.ceiling }}</td>
+          </thead>
+          <tbody>
+            @for (row of t.rows; track $index) {
+              <tr [class.is-continuation]="row.continuation">
+                <td>{{ row.continuation ? '↳' : row.nvr }}</td>
+                <td>{{ row.group }}</td>
+                <td class="num">{{ row.totalDisks }}</td>
+                <td class="num">{{ row.parity }}</td>
+                <td class="num">{{ row.dataDisks }}</td>
+                <td class="num">{{ row.diskTb }}</td>
+                <td class="num">{{ row.spares }}</td>
+                <td class="num">{{ row.availableTb }}</td>
+                <td class="num">{{ row.ceiling }}</td>
+              </tr>
+            }
+            <tr class="is-total">
+              <td>Total</td><td>—</td><td class="num">{{ t.totalDisks }}</td><td class="num">—</td>
+              <td class="num">—</td><td class="num">—</td><td class="num">{{ t.spares }}</td>
+              <td class="num">{{ t.availableTb }}</td><td class="num">{{ t.ceiling }}</td>
             </tr>
-          }
-          <tr class="is-total">
-            <td>Total</td><td>—</td><td class="num">92</td><td class="num">—</td>
-            <td class="num">—</td><td class="num">—</td><td class="num">4</td>
-            <td class="num">1065.6</td><td class="num">339</td>
-          </tr>
-          <tr class="is-result">
-            <td colspan="6">Disks to order — RAID total plus global hot spares</td>
-            <td class="num" colspan="3">96</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+            <tr class="is-result">
+              <td colspan="6">Disks to order — RAID total plus global hot spares</td>
+              <td class="num" colspan="3">{{ t.toOrder }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    }
 
     <p class="plan-note">
       Three fewer disks, but <strong>158.4 TB</strong> less capacity (1224.0 → 1065.6). That is

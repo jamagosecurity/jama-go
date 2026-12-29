@@ -1,6 +1,6 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ExportFormat, exportExtension } from '../../../models/export-format.model';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, OnInit, ViewChild,
   computed, inject, signal,
@@ -119,6 +119,9 @@ interface DraftSection {
  *  tells a silent amend attempt "actually, ask the human", as opposed to
  *  any other reason the save could have failed. */
 const REASON_REQUIRED_MESSAGE = 'Say why this approved quotation is being changed.';
+import { ApprovalPanelComponent } from './approval-panel.component';
+import { ProjectFieldsComponent } from './project-fields.component';
+import { DecisionFlow } from '../../../utils/decision-flow';
 
 /**
  * Builds a bill of quantities from the stock catalogue.
@@ -131,7 +134,7 @@ const REASON_REQUIRED_MESSAGE = 'Say why this approved quotation is being change
 @Component({
   selector: 'app-boq-editor',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, DragDropModule, PdfPreviewComponent, ReactiveFormsModule, RouterLink, QuotationFlowComponent],
+  imports: [ApprovalPanelComponent, DecimalPipe, DragDropModule, PdfPreviewComponent, ProjectFieldsComponent, ReactiveFormsModule, RouterLink, QuotationFlowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './boq-editor.component.html',
   styleUrl: './boq.css',
@@ -374,13 +377,15 @@ export class BoqEditorComponent implements OnInit {
   protected readonly canDecide = computed(() =>
     this.canApprove() && this.status() === 'Submitted' && !this.deciding());
 
-  protected readonly deciding = signal(false);
+  /** Submit, approve and reject: the requests, the busy flag and the reject box. */
+  protected readonly decisions = new DecisionFlow<Boq>('quotation', (saved, message) => this.applyDecision(saved, message));
+  protected readonly deciding = this.decisions.deciding;
+  protected readonly rejecting = this.decisions.rejecting;
+  protected readonly rejectReason = this.decisions.rejectReason;
+  protected readonly rejectError = this.decisions.rejectError;
   protected readonly approving = signal(false);
   protected readonly approveNote = signal('');
   protected readonly approveError = signal('');
-  protected readonly rejecting = signal(false);
-  protected readonly rejectReason = signal('');
-  protected readonly rejectError = signal('');
 
   /** Set while save() is waiting on the amend-reason modal, so it knows what
    *  to actually send once confirmAmend() supplies the reason. Null the rest
@@ -1156,7 +1161,6 @@ export class BoqEditorComponent implements OnInit {
     return this.itemsIn(title).filter((item) => chosen.has(item.id)).length;
   }
 
-
   /**
    * Adds an item into the section the group stands for, creating that section
    * if the quotation has none — the whole point of browsing by section.
@@ -1642,28 +1646,11 @@ export class BoqEditorComponent implements OnInit {
 
   // ===== Approval actions =====
 
-  /**
-   * Hands the quotation to an approver.
-   *
-   * Saved first when there is anything unsaved: submitting shows somebody the
-   * stored document, and sending them a version that differs from what is on
-   * screen is how a decision gets taken on the wrong figures.
-   */
   protected submitForApproval(): void {
     const existing = this.boq();
     if (!existing || !this.canSubmit()) return;
-
     this.formError.set('');
-    this.deciding.set(true);
-
-    this.service
-      .submit(existing.id)
-      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.deciding.set(false)))
-      .subscribe({
-        next: (saved) => this.applyDecision(saved, 'Sent for approval.'),
-        error: (err: unknown) =>
-          this.formError.set(getApiErrorMessage(err, 'Unable to submit this quotation.')),
-      });
+    this.decisions.submit(this.service.submit(existing.id), (message) => this.formError.set(message));
   }
 
   /**
@@ -1689,69 +1676,19 @@ export class BoqEditorComponent implements OnInit {
   protected confirmApprove(): void {
     const existing = this.boq();
     if (!existing || !this.canDecide()) return;
-
     this.approveError.set('');
-    this.deciding.set(true);
-
-    this.service
-      .approve(existing.id, this.approveNote().trim() || undefined)
-      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.deciding.set(false)))
-      .subscribe({
-        next: (saved) => {
-          this.approving.set(false);
-          this.applyDecision(saved, `Approved. ${saved.boqNumber} is now agreed.`);
-        },
-        error: (err: unknown) =>
-          this.approveError.set(getApiErrorMessage(err, 'Unable to approve this quotation.')),
-      });
+    this.decisions.approve(
+      this.service.approve(existing.id, this.approveNote().trim() || undefined),
+      (saved) => saved.boqNumber,
+      (message) => this.approveError.set(message),
+      () => this.approving.set(false),
+    );
   }
 
-  protected openReject(): void {
-    this.rejectReason.set('');
-    this.rejectError.set('');
-    this.rejecting.set(true);
-  }
-
-  protected closeReject(): void {
-    this.rejecting.set(false);
-  }
-
-  protected onRejectReasonInput(event: Event): void {
-    this.rejectReason.set((event.target as HTMLTextAreaElement).value);
-    if (this.rejectError()) this.rejectError.set('');
-  }
-
-  /**
-   * Rejects with the reason given.
-   *
-   * The reason is checked here so the approver is told before the round trip,
-   * and again by the server, which is the check that counts — a rejection
-   * nobody explained leaves the person reworking it guessing.
-   */
   protected confirmReject(): void {
     const existing = this.boq();
     if (!existing) return;
-
-    const reason = this.rejectReason().trim();
-    if (reason.length < 5) {
-      this.rejectError.set('Say what needs changing — at least a few words.');
-      return;
-    }
-
-    this.rejectError.set('');
-    this.deciding.set(true);
-
-    this.service
-      .reject(existing.id, reason)
-      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.deciding.set(false)))
-      .subscribe({
-        next: (saved) => {
-          this.rejecting.set(false);
-          this.applyDecision(saved, `Rejected. ${saved.boqNumber} has gone back for changes.`);
-        },
-        error: (err: unknown) =>
-          this.rejectError.set(getApiErrorMessage(err, 'Unable to reject this quotation.')),
-      });
+    this.decisions.confirmReject((reason) => this.service.reject(existing.id, reason), (saved) => saved.boqNumber);
   }
 
   /** Everything a decision changes: the document, the rows, and what to say. */
@@ -1759,19 +1696,6 @@ export class BoqEditorComponent implements OnInit {
     this.boq.set(saved);
     this.seedSections(saved);
     this.noteSaved(message);
-  }
-
-  /** How a step reads in the history. */
-  protected stepLabel(action: string): string {
-    switch (action) {
-      case 'Created': return 'Created';
-      case 'Submitted': return 'Submitted for approval';
-      case 'Approved': return 'Approved';
-      case 'Rejected': return 'Rejected';
-      case 'Revised': return 'Revised after rejection';
-      case 'Amended': return 'Amended after the decision';
-      default: return action;
-    }
   }
 
   // ===== Supplier cost =====

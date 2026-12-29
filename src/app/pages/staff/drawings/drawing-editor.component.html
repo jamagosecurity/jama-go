@@ -27,28 +27,7 @@
       <div class="admin-panel boq-project">
         <div class="admin-panel-title"><h2>Project</h2></div>
         <div class="boq-project-form">
-          <label class="boq-field">
-            <span>Project name <i aria-hidden="true">*</i></span>
-            <input formControlName="projectName" maxlength="200" autocomplete="off"
-              [class.is-invalid]="showError('projectName')" />
-            @if (showError('projectName')) {
-              <small class="field-error">{{ errorFor('projectName', 'Project name') }}</small>
-            }
-          </label>
-          <label class="boq-field">
-            <span>Client</span>
-            <input formControlName="clientName" maxlength="200" autocomplete="off" />
-          </label>
-          <label class="boq-field">
-            <span>Contact number</span>
-            <input formControlName="contactNumber" maxlength="40" autocomplete="off"
-              inputmode="tel" placeholder="e.g. +974 3312 3456" />
-          </label>
-          <label class="boq-field">
-            <span>Site / location</span>
-            <input formControlName="siteLocation" maxlength="200" autocomplete="off"
-              placeholder="e.g. Al Waab, Doha" />
-          </label>
+          <app-project-fields />
           <label class="boq-field boq-field--wide">
             <span>Notes</span>
             <textarea formControlName="notes" rows="2" maxlength="2000"
@@ -120,87 +99,24 @@
       <!-- Where the drawing stands, what may be done to it next, and how it got
            here. Mirrors BoqEditorComponent's approval bar exactly. -->
       @if (drawing(); as saved) {
-        <div class="admin-panel boq-approval">
-          <div class="boq-approval-head">
-            <div class="boq-approval-state">
-              <span class="boq-status" [attr.data-status]="saved.status">{{ saved.status }}</span>
-              @if (saved.status === 'Submitted' && saved.submittedAt) {
-                <span class="boq-approval-when">Waiting since {{ saved.submittedAt | date: 'medium' }}</span>
-              }
-              @if (saved.status === 'Approved' && saved.approvedAt) {
-                <span class="boq-approval-when">
-                  Approved by {{ saved.approvedByName || 'an approver' }}
-                  on {{ saved.approvedAt | date: 'medium' }}
-                </span>
-              }
-              @if (saved.status === 'Rejected' && saved.rejectedAt) {
-                <span class="boq-approval-when">
-                  Rejected by {{ saved.rejectedByName || 'an approver' }}
-                  on {{ saved.rejectedAt | date: 'medium' }}
-                </span>
-              }
-            </div>
-
-            <div class="boq-approval-actions">
-              @if (canSubmit()) {
-                <button type="button" class="btn-admin btn-admin-primary"
-                  [disabled]="deciding()" (click)="submitForApproval()">
-                  {{ saved.status === 'Rejected' ? 'Re-submit for approval' : 'Submit for approval' }}
-                </button>
-              }
-              <!-- Only for an account holding drawing.approve, and only while
-                   there is something to answer. The API refuses either action
-                   without the grant regardless of what is drawn here. -->
-              @if (canDecide()) {
-                <button type="button" class="btn-admin btn-admin-primary boq-approve-btn"
-                  [disabled]="deciding()" (click)="approve()">Approve</button>
-                <button type="button" class="btn-admin btn-admin-danger"
-                  [disabled]="deciding()" (click)="openReject()">Reject</button>
-              }
-            </div>
-          </div>
-
-          @if (saved.status === 'Rejected' && saved.rejectionReason) {
-            <p class="boq-reject-reason">
-              <strong>Reason for rejection:</strong> {{ saved.rejectionReason }}
-            </p>
+        <app-approval-panel [doc]="saved" noun="drawing" fixedWhat="files and details"
+          [amending]="isAmending()" [editable]="isEditable()">
+          @if (canSubmit()) {
+            <button type="button" class="btn-admin btn-admin-primary"
+              [disabled]="deciding()" (click)="submitForApproval()">
+              {{ saved.status === 'Rejected' ? 'Re-submit for approval' : 'Submit for approval' }}
+            </button>
           }
-
-          @if (isAmending()) {
-            <p class="boq-amending" role="status">
-              You are editing a drawing that has already been decided. Your changes are
-              allowed because you are the super administrator, and they will be recorded
-              in the history below.
-            </p>
+          <!-- Only for an account holding drawing.approve, and only while
+               there is something to answer. The API refuses either action
+               without the grant regardless of what is drawn here. -->
+          @if (canDecide()) {
+            <button type="button" class="btn-admin btn-admin-primary boq-approve-btn"
+              [disabled]="deciding()" (click)="approve()">Approve</button>
+            <button type="button" class="btn-admin btn-admin-danger"
+              [disabled]="deciding()" (click)="decisions.openReject()">Reject</button>
           }
-
-          @if (saved.status === 'Submitted') {
-            <p class="boq-approval-note">
-              Waiting for an approver. You can still make changes until it is approved —
-              they will see the drawing as it stands when they open it.
-            </p>
-          } @else if (!isEditable()) {
-            <p class="boq-approval-locked">
-              This drawing has been approved. Its files and details are fixed.
-            </p>
-          }
-
-          @if (saved.history.length) {
-            <ol class="boq-history">
-              @for (step of saved.history; track step.id) {
-                <li class="boq-history-step" [attr.data-action]="step.action">
-                  <span class="boq-history-what">{{ stepLabel(step.action) }}</span>
-                  <span class="boq-history-who">
-                    {{ step.actorName || 'Unknown' }} · {{ step.at | date: 'medium' }}
-                  </span>
-                  @if (step.reason) {
-                    <span class="boq-history-reason">“{{ step.reason }}”</span>
-                  }
-                </li>
-              }
-            </ol>
-          }
-        </div>
+        </app-approval-panel>
       }
 
       @if (formError()) {
@@ -222,7 +138,7 @@
 </section>
 
 @if (rejecting()) {
-  <div class="boq-modal-backdrop" (click)="closeReject()"></div>
+  <div class="boq-modal-backdrop" (click)="decisions.closeReject()"></div>
   <div class="boq-modal" role="dialog" aria-modal="true" aria-labelledby="drw-reject-title">
     <h2 id="drw-reject-title" class="boq-modal-title">Reject this drawing</h2>
     <p class="boq-modal-note">
@@ -232,7 +148,7 @@
     <label class="boq-field">
       <span>Reason <i aria-hidden="true">*</i></span>
       <textarea rows="4" maxlength="1000" [value]="rejectReason()"
-        (input)="onRejectReasonInput($event)"
+        (input)="decisions.onRejectReasonInput($event)"
         placeholder="e.g. North elevation dimensions don't match the site survey."></textarea>
     </label>
 
@@ -246,7 +162,7 @@
         {{ deciding() ? 'Rejecting…' : 'Reject drawing' }}
       </button>
       <button type="button" class="btn-admin btn-admin-ghost"
-        [disabled]="deciding()" (click)="closeReject()">Cancel</button>
+        [disabled]="deciding()" (click)="decisions.closeReject()">Cancel</button>
     </div>
   </div>
 }

@@ -8,32 +8,14 @@
       <h1>Drawings</h1>
     </div>
     <div class="head-filters">
-
-    <label class="boq-field">
-      <span>Status</span>
-      <select [formControl]="statusControl">
-        <option value="">All statuses</option>
-        @for (option of statuses; track option.value) {
-          <option [value]="option.value">{{ option.label }}</option>
-        }
-      </select>
-    </label>
-
-    <label class="boq-check">
-      <input type="checkbox" [formControl]="mineControl" />
-      <span>Only mine</span>
-    </label>
-
-    @if (hasFilters()) {
-      <button type="button" class="btn-admin btn-admin-ghost" (click)="clearFilters()">Clear</button>
-    }
+      <app-list-filters [filters]="filters" [statuses]="statuses" />
     </div>
     <label class="head-search boq-search">
       <span class="visually-hidden">Search drawings</span>
       <span class="boq-search-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
       </span>
-      <input type="search" [formControl]="searchControl" autocomplete="off"
+      <input type="search" [formControl]="filters.search" autocomplete="off"
         placeholder="Search by number, project or client…" />
     </label>
     <div class="page-banner-actions">
@@ -127,9 +109,9 @@
         }
       } @else {
         <div class="admin-empty">
-          <strong>{{ hasFilters() ? 'Nothing matches those filters' : 'No drawings yet' }}</strong>
-          <p>{{ hasFilters() ? 'Try a different search.' : 'Upload the first one.' }}</p>
-          @if (!hasFilters()) {
+          <strong>{{ filters.active() ? 'Nothing matches those filters' : 'No drawings yet' }}</strong>
+          <p>{{ filters.active() ? 'Try a different search.' : 'Upload the first one.' }}</p>
+          @if (!filters.active()) {
             <a class="btn-admin btn-admin-primary" [routerLink]="[basePath, 'new']">New drawing</a>
           }
         </div>

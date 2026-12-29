@@ -154,15 +154,7 @@
                 @if (row.label; as label) { <small class="tm-leader-label">{{ say(label) }}</small> }
                 <h4>{{ p.name }}</h4>
                 <p class="tm-leader-role">{{ say(p.role) }}</p>
-                @if (p.credentials?.length) {
-                  <ul class="tm-chips">@for (c of p.credentials; track c.en) { <li>{{ say(c) }}</li> }</ul>
-                }
-                @if (p.email || p.link) {
-                  <div class="tm-links">
-                    @if (p.email) { <a [href]="'mailto:' + p.email" dir="ltr">{{ p.email }}</a> }
-                    @if (p.link) { <a [routerLink]="p.link">{{ language.text('View profile', 'عرض الملف') }} <span class="jg-arrow" aria-hidden="true">→</span></a> }
-                  </div>
-                }
+                <ng-container *ngTemplateOutlet="personExtras; context: { $implicit: p }" />
               </div>
             </li>
           }
@@ -184,15 +176,7 @@
             <div class="tm-person-body">
               <h4>{{ p.name }}</h4>
               @if (p.role.en) { <p>{{ say(p.role) }}</p> }
-              @if (p.credentials?.length) {
-                <ul class="tm-chips">@for (c of p.credentials; track c.en) { <li>{{ say(c) }}</li> }</ul>
-              }
-              @if (p.email || p.link) {
-                <div class="tm-links">
-                  @if (p.email) { <a [href]="'mailto:' + p.email" dir="ltr">{{ p.email }}</a> }
-                  @if (p.link) { <a [routerLink]="p.link">{{ language.text('View profile', 'عرض الملف') }} <span class="jg-arrow" aria-hidden="true">→</span></a> }
-                </div>
-              }
+              <ng-container *ngTemplateOutlet="personExtras; context: { $implicit: p }" />
             </div>
           </li>
         }
@@ -218,3 +202,16 @@
     </div>
   </section>
 </main>
+
+<!-- A person's credentials and contact links: the same on a leader card and a team card. -->
+<ng-template #personExtras let-p>
+  @if (p.credentials?.length) {
+    <ul class="tm-chips">@for (c of p.credentials; track c.en) { <li>{{ say(c) }}</li> }</ul>
+  }
+  @if (p.email || p.link) {
+    <div class="tm-links">
+      @if (p.email) { <a [href]="'mailto:' + p.email" dir="ltr">{{ p.email }}</a> }
+      @if (p.link) { <a [routerLink]="p.link">{{ language.text('View profile', 'عرض الملف') }} <span class="jg-arrow" aria-hidden="true">→</span></a> }
+    </div>
+  }
+</ng-template>

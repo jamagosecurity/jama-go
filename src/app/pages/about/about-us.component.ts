@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
@@ -12,7 +13,7 @@ import { CEO, DEPARTMENTS, LEADERSHIP_ROWS, PEOPLE_ORDER, TEAM_SIZE, TeamDepartm
 @Component({
   selector: 'app-about-us',
   standalone: true,
-  imports: [RouterLink, RevealDirective, CountUpDirective],
+  imports: [NgTemplateOutlet, RouterLink, RevealDirective, CountUpDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './about-us.component.html',
   styleUrl: './about-us.component.css',

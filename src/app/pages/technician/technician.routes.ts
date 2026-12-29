@@ -1,9 +1,11 @@
 import { inject } from '@angular/core';
-import { createNonMoiRoutes } from '../staff/maintenance/non-moi/non-moi.routes';
+import { createPriceListRoutes } from '../staff/price-list/price-list.routes';
+import { NON_MOI_PRICE_LIST } from '../../services/price-list-kind';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { permissionGuard } from '../../guards/admin.guard';
 import { PERMISSIONS } from '../../models/auth.model';
 import { AuthService } from '../../services/auth.service';
+import { JOB_KIND, MOI_JOB_KIND, NON_MOI_JOB_KIND } from '../../services/job-kind';
 
 /** The technician's front door: inspections if he has them, otherwise straight to his Non-MOI jobs. */
 const landingGuard: CanActivateFn = () => {
@@ -83,15 +85,15 @@ export const TECHNICIAN_ROUTES: Routes = [
         path: 'non-moi-jobs/:id',
         canActivate: [permissionGuard(PERMISSIONS.nonMoiJobWork)],
         title: 'Non-MOI Job — Jama Go',
-        loadComponent: () =>
-          import('./non-moi-jobs/technician-non-moi-job-detail.component').then((m) => m.TechnicianNonMoiJobDetailComponent),
+        providers: [{ provide: JOB_KIND, useValue: NON_MOI_JOB_KIND }],
+        loadComponent: () => import('./jobs/technician-job-detail.component').then((m) => m.TechnicianJobDetailComponent),
       },
       {
         // The Non-MOI inventory: technicians add services and change prices, like the office (deleting stays
         // with the office). Every change is recorded with who made it.
         path: 'non-moi',
         canActivate: [permissionGuard(PERMISSIONS.nonMoiJobWork)],
-        children: createNonMoiRoutes('/technician/non-moi'),
+        children: createPriceListRoutes(NON_MOI_PRICE_LIST, '/technician/non-moi'),
       },
       {
         // Jobs admin issued to this technician — the Non-MOI counterpart of
@@ -99,23 +101,23 @@ export const TECHNICIAN_ROUTES: Routes = [
         path: 'non-moi-jobs',
         canActivate: [permissionGuard(PERMISSIONS.nonMoiJobWork)],
         title: 'Non-MOI Jobs — Jama Go',
-        loadComponent: () =>
-          import('./non-moi-jobs/technician-non-moi-jobs.component').then((m) => m.TechnicianNonMoiJobsComponent),
+        providers: [{ provide: JOB_KIND, useValue: NON_MOI_JOB_KIND }],
+        loadComponent: () => import('./jobs/technician-jobs.component').then((m) => m.TechnicianJobsComponent),
       },
       {
         path: 'moi-jobs/:id',
         canActivate: [permissionGuard(PERMISSIONS.moiJobWork)],
         title: 'MOI Job — Jama Go',
-        loadComponent: () =>
-          import('./moi-jobs/technician-moi-job-detail.component').then((m) => m.TechnicianMoiJobDetailComponent),
+        providers: [{ provide: JOB_KIND, useValue: MOI_JOB_KIND }],
+        loadComponent: () => import('./jobs/technician-job-detail.component').then((m) => m.TechnicianJobDetailComponent),
       },
       {
         // MOI jobs issued to this technician — same as Non-MOI, priced from the MOI services list.
         path: 'moi-jobs',
         canActivate: [permissionGuard(PERMISSIONS.moiJobWork)],
         title: 'MOI Jobs — Jama Go',
-        loadComponent: () =>
-          import('./moi-jobs/technician-moi-jobs.component').then((m) => m.TechnicianMoiJobsComponent),
+        providers: [{ provide: JOB_KIND, useValue: MOI_JOB_KIND }],
+        loadComponent: () => import('./jobs/technician-jobs.component').then((m) => m.TechnicianJobsComponent),
       },
       {
         // Site Visit Reports: the survey of an existing system, floor by floor, with photos and voice notes.

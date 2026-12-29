@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal,
 } from '@angular/core';
@@ -15,6 +14,9 @@ import { downloadBlob } from '../../../utils/download.util';
 import { fieldErrorMessage, shouldShowError } from '../../../utils/form-validators.util';
 import { drawingShareMessage, mailtoShareUrl, whatsAppShareUrl } from '../../../utils/share.util';
 import { DRAWING_BASE_PATH } from './drawing-base-path';
+import { ApprovalPanelComponent } from '../boq/approval-panel.component';
+import { ProjectFieldsComponent } from '../boq/project-fields.component';
+import { DecisionFlow } from '../../../utils/decision-flow';
 
 /**
  * Builds and decides on one drawing. Mirrors BoqEditorComponent's approval
@@ -25,7 +27,7 @@ import { DRAWING_BASE_PATH } from './drawing-base-path';
 @Component({
   selector: 'app-drawing-editor',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, RouterLink],
+  imports: [ApprovalPanelComponent, ProjectFieldsComponent, ReactiveFormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './drawing-editor.component.html',
   styleUrl: '../boq/boq.css',
@@ -88,10 +90,12 @@ export class DrawingEditorComponent implements OnInit {
   protected readonly canDecide = computed(() =>
     this.canApprove() && this.status() === 'Submitted' && !this.deciding());
 
-  protected readonly deciding = signal(false);
-  protected readonly rejecting = signal(false);
-  protected readonly rejectReason = signal('');
-  protected readonly rejectError = signal('');
+  /** Submit, approve and reject: the requests, the busy flag and the reject box. */
+  protected readonly decisions = new DecisionFlow<Drawing>('drawing', (saved, message) => this.applyDecision(saved, message));
+  protected readonly deciding = this.decisions.deciding;
+  protected readonly rejecting = this.decisions.rejecting;
+  protected readonly rejectReason = this.decisions.rejectReason;
+  protected readonly rejectError = this.decisions.rejectError;
 
   ngOnInit(): void {
     this.destroyRef.onDestroy(() => {
@@ -313,92 +317,26 @@ export class DrawingEditorComponent implements OnInit {
   protected submitForApproval(): void {
     const existing = this.drawing();
     if (!existing || !this.canSubmit()) return;
-
     this.formError.set('');
-    this.deciding.set(true);
-
-    this.service
-      .submit(existing.id)
-      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.deciding.set(false)))
-      .subscribe({
-        next: (saved) => this.applyDecision(saved, 'Sent for approval.'),
-        error: (err: unknown) =>
-          this.formError.set(getApiErrorMessage(err, 'Unable to submit this drawing.')),
-      });
+    this.decisions.submit(this.service.submit(existing.id), (message) => this.formError.set(message));
   }
 
   protected approve(): void {
     const existing = this.drawing();
     if (!existing || !this.canDecide()) return;
-
     this.formError.set('');
-    this.deciding.set(true);
-
-    this.service
-      .approve(existing.id)
-      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.deciding.set(false)))
-      .subscribe({
-        next: (saved) => this.applyDecision(saved, `Approved. ${saved.drawingNumber} is now agreed.`),
-        error: (err: unknown) =>
-          this.formError.set(getApiErrorMessage(err, 'Unable to approve this drawing.')),
-      });
-  }
-
-  protected openReject(): void {
-    this.rejectReason.set('');
-    this.rejectError.set('');
-    this.rejecting.set(true);
-  }
-
-  protected closeReject(): void {
-    this.rejecting.set(false);
-  }
-
-  protected onRejectReasonInput(event: Event): void {
-    this.rejectReason.set((event.target as HTMLTextAreaElement).value);
-    if (this.rejectError()) this.rejectError.set('');
+    this.decisions.approve(this.service.approve(existing.id), (saved) => saved.drawingNumber, (message) => this.formError.set(message));
   }
 
   protected confirmReject(): void {
     const existing = this.drawing();
     if (!existing) return;
-
-    const reason = this.rejectReason().trim();
-    if (reason.length < 5) {
-      this.rejectError.set('Say what needs changing — at least a few words.');
-      return;
-    }
-
-    this.rejectError.set('');
-    this.deciding.set(true);
-
-    this.service
-      .reject(existing.id, reason)
-      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.deciding.set(false)))
-      .subscribe({
-        next: (saved) => {
-          this.rejecting.set(false);
-          this.applyDecision(saved, `Rejected. ${saved.drawingNumber} has gone back for changes.`);
-        },
-        error: (err: unknown) =>
-          this.rejectError.set(getApiErrorMessage(err, 'Unable to reject this drawing.')),
-      });
+    this.decisions.confirmReject((reason) => this.service.reject(existing.id, reason), (saved) => saved.drawingNumber);
   }
 
   private applyDecision(saved: Drawing, message: string): void {
     this.drawing.set(saved);
     this.noteSaved(message);
-  }
-
-  protected stepLabel(action: string): string {
-    switch (action) {
-      case 'Created': return 'Created';
-      case 'Submitted': return 'Submitted for approval';
-      case 'Approved': return 'Approved';
-      case 'Rejected': return 'Rejected';
-      case 'Amended': return 'Amended after the decision';
-      default: return action;
-    }
   }
 
   private noteSaved(message: string): void {

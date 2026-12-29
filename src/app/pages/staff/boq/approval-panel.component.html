@@ -1,0 +1,75 @@
+@let saved = doc();
+<div class="admin-panel boq-approval">
+  <div class="boq-approval-head">
+    <div class="boq-approval-state">
+      <span class="boq-status" [attr.data-status]="saved.status">{{ saved.status }}</span>
+      @if (saved.status === 'Submitted' && saved.submittedAt) {
+        <span class="boq-approval-when">Waiting since {{ saved.submittedAt | date: 'medium' }}</span>
+      }
+      @if (saved.status === 'Approved' && saved.approvedAt) {
+        <span class="boq-approval-when">
+          Approved by {{ saved.approvedByName || 'an approver' }}
+          on {{ saved.approvedAt | date: 'medium' }}
+        </span>
+      }
+      @if (saved.status === 'Rejected' && saved.rejectedAt) {
+        <span class="boq-approval-when">
+          Rejected by {{ saved.rejectedByName || 'an approver' }}
+          on {{ saved.rejectedAt | date: 'medium' }}
+        </span>
+      }
+    </div>
+
+    <div class="boq-approval-actions">
+      <ng-content />
+    </div>
+  </div>
+
+  <!-- The reason the rework starts from, kept in front of whoever has to
+       do it rather than filed in the history below. -->
+  @if (saved.status === 'Rejected' && saved.rejectionReason) {
+    <p class="boq-reject-reason">
+      <strong>Reason for rejection:</strong> {{ saved.rejectionReason }}
+    </p>
+  }
+
+  <!-- The super administrator editing a decided document. Said plainly,
+       because the approval shown above was given for the document as it
+       was, and saving will record that it moved. -->
+  @if (amending()) {
+    <p class="boq-amending" role="status">
+      You are editing a {{ noun() }} that has already been decided. Your changes
+      are allowed because you are the super administrator, and they will be
+      recorded in the history below.
+    </p>
+  }
+
+  <!-- Only an approval closes it. A document still in the queue is
+       being written, and its author may keep correcting it. -->
+  @if (saved.status === 'Submitted') {
+    <p class="boq-approval-note">
+      Waiting for an approver. You can still make changes until it is approved —
+      they will see the {{ noun() }} as it stands when they open it.
+    </p>
+  } @else if (!editable()) {
+    <p class="boq-approval-locked">
+      This {{ noun() }} has been approved. Its {{ fixedWhat() }} are fixed.
+    </p>
+  }
+
+  @if (saved.history.length) {
+    <ol class="boq-history">
+      @for (step of saved.history; track step.id) {
+        <li class="boq-history-step" [attr.data-action]="step.action">
+          <span class="boq-history-what">{{ stepLabel(step.action) }}</span>
+          <span class="boq-history-who">
+            {{ step.actorName || 'Unknown' }} · {{ step.at | date: 'medium' }}
+          </span>
+          @if (step.reason) {
+            <span class="boq-history-reason">“{{ step.reason }}”</span>
+          }
+        </li>
+      }
+    </ol>
+  }
+</div>

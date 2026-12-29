@@ -1,3 +1,4 @@
+import { createServiceJobRoutes, createSiteVisitRoutes } from './office.routes';
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { anyPermissionGuard, permissionGuard } from '../../guards/admin.guard';
@@ -9,11 +10,6 @@ import { createVipRoutes } from '../admin/vip/vip.routes';
 import { createBoqRoutes } from './boq/boq.routes';
 import { createDrawingRoutes } from './drawings/drawing.routes';
 import { createMaintenanceRoutes } from './maintenance/maintenance.routes';
-import { createNonMoiRoutes } from './maintenance/non-moi/non-moi.routes';
-import { createNonMoiJobRoutes } from './non-moi-jobs/non-moi-jobs.routes';
-import { NON_MOI_JOBS_BASE_PATH } from './non-moi-jobs/non-moi-jobs-base-path';
-import { createMoiJobRoutes } from './moi-jobs/moi-jobs.routes';
-import { createMoiServiceRoutes } from './moi-services/moi-services.routes';
 
 
 /** Mail: only for someone with at least one company mailbox ticked on their profile. */
@@ -74,15 +70,7 @@ export const STAFF_ROUTES: Routes = [
         canActivate: [anyPermissionGuard(PERMISSIONS.boqManage, PERMISSIONS.boqApprove, PERMISSIONS.projectBoqManage)],
         children: createBoqRoutes('/staff/project-quotes', '/staff/storage', true),
       },
-      {
-        // Site Visit Reports from the technicians: every staff member reads them; the PDF and send back are office-only.
-        path: 'site-visits',
-        data: { office: true },
-        children: [
-          { path: '', title: 'Site visits — Jama Go', data: { office: true }, loadComponent: () => import('../site-visits/site-visit-list.component').then((m) => m.SiteVisitListComponent) },
-          { path: ':id', title: 'Site visit — Jama Go', loadComponent: () => import('../site-visits/site-visit-editor.component').then((m) => m.SiteVisitEditorComponent) },
-        ],
-      },
+      createSiteVisitRoutes('Jama Go'),
       {
         // The contract register: every approved quotation and its contract — open to every office account, no
         // grant needed. Creating and editing still need the quotation grants (the page and the API both check).
@@ -149,39 +137,7 @@ export const STAFF_ROUTES: Routes = [
         path: 'maintenance',
         children: createMaintenanceRoutes('/staff/maintenance'),
       },
-      {
-        // The Non-MOI price list, on the same terms as the stock inventory:
-        // only an account granted maintenance.manage reaches it.
-        path: 'non-moi',
-        canActivate: [permissionGuard(PERMISSIONS.nonMoiJobManage)],
-        children: createNonMoiRoutes('/staff/non-moi'),
-      },
-      {
-        path: 'non-moi-jobs',
-        canActivate: [permissionGuard(PERMISSIONS.nonMoiJobManage)],
-        children: createNonMoiJobRoutes('/staff/non-moi-jobs'),
-      },
-      {
-        // MOI jobs: the same flow as Non-MOI (issue, technician completes, invoice, client answer, payments),
-        // with its own MOI services price list. Separate from the MOI stock inventory.
-        path: 'moi-jobs',
-        canActivate: [permissionGuard(PERMISSIONS.moiJobManage)],
-        children: createMoiJobRoutes('/staff/moi-jobs'),
-      },
-      {
-        path: 'moi-services',
-        canActivate: [permissionGuard(PERMISSIONS.moiJobManage)],
-        children: createMoiServiceRoutes('/staff/moi-services'),
-      },
-      {
-        // One Collections page for MOI and Non-MOI money.
-        path: 'collections',
-        canActivate: [anyPermissionGuard(PERMISSIONS.nonMoiJobManage, PERMISSIONS.moiJobManage)],
-        title: 'Collections — Jama Go',
-        providers: [{ provide: NON_MOI_JOBS_BASE_PATH, useValue: '/staff/non-moi-jobs' }],
-        loadComponent: () =>
-          import('./non-moi-jobs/non-moi-collections.component').then((m) => m.NonMoiCollectionsComponent),
-      },
+      ...createServiceJobRoutes('staff'),
       {
         // Every staff member claims back the Uber rides they paid themselves.
         path: 'uber-bills',

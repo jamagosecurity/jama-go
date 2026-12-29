@@ -154,28 +154,7 @@
               </div>
             </div>
           }
-          <label class="boq-field">
-            <span>Project name <i aria-hidden="true">*</i></span>
-            <input formControlName="projectName" maxlength="200" autocomplete="off"
-              [class.is-invalid]="showError('projectName')" />
-            @if (showError('projectName')) {
-              <small class="field-error">{{ errorFor('projectName', 'Project name') }}</small>
-            }
-          </label>
-          <label class="boq-field">
-            <span>Client</span>
-            <input formControlName="clientName" maxlength="200" autocomplete="off" />
-          </label>
-          <label class="boq-field">
-            <span>Contact number</span>
-            <input formControlName="contactNumber" maxlength="40" autocomplete="off"
-              inputmode="tel" placeholder="e.g. +974 3312 3456" />
-          </label>
-          <label class="boq-field">
-            <span>Site / location</span>
-            <input formControlName="siteLocation" maxlength="200" autocomplete="off"
-              placeholder="e.g. Al Waab, Doha" />
-          </label>
+          <app-project-fields />
           <label class="boq-field">
             <span>Date <i aria-hidden="true">*</i></span>
             <input type="date" formControlName="issueDate" />
@@ -567,94 +546,24 @@
            got here. Below the figures because a decision is taken after reading
            them, not before. -->
       @if (boq(); as saved) {
-        <div class="admin-panel boq-approval">
-          <div class="boq-approval-head">
-            <div class="boq-approval-state">
-              <span class="boq-status" [attr.data-status]="saved.status">{{ saved.status }}</span>
-              @if (saved.status === 'Submitted' && saved.submittedAt) {
-                <span class="boq-approval-when">Waiting since {{ saved.submittedAt | date: 'medium' }}</span>
-              }
-              @if (saved.status === 'Approved' && saved.approvedAt) {
-                <span class="boq-approval-when">
-                  Approved by {{ saved.approvedByName || 'an approver' }}
-                  on {{ saved.approvedAt | date: 'medium' }}
-                </span>
-              }
-              @if (saved.status === 'Rejected' && saved.rejectedAt) {
-                <span class="boq-approval-when">
-                  Rejected by {{ saved.rejectedByName || 'an approver' }}
-                  on {{ saved.rejectedAt | date: 'medium' }}
-                </span>
-              }
-            </div>
-
-            <div class="boq-approval-actions">
-              @if (canSubmit()) {
-                <button type="button" class="btn-admin btn-admin-primary"
-                  [disabled]="deciding()" (click)="submitForApproval()">
-                  {{ saved.status === 'Rejected' ? 'Re-submit for approval' : 'Submit for approval' }}
-                </button>
-              }
-              <!-- Only for an account holding boq.approve, and only while there
-                   is something to answer. The API refuses either action without
-                   the grant regardless of what is drawn here. -->
-              @if (canDecide()) {
-                <button type="button" class="btn-admin btn-admin-primary boq-approve-btn"
-                  [disabled]="deciding()" (click)="openApprove()">Approve</button>
-                <button type="button" class="btn-admin btn-admin-danger"
-                  [disabled]="deciding()" (click)="openReject()">Reject</button>
-              }
-            </div>
-          </div>
-
-          <!-- The reason the rework starts from, kept in front of whoever has to
-               do it rather than filed in the history below. -->
-          @if (saved.status === 'Rejected' && saved.rejectionReason) {
-            <p class="boq-reject-reason">
-              <strong>Reason for rejection:</strong> {{ saved.rejectionReason }}
-            </p>
+        <app-approval-panel [doc]="saved" noun="quotation" fixedWhat="lines and figures"
+          [amending]="isAmending()" [editable]="isEditable()">
+          @if (canSubmit()) {
+            <button type="button" class="btn-admin btn-admin-primary"
+              [disabled]="deciding()" (click)="submitForApproval()">
+              {{ saved.status === 'Rejected' ? 'Re-submit for approval' : 'Submit for approval' }}
+            </button>
           }
-
-          <!-- The super administrator editing a decided document. Said plainly,
-               because the approval shown above was given for the lines as they
-               were, and saving will record that they moved. -->
-          @if (isAmending()) {
-            <p class="boq-amending" role="status">
-              You are editing a quotation that has already been decided. Your changes
-              are allowed because you are the super administrator, and they will be
-              recorded in the history below.
-            </p>
+          <!-- Only for an account holding boq.approve, and only while there
+               is something to answer. The API refuses either action without
+               the grant regardless of what is drawn here. -->
+          @if (canDecide()) {
+            <button type="button" class="btn-admin btn-admin-primary boq-approve-btn"
+              [disabled]="deciding()" (click)="openApprove()">Approve</button>
+            <button type="button" class="btn-admin btn-admin-danger"
+              [disabled]="deciding()" (click)="decisions.openReject()">Reject</button>
           }
-
-          <!-- Only an approval closes it. A quotation still in the queue is
-               being written, and its author may keep correcting it. -->
-          @if (saved.status === 'Submitted') {
-            <p class="boq-approval-note">
-              Waiting for an approver. You can still make changes until it is approved —
-              they will see the quotation as it stands when they open it.
-            </p>
-          } @else if (!isEditable()) {
-            <p class="boq-approval-locked">
-              This quotation has been approved. Its lines and figures are fixed.
-            </p>
-          }
-
-          @if (saved.history.length) {
-            <ol class="boq-history">
-              @for (step of saved.history; track step.id) {
-                <li class="boq-history-step" [attr.data-action]="step.action">
-                  <span class="boq-history-what">{{ stepLabel(step.action) }}</span>
-                  <span class="boq-history-who">
-                    {{ step.actorName || 'Unknown' }} · {{ step.at | date: 'medium' }}
-                  </span>
-                  @if (step.reason) {
-                    <span class="boq-history-reason">“{{ step.reason }}”</span>
-                  }
-                </li>
-              }
-            </ol>
-          }
-        </div>
+        </app-approval-panel>
       }
 
       @if (formError()) {
@@ -711,7 +620,7 @@
      that cannot be undone by clicking again, and it should take a deliberate
      second step. -->
 @if (rejecting()) {
-  <div class="boq-modal-backdrop" (click)="closeReject()"></div>
+  <div class="boq-modal-backdrop" (click)="decisions.closeReject()"></div>
   <div class="boq-modal" role="dialog" aria-modal="true" aria-labelledby="boq-reject-title">
     <h2 id="boq-reject-title" class="boq-modal-title">Reject this quotation</h2>
     <p class="boq-modal-note">
@@ -721,7 +630,7 @@
     <label class="boq-field">
       <span>Reason <i aria-hidden="true">*</i></span>
       <textarea rows="4" maxlength="1000" [value]="rejectReason()"
-        (input)="onRejectReasonInput($event)"
+        (input)="decisions.onRejectReasonInput($event)"
         placeholder="e.g. Switch is undersized for 24 cameras — quote a 24-port PoE."></textarea>
     </label>
 
@@ -735,7 +644,7 @@
         {{ deciding() ? 'Rejecting…' : 'Reject quotation' }}
       </button>
       <button type="button" class="btn-admin btn-admin-ghost"
-        [disabled]="deciding()" (click)="closeReject()">Cancel</button>
+        [disabled]="deciding()" (click)="decisions.closeReject()">Cancel</button>
     </div>
   </div>
 }

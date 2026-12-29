@@ -213,9 +213,7 @@
               <small>Priced from stock</small>
             </span>
           </a>
-          <button type="button" class="nav-chevron" [class.is-open]="isOpen('quotation')"
-            [attr.aria-expanded]="isOpen('quotation')" aria-label="Show or hide quotation links"
-            (click)="toggleGroup('quotation')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+          <button appNavToggle="quotation" aria-label="Show or hide quotation links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
 
           @if (isOpen('quotation')) {
           <div class="nav-subs">
@@ -252,9 +250,7 @@
               <small>Project quotations</small>
             </span>
           </a>
-          <button type="button" class="nav-chevron" [class.is-open]="isOpen('projects')"
-            [attr.aria-expanded]="isOpen('projects')" aria-label="Show or hide Non-MOI and Villa links"
-            (click)="toggleGroup('projects')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+          <button appNavToggle="projects" aria-label="Show or hide Non-MOI and Villa links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
 
           @if (isOpen('projects')) {
           <div class="nav-subs">
@@ -337,9 +333,7 @@
               <small>CAD submissions</small>
             </span>
           </a>
-          <button type="button" class="nav-chevron" [class.is-open]="isOpen('drawings')"
-            [attr.aria-expanded]="isOpen('drawings')" aria-label="Show or hide drawings links"
-            (click)="toggleGroup('drawings')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+          <button appNavToggle="drawings" aria-label="Show or hide drawings links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
 
           @if (isOpen('drawings')) {
           <div class="nav-subs">

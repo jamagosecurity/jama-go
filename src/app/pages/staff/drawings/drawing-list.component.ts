@@ -1,11 +1,9 @@
 import { DatePipe } from '@angular/common';
 import {
-  ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal,
+  ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { PaginatedData } from '../../../models/api-result.model';
 import { DRAWING_STATUSES, DrawingListItem, DrawingStatus } from '../../../models/drawing.model';
 import { AuthService } from '../../../services/auth.service';
@@ -13,6 +11,8 @@ import { DrawingService } from '../../../services/drawing.service';
 import { getApiErrorMessage } from '../../../utils/api-error.util';
 import { drawingShareMessage, mailtoShareUrl, whatsAppShareUrl } from '../../../utils/share.util';
 import { DRAWING_BASE_PATH } from './drawing-base-path';
+import { ListFilters, loadListPage } from '../../../utils/paged-list';
+import { ListFiltersComponent } from '../boq/list-filters.component';
 
 const PAGE_SIZE = 20;
 
@@ -20,7 +20,7 @@ const PAGE_SIZE = 20;
 @Component({
   selector: 'app-drawing-list',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, RouterLink],
+  imports: [ListFiltersComponent, DatePipe, ReactiveFormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './drawing-list.component.html',
   styleUrl: '../boq/boq.css',
@@ -36,35 +36,20 @@ export class DrawingListComponent implements OnInit {
   protected readonly result = signal<PaginatedData<DrawingListItem> | null>(null);
   protected readonly loading = signal(true);
   protected readonly listError = signal('');
+  private get listState() {
+    return { loading: this.loading, listError: this.listError, page: this.page, result: this.result };
+  }
+
   protected readonly busyId = signal<string | null>(null);
   protected readonly pendingDeleteId = signal<string | null>(null);
 
   protected readonly page = signal(1);
-  protected readonly searchControl = new FormControl('', { nonNullable: true });
-  protected readonly statusControl = new FormControl<DrawingStatus | ''>('', { nonNullable: true });
-  protected readonly mineControl = new FormControl(false, { nonNullable: true });
-
-  private readonly searchValue = toSignal(this.searchControl.valueChanges, { initialValue: '' });
-  private readonly statusValue = toSignal(this.statusControl.valueChanges, { initialValue: '' as DrawingStatus | '' });
-  private readonly mineValue = toSignal(this.mineControl.valueChanges, { initialValue: false });
-
-  protected readonly hasFilters = computed(
-    () => !!this.searchValue().trim() || !!this.statusValue() || this.mineValue(),
-  );
+  /** Search, status and "only mine" — bound straight from the template. */
+  protected readonly filters = new ListFilters<DrawingStatus>();
 
   ngOnInit(): void {
     this.load();
-    this.searchControl.valueChanges
-      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.resetToFirstPage());
-
-    this.statusControl.valueChanges
-      .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.resetToFirstPage());
-
-    this.mineControl.valueChanges
-      .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.resetToFirstPage());
+    this.filters.watch(this.destroyRef, () => this.resetToFirstPage());
   }
 
   private resetToFirstPage(): void {
@@ -73,40 +58,14 @@ export class DrawingListComponent implements OnInit {
   }
 
   protected load(): void {
-    this.loading.set(true);
-    this.listError.set('');
-
-    this.service
-      .list({
-        pageNumber: this.page(),
-        pageSize: PAGE_SIZE,
-        search: this.searchControl.value.trim() || undefined,
-        status: this.statusControl.value || undefined,
-        mineOnly: this.mineControl.value || undefined,
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (page) => {
-          if (!page.items.length && page.pageNumber > 1) {
-            this.page.set(page.pageNumber - 1);
-            this.load();
-            return;
-          }
-          this.result.set(page);
-          this.loading.set(false);
-        },
-        error: (err: unknown) => {
-          this.listError.set(getApiErrorMessage(err, 'Unable to load drawings.'));
-          this.loading.set(false);
-        },
-      });
+    const request = this.service.list({
+      pageNumber: this.page(),
+      pageSize: PAGE_SIZE,
+      ...this.filters.query(),
+    });
+    loadListPage(this.listState, request, this.destroyRef, 'Unable to load drawings.', () => this.load());
   }
 
-  protected clearFilters(): void {
-    this.searchControl.setValue('');
-    this.statusControl.setValue('');
-    this.mineControl.setValue(false);
-  }
 
   protected goToPage(page: number): void {
     const total = this.result()?.totalPages ?? 1;

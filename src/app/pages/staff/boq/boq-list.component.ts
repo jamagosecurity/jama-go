@@ -2,12 +2,12 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { DownloadMenuComponent } from '../../../components/download-menu/download-menu.component';
 import { ExportFormat, exportExtension } from '../../../models/export-format.model';
 import {
-  ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal,
+  ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { debounceTime, distinctUntilChanged, finalize, forkJoin } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
 import { PaginatedData } from '../../../models/api-result.model';
 import { BOQ_STATUSES, BoqKind, BoqListItem, BoqStatus } from '../../../models/boq.model';
 import { PdfPreviewComponent } from '../../../components/pdf-preview/pdf-preview.component';
@@ -18,13 +18,15 @@ import { getApiErrorMessage } from '../../../utils/api-error.util';
 import { downloadBlob } from '../../../utils/download.util';
 import { boqShareMessage, mailtoShareUrl, whatsAppShareUrl } from '../../../utils/share.util';
 import { BOQ_BASE_PATH, BOQ_PROJECTS } from './boq-base-path';
+import { ListFilters, loadListPage } from '../../../utils/paged-list';
+import { ListFiltersComponent } from './list-filters.component';
 
 const PAGE_SIZE = 20;
 
 @Component({
   selector: 'app-boq-list',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, DownloadMenuComponent, PdfPreviewComponent, ReactiveFormsModule, RouterLink],
+  imports: [ListFiltersComponent, DatePipe, DecimalPipe, DownloadMenuComponent, PdfPreviewComponent, ReactiveFormsModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './boq-list.component.html',
   styleUrl: './boq.css',
@@ -48,6 +50,10 @@ export class BoqListComponent implements OnInit {
   protected readonly result = signal<PaginatedData<BoqListItem> | null>(null);
   protected readonly loading = signal(true);
   protected readonly listError = signal('');
+  private get listState() {
+    return { loading: this.loading, listError: this.listError, page: this.page, result: this.result };
+  }
+
   protected readonly busyId = signal<string | null>(null);
   /** What each download holds, shown in the download menu. */
   protected readonly downloadHints = {
@@ -58,36 +64,12 @@ export class BoqListComponent implements OnInit {
   protected readonly pendingDeleteId = signal<string | null>(null);
 
   protected readonly page = signal(1);
-  protected readonly searchControl = new FormControl('', { nonNullable: true });
-  protected readonly statusControl = new FormControl<BoqStatus | ''>('', { nonNullable: true });
-  protected readonly mineControl = new FormControl(false, { nonNullable: true });
-
-  /** Mirrored into signals — see the note in camera-list: a computed() reading
-   *  FormControl.value never invalidates. */
-  private readonly searchValue = toSignal(this.searchControl.valueChanges, { initialValue: '' });
-  private readonly statusValue = toSignal(this.statusControl.valueChanges, { initialValue: '' as BoqStatus | '' });
-  private readonly mineValue = toSignal(this.mineControl.valueChanges, { initialValue: false });
-
-  protected readonly hasFilters = computed(
-    () => !!this.searchValue().trim() || !!this.statusValue() || this.mineValue(),
-  );
+  /** Search, status and "only mine" — bound straight from the template. */
+  protected readonly filters = new ListFilters<BoqStatus>();
 
   ngOnInit(): void {
     this.load();
-    // Subscribed one by one rather than in a loop: the three controls hold
-    // different value types, and the union of their valueChanges has no common
-    // callable subscribe signature.
-    this.searchControl.valueChanges
-      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.resetToFirstPage());
-
-    this.statusControl.valueChanges
-      .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.resetToFirstPage());
-
-    this.mineControl.valueChanges
-      .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.resetToFirstPage());
+    this.filters.watch(this.destroyRef, () => this.resetToFirstPage());
   }
 
   private resetToFirstPage(): void {
@@ -96,38 +78,15 @@ export class BoqListComponent implements OnInit {
   }
 
   protected load(): void {
-    this.loading.set(true);
-    this.listError.set('');
     if (this.projects) this.loadKindCounts();
-
-    this.service
-      .list({
-        pageNumber: this.page(),
-        pageSize: PAGE_SIZE,
-        search: this.searchControl.value.trim() || undefined,
-        status: this.statusControl.value || undefined,
-        mineOnly: this.mineControl.value || undefined,
-        projects: this.projects || undefined,
-        kind: this.kindTab() ?? undefined,
-      })
-      // Cleared in the handlers: the empty-page case starts a second request
-      // from inside next(), and finalize would switch loading off mid-flight.
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (page) => {
-          if (!page.items.length && page.pageNumber > 1) {
-            this.page.set(page.pageNumber - 1);
-            this.load();
-            return;
-          }
-          this.result.set(page);
-          this.loading.set(false);
-        },
-        error: (err: unknown) => {
-          this.listError.set(getApiErrorMessage(err, 'Unable to load quotations.'));
-          this.loading.set(false);
-        },
-      });
+    const request = this.service.list({
+      pageNumber: this.page(),
+      pageSize: PAGE_SIZE,
+      ...this.filters.query(),
+      projects: this.projects || undefined,
+      kind: this.kindTab() ?? undefined,
+    });
+    loadListPage(this.listState, request, this.destroyRef, 'Unable to load quotations.', () => this.load());
   }
 
   protected setKindTab(kind: Exclude<BoqKind, 'Moi'> | null): void {
@@ -141,9 +100,7 @@ export class BoqListComponent implements OnInit {
     const base = {
       pageNumber: 1,
       pageSize: 1,
-      search: this.searchControl.value.trim() || undefined,
-      status: this.statusControl.value || undefined,
-      mineOnly: this.mineControl.value || undefined,
+      ...this.filters.query(),
       projects: true,
     };
     forkJoin([
@@ -161,11 +118,6 @@ export class BoqListComponent implements OnInit {
     return kind === 'Villa' ? 'Villa' : kind === 'NonMoi' ? 'Non-MOI' : '';
   }
 
-  protected clearFilters(): void {
-    this.searchControl.setValue('');
-    this.statusControl.setValue('');
-    this.mineControl.setValue(false);
-  }
 
   protected goToPage(page: number): void {
     const total = this.result()?.totalPages ?? 1;

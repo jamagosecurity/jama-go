@@ -276,31 +276,11 @@ export class HomeComponent {
 
   /** Each project stage has a corresponding site or equipment photograph. */
   protected readonly steps = [
-    {
-      title: 'Free site survey', image: 'site-walk',
-      text: 'We visit, walk the site with you and listen to what needs protecting — entrances, parking, stock rooms and blind spots — and check whether MOI-SSD approval applies.',
-      gets: ['Free, no obligation', 'Engineer on site', 'Risks and needs mapped'],
-    },
-    {
-      title: 'Design & quotation', image: 'drawings-spread',
-      text: 'Camera positions, recording days, network and access are planned, then quoted line by line — brand, model, quantity and price — with options to balance price and performance.',
-      gets: ['Itemised quotation', 'Brands you know', 'Options explained'],
-    },
-    {
-      title: 'Installation', image: 'installer-camera',
-      text: 'Our own technicians install, cable and configure everything neatly to the agreed design — labelled, tidy and tested as we go.',
-      gets: ['Our own technicians', 'Neat, labelled cabling', 'No subcontractors'],
-    },
-    {
-      title: 'Testing & approval', image: 'panel-inspection',
-      text: 'Coverage, playback, remote viewing and access are tested with you; MOI-SSD sites go through DSA submission and DIA inspection until approval.',
-      gets: ['Tested with you', 'Remote viewing set up', 'MOI-SSD approval handled'],
-    },
-    {
-      title: 'Support & AMC', image: 'technician-rack',
-      text: 'One number to call afterwards — help with apps and users, planned maintenance contracts and fast call-outs, day or night.',
-      gets: ['24/7 support line', 'AMC maintenance plans', 'Fast call-outs'],
-    },
+    { title: 'Free site survey', image: 'site-walk', text: 'We visit, walk the site with you and listen to what needs protecting — entrances, parking, stock rooms and blind spots — and check whether MOI-SSD approval applies.', gets: ['Free, no obligation', 'Engineer on site', 'Risks and needs mapped'] },
+    { title: 'Design & quotation', image: 'drawings-spread', text: 'Camera positions, recording days, network and access are planned, then quoted line by line — brand, model, quantity and price — with options to balance price and performance.', gets: ['Itemised quotation', 'Brands you know', 'Options explained'] },
+    { title: 'Installation', image: 'installer-camera', text: 'Our own technicians install, cable and configure everything neatly to the agreed design — labelled, tidy and tested as we go.', gets: ['Our own technicians', 'Neat, labelled cabling', 'No subcontractors'] },
+    { title: 'Testing & approval', image: 'panel-inspection', text: 'Coverage, playback, remote viewing and access are tested with you; MOI-SSD sites go through DSA submission and DIA inspection until approval.', gets: ['Tested with you', 'Remote viewing set up', 'MOI-SSD approval handled'] },
+    { title: 'Support & AMC', image: 'technician-rack', text: 'One number to call afterwards — help with apps and users, planned maintenance contracts and fast call-outs, day or night.', gets: ['24/7 support line', 'AMC maintenance plans', 'Fast call-outs'] },
   ];
 
   protected readonly activeStep = signal(0);

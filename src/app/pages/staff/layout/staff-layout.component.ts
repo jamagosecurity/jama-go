@@ -1,25 +1,27 @@
 import { AvatarComponent } from '../../../components/avatar/avatar.component';
+import { PortalLayout, PortalScreen } from '../../../components/portal-layout/portal-layout';
+import { NavToggleDirective } from '../../../components/portal-layout/nav-toggle.directive';
 import { ProfileLauncher } from '../../../components/profile-dialog/profile-launcher.service';
-import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, OnInit, computed, inject, signal } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { ApprovalBellComponent } from '../../../components/approval-bell/approval-bell.component';
 import { PERMISSIONS } from '../../../models/auth.model';
-import { AuthService } from '../../../services/auth.service';
 import { NonMoiJobBadgeService } from '../../../services/non-moi-job-badge.service';
 import { MoiJobBadgeService } from '../../../services/moi-job-badge.service';
 
 @Component({
   selector: 'app-staff-layout',
   standalone: true,
-  imports: [ApprovalBellComponent, AvatarComponent, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [ApprovalBellComponent, AvatarComponent, NavToggleDirective, RouterOutlet, RouterLink, RouterLinkActive],
+  providers: [{ provide: PortalLayout, useExisting: StaffLayoutComponent }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './staff-layout.component.html',
   styleUrl: './staff-layout.component.css',
 })
-export class StaffLayoutComponent implements OnInit, AfterViewInit {
-  readonly auth = inject(AuthService);
+export class StaffLayoutComponent extends PortalLayout implements OnInit, AfterViewInit {
+  protected readonly portal = 'staff';
   readonly profile = inject(ProfileLauncher);
 
   /** Keyboard users reach the profile page the same way a click does. */
@@ -31,12 +33,8 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
   readonly jobBadge = inject(NonMoiJobBadgeService);
   /** Finished MOI jobs waiting to be billed — the red number beside MOI Jobs. */
   readonly moiJobBadge = inject(MoiJobBadgeService);
-  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** On a phone the sidebar is a drawer behind the menu button; on a desktop
-   *  it is always on screen and this is never set. */
-  readonly menuOpen = signal(false);
 
   /** Desktop: the sidebar hidden so the page gets the full width. Remembered on this browser (shared with the admin console). */
   readonly collapsed = signal(StaffLayoutComponent.readCollapsed());
@@ -74,7 +72,7 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
 
   // ===== Search screens (Ctrl K): only the screens this person can open =====
   readonly screens = computed(() => {
-    const list: { label: string; group: string; url: string; query?: Record<string, string> }[] = [
+    const list: PortalScreen[] = [
       { label: 'My dashboard', group: 'Home', url: '/staff' },
     ];
     if (this.canUploadDia()) list.push({ label: 'DIA Inspection', group: 'MOI', url: '/staff/dia' });
@@ -107,67 +105,7 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
     list.push({ label: 'My profile', group: 'Account', url: '/staff/profile' });
     return list;
   });
-  readonly screenQuery = signal('');
-  readonly screenOpen = signal(false);
-  readonly screenActive = signal(0);
-  readonly screenMatches = computed(() => {
-    const q = this.screenQuery().trim().toLowerCase();
-    return q ? this.screens().filter((s) => (s.label + ' ' + s.group).toLowerCase().includes(q)) : this.screens();
-  });
 
-  @HostListener('document:keydown', ['$event'])
-  onShortcut(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-      event.preventDefault();
-      document.querySelector<HTMLInputElement>('.staff-screen-search input')?.focus();
-    }
-  }
-
-  onScreenKey(event: KeyboardEvent): void {
-    const n = this.screenMatches().length;
-    if (event.key === 'ArrowDown') { event.preventDefault(); this.screenActive.set(n ? (this.screenActive() + 1) % n : 0); }
-    else if (event.key === 'ArrowUp') { event.preventDefault(); this.screenActive.set(n ? (this.screenActive() - 1 + n) % n : 0); }
-    else if (event.key === 'Enter') { const pick = this.screenMatches()[this.screenActive()]; if (pick) this.goScreen(pick); }
-    else if (event.key === 'Escape') { this.screenOpen.set(false); (event.target as HTMLInputElement).blur(); }
-  }
-
-  goScreen(screen: { url: string; query?: Record<string, string> }): void {
-    this.screenOpen.set(false);
-    this.screenQuery.set('');
-    (document.activeElement as HTMLElement | null)?.blur();
-    void this.router.navigate([screen.url], { queryParams: screen.query });
-  }
-
-  closeScreensSoon(): void {
-    setTimeout(() => this.screenOpen.set(false), 150);
-  }
-
-  /** Which sidebar groups (Inventory, Quotation, Drawings) show their sub-links.
-   *  The group you are working in opens itself; the arrow opens or closes the rest. */
-  readonly openGroups = signal<ReadonlySet<string>>(new Set());
-  private readonly groupRoutes: Record<string, RegExp> = {
-    inventory: /^\/staff\/(cameras|non-moi)(\/|\?|$)/,
-    quotation: /^\/staff\/boq(\/|\?|$)/,
-    projects: /^\/staff\/project-(quotes|inventory)(\/|\?|$)/,
-    drawings: /^\/staff\/drawings(\/|\?|$)/,
-  };
-
-  isOpen(key: string): boolean {
-    return this.openGroups().has(key);
-  }
-
-  toggleGroup(key: string): void {
-    this.openGroups.update((open) => {
-      const next = new Set(open);
-      if (!next.delete(key)) next.add(key);
-      return next;
-    });
-  }
-
-  private revealCurrentGroup(url: string): void {
-    const current = Object.keys(this.groupRoutes).filter((key) => this.groupRoutes[key].test(url));
-    if (current.length) this.openGroups.update((open) => new Set([...open, ...current]));
-  }
 
   ngOnInit(): void {
     if (this.canIssueJobs()) this.jobBadge.start();
@@ -247,22 +185,4 @@ export class StaffLayoutComponent implements OnInit, AfterViewInit {
   readonly canReadMail = computed(() => !!this.auth.currentUser()?.mailboxKeys?.length);
   /** One mailbox: the link reads "My email". */
   readonly ownMailOnly = computed(() => this.auth.currentUser()?.mailboxKeys?.length === 1);
-
-  readonly initials = computed(() => {
-    const name = this.auth.currentUser()?.fullName?.trim() || 'Staff';
-    const parts = name.split(/\s+/).filter(Boolean);
-    if (parts.length === 1) {
-      return parts[0].slice(0, 2).toUpperCase();
-    }
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  });
-
-  @HostListener('document:keydown.escape')
-  closeMenu(): void {
-    this.menuOpen.set(false);
-  }
-
-  logout(): void {
-    this.auth.logout();
-  }
 }

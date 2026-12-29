@@ -12,7 +12,6 @@ import {
   FormBuilder,
   ReactiveFormsModule,
   ValidationErrors,
-  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -27,6 +26,7 @@ import { DiaWriteRequest } from '../../../../models/dia.model';
 import { DiaService } from '../../../../services/dia.service';
 import { GeoService } from '../../../../services/geo.service';
 import { getApiErrorMessage } from '../../../../utils/api-error.util';
+import { coordinate, sitePin } from '../../../../utils/form-validators.util';
 import {
   LATITUDE_LIMIT,
   LONGITUDE_LIMIT,
@@ -44,38 +44,6 @@ const LOCATE_TIMEOUT_MS = 10_000;
 
 function requiredTrimmed(control: AbstractControl<string>): ValidationErrors | null {
   return control.value.trim().length ? null : { required: true };
-}
-
-/**
- * Coordinates are held as text rather than <input type="number"> so a pasted
- * "25.286106, 51.534817" can be split across the two fields instead of being
- * silently discarded by the browser, and so a scroll wheel over a focused field
- * cannot quietly move a site.
- */
-function coordinate(limit: number): ValidatorFn {
-  return (control: AbstractControl<string>): ValidationErrors | null => {
-    const value = control.value.trim();
-    if (!value) return null;
-    const parsed = Number(value);
-    if (!Number.isFinite(parsed)) return { coordinate: true };
-    return Math.abs(parsed) <= limit ? null : { coordinateRange: limit };
-  };
-}
-
-/**
- * Group rules, mirroring SiteCoordinates on the API: a pin is either complete or
- * absent, and it is never (0, 0). Both are caught here so the admin is told
- * which box is wrong instead of getting a 400 back — and so a rejected pin is
- * never quietly dropped from an otherwise successful save.
- */
-function sitePin(group: AbstractControl): ValidationErrors | null {
-  const latitude = String(group.get('latitude')?.value ?? '').trim();
-  const longitude = String(group.get('longitude')?.value ?? '').trim();
-  if (!latitude !== !longitude) return { coordinatePair: latitude ? 'longitude' : 'latitude' };
-  if (latitude && longitude && Number(latitude) === 0 && Number(longitude) === 0) {
-    return { nullIsland: true };
-  }
-  return null;
 }
 
 @Component({

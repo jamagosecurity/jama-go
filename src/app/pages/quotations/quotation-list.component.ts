@@ -11,7 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { debounceTime, distinctUntilChanged, finalize } from 'rxjs';
+import { finalize } from 'rxjs';
 import { PaginatedData } from '../../models/api-result.model';
 import {
   QUOTATION_STATUSES,
@@ -22,6 +22,7 @@ import {
 import { QuotationService } from '../../services/quotation.service';
 import { getApiErrorMessage } from '../../utils/api-error.util';
 import { downloadBlob } from '../../utils/download.util';
+import { loadListPage, watchFilters } from '../../utils/paged-list';
 
 const PAGE_SIZE = 20;
 
@@ -43,6 +44,9 @@ export class QuotationListComponent implements OnInit {
   protected readonly summary = signal<QuotationSummary | null>(null);
   protected readonly loading = signal(true);
   protected readonly listError = signal('');
+  private get listState() {
+    return { loading: this.loading, listError: this.listError, page: this.page, result: this.result };
+  }
 
   protected readonly pendingDeleteId = signal<string | null>(null);
   protected readonly busyId = signal<string | null>(null);
@@ -71,13 +75,7 @@ export class QuotationListComponent implements OnInit {
     this.load();
     this.loadSummary();
 
-    this.searchControl.valueChanges
-      .pipe(debounceTime(350), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.resetToFirstPage());
-
-    this.statusControl.valueChanges
-      .pipe(distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.resetToFirstPage());
+    watchFilters(this.destroyRef, () => this.resetToFirstPage(), this.searchControl, [this.statusControl], 350);
   }
 
   private resetToFirstPage(): void {
@@ -86,35 +84,13 @@ export class QuotationListComponent implements OnInit {
   }
 
   protected load(): void {
-    this.loading.set(true);
-    this.listError.set('');
-
-    this.service
-      .list({
-        pageNumber: this.page(),
-        pageSize: PAGE_SIZE,
-        search: this.searchControl.value.trim() || undefined,
-        status: this.statusControl.value || undefined,
-      })
-      // Cleared in the handlers rather than with finalize(): the empty-page case
-      // starts a second request from inside next(), and finalize would switch
-      // loading off while that one was still in flight.
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (page) => {
-          if (!page.items.length && page.pageNumber > 1) {
-            this.page.set(page.pageNumber - 1);
-            this.load();
-            return;
-          }
-          this.result.set(page);
-          this.loading.set(false);
-        },
-        error: (err: unknown) => {
-          this.listError.set(getApiErrorMessage(err, 'Unable to load quotations.'));
-          this.loading.set(false);
-        },
-      });
+    const request = this.service.list({
+      pageNumber: this.page(),
+      pageSize: PAGE_SIZE,
+      search: this.searchControl.value.trim() || undefined,
+      status: this.statusControl.value || undefined,
+    });
+    loadListPage(this.listState, request, this.destroyRef, 'Unable to load quotations.', () => this.load());
   }
 
   /** Fire-and-forget: the tiles are a nicety and must not surface as a page error. */

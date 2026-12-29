@@ -364,41 +364,9 @@ export interface CameraSummary {
 /** Which inventory an item lives in: the MOI one, or the Non-MOI & Villa projects one. */
 export type InventoryCatalogue = 'Moi' | 'Projects';
 
-export interface Camera {
-  catalogue?: InventoryCatalogue;
+/** An inventory item as the server returns it: the saved fields, plus what the server keeps itself. */
+export interface Camera extends SaveCameraRequest {
   id: string;
-  brand: string;
-  type: CameraType;
-  /** Manufacturer model number. Empty string when not recorded, never null —
-   *  it forms part of the server's unique key with brand and type. */
-  modelNo: string;
-  itemName: string;
-  category: ProductCategory;
-  searchKey: string | null;
-  /** The two descriptions are independent — either may be filled without the other. */
-  descriptionEn: string | null;
-  descriptionAr: string | null;
-
-  supplierCost: number | null;
-  margin: number | null;
-  rate: number | null;
-  discount: number | null;
-  quantity: number;
-  lowStock: number | null;
-  hsnCode: string | null;
-  uom: UnitOfMeasurement;
-  /** null = No Taxation. */
-  taxRate: number | null;
-  itemType: ItemType;
-
-  /** Recording profile — what the storage calculator sizes from. */
-  resolution: CameraResolution;
-  bitrateMbps: number | null;
-
-  warrantyValue: number | null;
-  warrantyUnit: WarrantyUnit | null;
-  notes: string | null;
-
   images: CameraImage[];
   /** Server-computed: quantity has fallen to the item's own threshold. */
   isLowStock: boolean;
@@ -426,10 +394,13 @@ export interface SaveCameraRequest {
   catalogue?: InventoryCatalogue;
   brand: string;
   type: CameraType;
+  /** Manufacturer model number. Empty string when not recorded, never null —
+   *  it forms part of the server's unique key with brand and type. */
   modelNo: string;
   itemName: string;
   category: ProductCategory;
   searchKey: string | null;
+  /** The two descriptions are independent — either may be filled without the other. */
   descriptionEn: string | null;
   descriptionAr: string | null;
 
@@ -441,8 +412,11 @@ export interface SaveCameraRequest {
   lowStock: number | null;
   hsnCode: string | null;
   uom: UnitOfMeasurement;
+  /** null = No Taxation. */
   taxRate: number | null;
   itemType: ItemType;
+
+  /** Recording profile — what the storage calculator sizes from. */
   resolution: CameraResolution;
   bitrateMbps: number | null;
 

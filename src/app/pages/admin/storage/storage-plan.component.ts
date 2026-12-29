@@ -140,6 +140,12 @@ export class StoragePlanComponent {
     { nvr: '', group: 'GRP-4', totalDisks: 11, parity: 2, dataDisks: 9, diskTb: 16, spares: '—', availableTb: '129.6', ceiling: 41, continuation: true },
   ];
 
+  /** The two RAID layouts side by side, with the workbook's totals. */
+  readonly topologies = [
+    { title: 'RAID-5 topology — primary recording', rows: this.raid5, totalDisks: 95, spares: 4, availableTb: '1224.0', ceiling: 391, toOrder: 99 },
+    { title: 'RAID-6 topology — two parity disks per group', rows: this.raid6, totalDisks: 92, spares: 4, availableTb: '1065.6', ceiling: 339, toOrder: 96 },
+  ];
+
   /** The ANPR array, where parity is wrongly counted as usable capacity. */
   readonly anprRows: AnprRow[] = [
     { server: 'NVR5816-EI-1', group: 'GRP-1', totalDisks: 7, dataDisks: 6, diskTb: 8, sheetSays: '50.4', correct: '43.2' },

@@ -1,12 +1,13 @@
 import { AvatarComponent } from '../../../components/avatar/avatar.component';
+import { PortalLayout, PortalScreen } from '../../../components/portal-layout/portal-layout';
+import { NavToggleDirective } from '../../../components/portal-layout/nav-toggle.directive';
 import { ProfileLauncher } from '../../../components/profile-dialog/profile-launcher.service';
-import { AfterViewInit, Component, ChangeDetectionStrategy, DestroyRef, ElementRef, HostListener, OnInit, computed, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ChangeDetectionStrategy, DestroyRef, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { ApprovalBellComponent } from '../../../components/approval-bell/approval-bell.component';
 import { PERMISSIONS } from '../../../models/auth.model';
-import { AuthService } from '../../../services/auth.service';
 import { NonMoiJobBadgeService } from '../../../services/non-moi-job-badge.service';
 import { MoiJobBadgeService } from '../../../services/moi-job-badge.service';
 import { ClientRegistrationService } from '../../../services/client-registration.service';
@@ -14,13 +15,14 @@ import { ClientRegistrationService } from '../../../services/client-registration
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [ApprovalBellComponent, AvatarComponent, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [ApprovalBellComponent, AvatarComponent, NavToggleDirective, RouterOutlet, RouterLink, RouterLinkActive],
+  providers: [{ provide: PortalLayout, useExisting: AdminLayoutComponent }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.css',
 })
-export class AdminLayoutComponent implements OnInit, AfterViewInit {
-  readonly auth = inject(AuthService);
+export class AdminLayoutComponent extends PortalLayout implements OnInit, AfterViewInit {
+  protected readonly portal = 'admin';
   readonly profile = inject(ProfileLauncher);
 
   /** Keyboard users reach the profile page the same way a click does. */
@@ -37,12 +39,8 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit {
   readonly canMoiJobs = computed(() => this.auth.can(PERMISSIONS.moiJobManage));
   readonly canAccounts = computed(() => this.auth.can(PERMISSIONS.accountsManage));
   readonly canAdministrator = computed(() => this.auth.can(PERMISSIONS.proformaManage));
-  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** On a phone the sidebar is a drawer behind the menu button; on a desktop
-   *  it is always on screen and this is never set. */
-  readonly menuOpen = signal(false);
 
   /** Desktop: the sidebar folded down to its icons. Remembered on this browser only. */
   readonly collapsed = signal(AdminLayoutComponent.readCollapsed());
@@ -57,32 +55,6 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit {
     try { return typeof localStorage !== 'undefined' && localStorage.getItem('jg-sidebar-collapsed') === '1'; } catch { return false; }
   }
 
-  /** Which sidebar groups (Inventory, Quotation, Drawings) show their sub-links.
-   *  The group you are working in opens itself; the arrow opens or closes the rest. */
-  readonly openGroups = signal<ReadonlySet<string>>(new Set());
-  private readonly groupRoutes: Record<string, RegExp> = {
-    inventory: /^\/admin\/(cameras|non-moi)(\/|\?|$)/,
-    quotation: /^\/admin\/boq(\/|\?|$)/,
-    projects: /^\/admin\/project-(quotes|inventory)(\/|\?|$)/,
-    drawings: /^\/admin\/drawings(\/|\?|$)/,
-  };
-
-  isOpen(key: string): boolean {
-    return this.openGroups().has(key);
-  }
-
-  toggleGroup(key: string): void {
-    this.openGroups.update((open) => {
-      const next = new Set(open);
-      if (!next.delete(key)) next.add(key);
-      return next;
-    });
-  }
-
-  private revealCurrentGroup(url: string): void {
-    const current = Object.keys(this.groupRoutes).filter((key) => this.groupRoutes[key].test(url));
-    if (current.length) this.openGroups.update((open) => new Set([...open, ...current]));
-  }
 
   // ===== Page name in the top bar =====
   /** The open page's title, read from its heading so it is always exactly what the page calls itself
@@ -132,7 +104,7 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit {
   // ===== Search screens (Ctrl K) =====
   /** Every screen the sidebar offers, so any of them can be reached by typing its name. */
   readonly screens = computed(() => {
-    const list: { label: string; group: string; url: string; query?: Record<string, string> }[] = [];
+    const list: PortalScreen[] = [];
     if (this.auth.isSuperAdmin()) list.push({ label: 'Dashboard', group: 'Overview', url: '/admin/dashboard' });
     list.push(
       { label: 'Staff', group: 'People', url: '/admin/staff' },
@@ -166,57 +138,4 @@ export class AdminLayoutComponent implements OnInit, AfterViewInit {
     list.push({ label: 'My profile', group: 'Account', url: '/admin/profile' }, { label: 'Public site', group: 'Account', url: '/' });
     return list;
   });
-  readonly screenQuery = signal('');
-  readonly screenOpen = signal(false);
-  readonly screenActive = signal(0);
-  readonly screenMatches = computed(() => {
-    const q = this.screenQuery().trim().toLowerCase();
-    const all = this.screens();
-    return q ? all.filter((s) => (s.label + ' ' + s.group).toLowerCase().includes(q)) : all;
-  });
-
-  @HostListener('document:keydown', ['$event'])
-  onShortcut(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-      event.preventDefault();
-      document.querySelector<HTMLInputElement>('.admin-screen-search input')?.focus();
-    }
-  }
-
-  onScreenKey(event: KeyboardEvent): void {
-    const n = this.screenMatches().length;
-    if (event.key === 'ArrowDown') { event.preventDefault(); this.screenActive.set(n ? (this.screenActive() + 1) % n : 0); }
-    else if (event.key === 'ArrowUp') { event.preventDefault(); this.screenActive.set(n ? (this.screenActive() - 1 + n) % n : 0); }
-    else if (event.key === 'Enter') { const pick = this.screenMatches()[this.screenActive()]; if (pick) this.goScreen(pick); }
-    else if (event.key === 'Escape') { this.screenOpen.set(false); (event.target as HTMLInputElement).blur(); }
-  }
-
-  goScreen(screen: { url: string; query?: Record<string, string> }): void {
-    this.screenOpen.set(false);
-    this.screenQuery.set('');
-    (document.activeElement as HTMLElement | null)?.blur();
-    void this.router.navigate([screen.url], { queryParams: screen.query });
-  }
-
-  closeScreensSoon(): void {
-    setTimeout(() => this.screenOpen.set(false), 150);
-  }
-
-  readonly initials = computed(() => {
-    const name = this.auth.currentUser()?.fullName?.trim() || 'Admin';
-    const parts = name.split(/\s+/).filter(Boolean);
-    if (parts.length === 1) {
-      return parts[0].slice(0, 2).toUpperCase();
-    }
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  });
-
-  @HostListener('document:keydown.escape')
-  closeMenu(): void {
-    this.menuOpen.set(false);
-  }
-
-  logout(): void {
-    this.auth.logout();
-  }
 }

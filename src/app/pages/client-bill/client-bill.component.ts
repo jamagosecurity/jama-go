@@ -3,9 +3,8 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
-import { environment } from '../../../environments/environment';
 import { ClientDecisionKind, PublicJobBill } from '../../models/non-moi-job.model';
-import { NonMoiJobService } from '../../services/non-moi-job.service';
+import { JOB_KIND } from '../../services/job-kind';
 import { getApiErrorMessage } from '../../utils/api-error.util';
 
 /**
@@ -24,7 +23,8 @@ import { getApiErrorMessage } from '../../utils/api-error.util';
 })
 export class ClientBillComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
-  private readonly api = inject(NonMoiJobService);
+  /** MOI or Non-MOI: the route says which jobs the link belongs to. */
+  private readonly api = inject(inject(JOB_KIND).api);
 
   protected readonly token = this.route.snapshot.paramMap.get('token') ?? '';
   protected readonly bill = signal<PublicJobBill | null>(null);
@@ -40,7 +40,7 @@ export class ClientBillComponent implements OnInit {
   /** What they just did in this visit, so the thank-you can say it. */
   protected readonly justDid = signal<ClientDecisionKind | null>(null);
 
-  protected readonly pdfUrl = `${environment.apiUrl}/nonmoijobs/bill/${this.token}`;
+  protected readonly pdfUrl = this.api.publicBillPdfUrl(this.token);
 
   protected readonly messageError = computed(() =>
     this.message().trim().length < 3 ? 'Please write a few words, so we know what to change.' : '');
