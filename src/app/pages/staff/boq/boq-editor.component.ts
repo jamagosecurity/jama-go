@@ -87,6 +87,10 @@ interface DraftLine {
   /** Kept apart from the English rather than concatenated: it has to be rendered
    *  right-to-left, and joining them would make that impossible. */
   descriptionAr: string | null;
+  /** The description reworded for this quotation only. Null shows the stock
+   *  item's own text; the stock item itself is never changed. */
+  descriptionOverride: string | null;
+  descriptionArOverride: string | null;
 }
 
 /**
@@ -137,7 +141,7 @@ import { DecisionFlow } from '../../../utils/decision-flow';
   imports: [ApprovalPanelComponent, DecimalPipe, DragDropModule, PdfPreviewComponent, ProjectFieldsComponent, ReactiveFormsModule, RouterLink, QuotationFlowComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './boq-editor.component.html',
-  styleUrl: './boq.css',
+  styleUrls: ['./boq.css', './boq-line-description.css'],
 })
 export class BoqEditorComponent implements OnInit {
   private readonly service = inject(BoqService);
@@ -805,6 +809,8 @@ export class BoqEditorComponent implements OnInit {
             supplierCost: null,
             description: null,
             descriptionAr: null,
+            descriptionOverride: line.descriptionOverride ?? null,
+            descriptionArOverride: line.descriptionArOverride ?? null,
           })),
         };
       }),
@@ -1274,6 +1280,8 @@ export class BoqEditorComponent implements OnInit {
                   imageUrl: item.images[0]?.url ?? null,
                   description: item.descriptionEn,
                   descriptionAr: item.descriptionAr,
+                  descriptionOverride: null,
+                  descriptionArOverride: null,
                 },
               ],
             },
@@ -1343,6 +1351,58 @@ export class BoqEditorComponent implements OnInit {
   protected resetRate(sectionIndex: number, lineIndex: number): void {
     const line = this.sections()[sectionIndex]?.lines[lineIndex];
     if (line) this.setRate(sectionIndex, lineIndex, line.catalogueRate);
+  }
+
+  // ===== Description for this quotation only =====
+
+  /** The line whose description box is open, by its key; null when none is. */
+  protected readonly editingDescription = signal<string | null>(null);
+
+  /** What the line prints: this quotation's wording, else the stock item's. */
+  protected lineDescription(line: DraftLine): string | null {
+    return line.descriptionOverride ?? line.description;
+  }
+
+  protected lineDescriptionAr(line: DraftLine): string | null {
+    return line.descriptionArOverride ?? line.descriptionAr;
+  }
+
+  protected isReworded(line: DraftLine): boolean {
+    return line.descriptionOverride !== null || line.descriptionArOverride !== null;
+  }
+
+  /** Keeps the typed text on this line only. Text left the same as the stock
+   *  item's is stored as "no change", so the line follows the stock item again. */
+  protected saveDescription(sectionIndex: number, lineIndex: number, english: string, arabic: string): void {
+    const own = (typed: string, original: string | null): string | null => {
+      const text = typed.trim();
+      return text === (original ?? '').trim() ? null : text;
+    };
+    this.updateLine(sectionIndex, lineIndex, (line) => ({
+      ...line,
+      descriptionOverride: own(english, line.description),
+      descriptionArOverride: own(arabic, line.descriptionAr),
+    }));
+    this.editingDescription.set(null);
+  }
+
+  /** Back to the stock item's own description, English and Arabic. */
+  protected restoreDescription(sectionIndex: number, lineIndex: number): void {
+    this.updateLine(sectionIndex, lineIndex, (line) => ({
+      ...line,
+      descriptionOverride: null,
+      descriptionArOverride: null,
+    }));
+  }
+
+  private updateLine(sectionIndex: number, lineIndex: number, change: (line: DraftLine) => DraftLine): void {
+    this.sections.update((current) =>
+      current.map((section, i) =>
+        i !== sectionIndex
+          ? section
+          : { ...section, lines: section.lines.map((line, j) => (j === lineIndex ? change(line) : line)) },
+      ),
+    );
   }
 
   protected removeLine(sectionIndex: number, lineIndex: number): void {
@@ -1460,6 +1520,8 @@ export class BoqEditorComponent implements OnInit {
           // the catalogue would silently keep the old figure, and it would look
           // like somebody had chosen it.
           unitRate: this.isRepriced(line) ? line.unitRate : null,
+          descriptionOverride: line.descriptionOverride,
+          descriptionArOverride: line.descriptionArOverride,
         })),
       })),
     };

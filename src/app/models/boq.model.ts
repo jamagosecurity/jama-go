@@ -115,6 +115,10 @@ export interface BoqLine {
   catalogueRate: number;
   lineTotal: number;
   sortOrder: number;
+  /** The description reworded for this quotation only; null = the stock item's own. */
+  descriptionOverride: string | null;
+  /** The Arabic description reworded for this quotation only; null = the stock item's own. */
+  descriptionArOverride: string | null;
 }
 
 export interface BoqSection {
@@ -279,6 +283,9 @@ export interface SaveBoqLine {
    * hopefully. The editor only sets it where it is allowed to.
    */
   unitRate: number | null;
+  /** This quotation's own wording, or null to print the stock item's description. */
+  descriptionOverride: string | null;
+  descriptionArOverride: string | null;
 }
 
 export interface SaveBoqSection {

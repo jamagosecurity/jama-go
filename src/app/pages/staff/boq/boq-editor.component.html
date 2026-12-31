@@ -270,11 +270,39 @@
                         <td data-label="Description">
                           <span class="boq-linetext">
                             <strong>{{ line.itemName }}</strong>
-                            @if (line.description) {
-                              <small>{{ line.description }}</small>
-                            }
-                            @if (line.descriptionAr) {
-                              <small class="boq-ar" dir="rtl" lang="ar">{{ line.descriptionAr }}</small>
+                            @if (editingDescription() === line.key) {
+                              <!-- This quotation's wording only: the stock item keeps its own. -->
+                              <textarea #descEn class="boq-desc-input" rows="3" maxlength="500"
+                                [value]="lineDescription(line) ?? ''"
+                                [attr.aria-label]="'Description for ' + line.itemName + ' on this quotation'"></textarea>
+                              <textarea #descAr class="boq-desc-input" rows="2" maxlength="500" dir="rtl" lang="ar"
+                                placeholder="الوصف بالعربية"
+                                [value]="lineDescriptionAr(line) ?? ''"
+                                [attr.aria-label]="'Arabic description for ' + line.itemName + ' on this quotation'"></textarea>
+                              <span class="boq-desc-tools">
+                                <button type="button" class="boq-desc-btn boq-desc-btn--save"
+                                  (click)="saveDescription(s, i, descEn.value, descAr.value)">Save</button>
+                                <button type="button" class="boq-desc-btn"
+                                  (click)="editingDescription.set(null)">Cancel</button>
+                              </span>
+                            } @else {
+                              @if (lineDescription(line); as text) {
+                                <small>{{ text }}</small>
+                              }
+                              @if (lineDescriptionAr(line); as textAr) {
+                                <small class="boq-ar" dir="rtl" lang="ar">{{ textAr }}</small>
+                              }
+                              <span class="boq-desc-tools">
+                                @if (isReworded(line)) {
+                                  <span class="boq-desc-note">Edited for this quotation</span>
+                                  <button type="button" class="boq-desc-btn"
+                                    (click)="restoreDescription(s, i)"
+                                    [attr.aria-label]="'Restore the original description for ' + line.itemName">↺ Original</button>
+                                }
+                                <button type="button" class="boq-desc-btn"
+                                  (click)="editingDescription.set(line.key)"
+                                  [attr.aria-label]="'Edit the description of ' + line.itemName + ' for this quotation'">✎ Edit</button>
+                              </span>
                             }
                           </span>
                         </td>
