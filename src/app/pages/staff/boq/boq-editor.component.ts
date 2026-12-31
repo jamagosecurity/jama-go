@@ -87,8 +87,10 @@ interface DraftLine {
   /** Kept apart from the English rather than concatenated: it has to be rendered
    *  right-to-left, and joining them would make that impossible. */
   descriptionAr: string | null;
-  /** The description reworded for this quotation only. Null shows the stock
-   *  item's own text; the stock item itself is never changed. */
+  /** The model, type and description changed for this quotation only. Null
+   *  shows the stock item's own; the stock item itself is never changed. */
+  modelNoOverride: string | null;
+  typeOverride: string | null;
   descriptionOverride: string | null;
   descriptionArOverride: string | null;
 }
@@ -117,6 +119,30 @@ interface DraftSection {
   key: string;
   title: string;
   lines: DraftLine[];
+}
+
+/** The fields staff may change on one quotation's line, each with the
+ *  stock item's value it stands in for. */
+const LINE_FIELDS = {
+  type: ['typeOverride', 'type'],
+  modelNo: ['modelNoOverride', 'modelNo'],
+  description: ['descriptionOverride', 'description'],
+  descriptionAr: ['descriptionArOverride', 'descriptionAr'],
+} as const satisfies Record<string, [keyof DraftLine, keyof DraftLine]>;
+
+type LineField = keyof typeof LINE_FIELDS;
+
+/** A line that follows its stock item: nothing changed for this quotation. */
+const NO_LINE_OVERRIDES = {
+  modelNoOverride: null,
+  typeOverride: null,
+  descriptionOverride: null,
+  descriptionArOverride: null,
+} as const;
+
+interface LineEdit {
+  key: string;
+  typed: Record<LineField, string>;
 }
 
 /** Exactly UpdateBoqCommandHandler's refusal text — the one signal that
@@ -809,6 +835,8 @@ export class BoqEditorComponent implements OnInit {
             supplierCost: null,
             description: null,
             descriptionAr: null,
+            modelNoOverride: line.modelNoOverride ?? null,
+            typeOverride: line.typeOverride ?? null,
             descriptionOverride: line.descriptionOverride ?? null,
             descriptionArOverride: line.descriptionArOverride ?? null,
           })),
@@ -1280,8 +1308,7 @@ export class BoqEditorComponent implements OnInit {
                   imageUrl: item.images[0]?.url ?? null,
                   description: item.descriptionEn,
                   descriptionAr: item.descriptionAr,
-                  descriptionOverride: null,
-                  descriptionArOverride: null,
+                  ...NO_LINE_OVERRIDES,
                 },
               ],
             },
@@ -1353,46 +1380,51 @@ export class BoqEditorComponent implements OnInit {
     if (line) this.setRate(sectionIndex, lineIndex, line.catalogueRate);
   }
 
-  // ===== Description for this quotation only =====
+  // ===== Type, model and description for this quotation only =====
 
-  /** The line whose description box is open, by its key; null when none is. */
-  protected readonly editingDescription = signal<string | null>(null);
+  /** The line being edited, by its key, and what has been typed so far. */
+  protected readonly lineEdit = signal<LineEdit | null>(null);
 
-  /** What the line prints: this quotation's wording, else the stock item's. */
-  protected lineDescription(line: DraftLine): string | null {
-    return line.descriptionOverride ?? line.description;
-  }
-
-  protected lineDescriptionAr(line: DraftLine): string | null {
-    return line.descriptionArOverride ?? line.descriptionAr;
+  /** What the line prints for a field: this quotation's own, else the stock item's. */
+  protected shown(line: DraftLine, field: LineField): string | null {
+    const [own, original] = LINE_FIELDS[field];
+    return line[own] ?? line[original];
   }
 
   protected isReworded(line: DraftLine): boolean {
-    return line.descriptionOverride !== null || line.descriptionArOverride !== null;
+    return Object.values(LINE_FIELDS).some(([own]) => line[own] !== null);
   }
 
-  /** Keeps the typed text on this line only. Text left the same as the stock
+  protected startLineEdit(line: DraftLine): void {
+    const typed = {} as Record<LineField, string>;
+    for (const field of Object.keys(LINE_FIELDS) as LineField[]) typed[field] = this.shown(line, field) ?? '';
+    this.lineEdit.set({ key: line.key, typed });
+  }
+
+  protected onLineEditInput(field: LineField, event: Event): void {
+    const value = (event.target as HTMLInputElement | HTMLTextAreaElement).value;
+    this.lineEdit.update((edit) => (edit ? { ...edit, typed: { ...edit.typed, [field]: value } } : edit));
+  }
+
+  /** Keeps what was typed on this line only. A field left the same as the stock
    *  item's is stored as "no change", so the line follows the stock item again. */
-  protected saveDescription(sectionIndex: number, lineIndex: number, english: string, arabic: string): void {
-    const own = (typed: string, original: string | null): string | null => {
-      const text = typed.trim();
-      return text === (original ?? '').trim() ? null : text;
-    };
-    this.updateLine(sectionIndex, lineIndex, (line) => ({
-      ...line,
-      descriptionOverride: own(english, line.description),
-      descriptionArOverride: own(arabic, line.descriptionAr),
-    }));
-    this.editingDescription.set(null);
+  protected saveLineEdit(sectionIndex: number, lineIndex: number): void {
+    const edit = this.lineEdit();
+    if (!edit) return;
+    this.updateLine(sectionIndex, lineIndex, (line) => {
+      const next = { ...line };
+      for (const [field, [own, original]] of Object.entries(LINE_FIELDS) as [LineField, (typeof LINE_FIELDS)[LineField]][]) {
+        const text = edit.typed[field].trim();
+        next[own] = text === (line[original] ?? '').trim() ? null : text;
+      }
+      return next;
+    });
+    this.lineEdit.set(null);
   }
 
-  /** Back to the stock item's own description, English and Arabic. */
-  protected restoreDescription(sectionIndex: number, lineIndex: number): void {
-    this.updateLine(sectionIndex, lineIndex, (line) => ({
-      ...line,
-      descriptionOverride: null,
-      descriptionArOverride: null,
-    }));
+  /** Back to the stock item's own type, model and description. */
+  protected restoreLine(sectionIndex: number, lineIndex: number): void {
+    this.updateLine(sectionIndex, lineIndex, (line) => ({ ...line, ...NO_LINE_OVERRIDES }));
   }
 
   private updateLine(sectionIndex: number, lineIndex: number, change: (line: DraftLine) => DraftLine): void {
@@ -1520,6 +1552,8 @@ export class BoqEditorComponent implements OnInit {
           // the catalogue would silently keep the old figure, and it would look
           // like somebody had chosen it.
           unitRate: this.isRepriced(line) ? line.unitRate : null,
+          modelNoOverride: line.modelNoOverride,
+          typeOverride: line.typeOverride,
           descriptionOverride: line.descriptionOverride,
           descriptionArOverride: line.descriptionArOverride,
         })),

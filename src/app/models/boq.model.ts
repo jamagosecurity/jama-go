@@ -115,6 +115,9 @@ export interface BoqLine {
   catalogueRate: number;
   lineTotal: number;
   sortOrder: number;
+  /** The model / type changed for this quotation only; null = modelNo / type above. */
+  modelNoOverride: string | null;
+  typeOverride: string | null;
   /** The description reworded for this quotation only; null = the stock item's own. */
   descriptionOverride: string | null;
   /** The Arabic description reworded for this quotation only; null = the stock item's own. */
@@ -283,7 +286,9 @@ export interface SaveBoqLine {
    * hopefully. The editor only sets it where it is allowed to.
    */
   unitRate: number | null;
-  /** This quotation's own wording, or null to print the stock item's description. */
+  /** This quotation's own model, type and wording, or null to print the stock item's. */
+  modelNoOverride: string | null;
+  typeOverride: string | null;
   descriptionOverride: string | null;
   descriptionArOverride: string | null;
 }
