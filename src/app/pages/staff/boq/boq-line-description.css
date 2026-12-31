@@ -5,4 +5,4 @@
 .boq-desc-btn--save{border-color:var(--admin-blue-deep);background:var(--admin-blue-deep);color:#fff}
 .boq-desc-input{width:100%;min-width:220px;padding:6px 8px;border:1px solid var(--admin-line);border-radius:8px;font:inherit;font-size:.8rem;resize:vertical}
 .boq-desc-input:focus,.boq-desc-btn:focus-visible{outline:none;border-color:var(--admin-blue-deep);box-shadow:0 0 0 3px rgba(50,90,160,.18)}
-.boq-desc-input--short{min-width:90px}
+.boq-desc-input--short{min-width:130px}

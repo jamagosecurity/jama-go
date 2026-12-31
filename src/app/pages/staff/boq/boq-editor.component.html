@@ -268,18 +268,18 @@
                         @let editing = lineEdit()?.key === line.key;
                         <td data-label="Type" class="boq-model">
                           @if (editing) {
-                            <input class="boq-desc-input boq-desc-input--short" maxlength="60"
+                            <textarea class="boq-desc-input boq-desc-input--short" rows="3" maxlength="60"
                               [value]="lineEdit()!.typed.type" (input)="onLineEditInput('type', $event)"
-                              [attr.aria-label]="'Type for ' + line.itemName + ' on this quotation'" />
+                              [attr.aria-label]="'Type for ' + line.itemName + ' on this quotation'"></textarea>
                           } @else {
                             {{ shown(line, 'type') || '—' }}
                           }
                         </td>
                         <td data-label="Model" class="boq-model">
                           @if (editing) {
-                            <input class="boq-desc-input boq-desc-input--short" maxlength="120"
+                            <textarea class="boq-desc-input boq-desc-input--short" rows="3" maxlength="120"
                               [value]="lineEdit()!.typed.modelNo" (input)="onLineEditInput('modelNo', $event)"
-                              [attr.aria-label]="'Model for ' + line.itemName + ' on this quotation'" />
+                              [attr.aria-label]="'Model for ' + line.itemName + ' on this quotation'"></textarea>
                           } @else {
                             {{ shown(line, 'modelNo') || '—' }}
                           }
